@@ -16,6 +16,11 @@ permalink: /
       <a class="sfi-btn sfi-btn-primary" href="{{ '/sfi-specs/' | relative_url }}">Find Specifications</a>
       <a class="sfi-btn sfi-btn-secondary" href="{{ '/services/' | relative_url }}" data-i18n="Explore Programs">Explore Programs</a>
     </div>
+    <nav class="sfi-home-quick-links" aria-label="Explore SFI" data-i18n-label="Explore SFI">
+      {% for item in site.data.sfi_home_navigation limit:3 %}
+      <a href="{{ item.url | relative_url }}" data-i18n="{{ item.title | escape }}">{{ item.title | escape }}</a>
+      {% endfor %}
+    </nav>
   </div>
 </header>
 <div class="sfi-home-divider" aria-hidden="true"><span data-i18n="Standards. Programs. Resources.">Standards. Programs. Resources.</span></div>

@@ -5,7 +5,10 @@
     <div class="sfi-feature-card-content">
       <h3 id="sfi-feature-{{ forloop.index }}" data-i18n="{{ item.title | escape }}">{{ item.title | escape }}</h3>
       <p data-i18n="{{ item.description | escape }}">{{ item.description | escape }}</p>
-      <span class="sfi-feature-card-action" aria-hidden="true" data-i18n="Explore">Explore</span>
+      <span class="sfi-feature-card-action" aria-hidden="true">
+        <span data-i18n="Explore">Explore</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </span>
     </div>
   </a>
   {% endfor %}

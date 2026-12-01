@@ -1,7 +1,7 @@
 // Original SFI content and photography, framed with outlined, layered surfaces.
 &.sfi-home .opencs-bar {
-  position: sticky;
-  top: 1rem;
+  position: relative;
+  top: auto;
   z-index: 50;
   border-width: 2px;
   box-shadow: 4px 4px 0 var(--sfi-border-bright);
@@ -12,23 +12,21 @@
     padding-block: clamp(3rem, 6vw, 5rem);
   }
   h1 {
-    max-width: 19ch;
-    font-size: clamp(3rem, 6.1vw, 5.5rem);
-    line-height: 1.06;
+    max-width: min(19ch, 80%);
+    font-size: clamp(2.75rem, 5.4vw, 4.75rem);
+    line-height: 1.1;
+    text-wrap: balance;
     letter-spacing: -0.045em;
   }
   h1 span {
-    padding-inline: 0.12em;
     color: #fff;
-    background: var(--sfi-blue);
-    border-radius: var(--sfi-radius-sm);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
     text-decoration: underline;
     text-decoration-color: var(--sfi-gold);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.12em;
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.14em;
+    text-decoration-skip-ink: none;
   }
+
   .sfi-photograph img {
     object-position: 65% 55%;
   }
@@ -36,8 +34,8 @@
     background: linear-gradient(
       90deg,
       rgba($charcoal, 0.97),
-      rgba($charcoal, 0.87) 48%,
-      rgba($charcoal, 0.48)
+      rgba($charcoal, 0.88) 55%,
+      rgba($charcoal, 0.16)
     );
   }
   p:not(.sfi-eyebrow) {
@@ -65,6 +63,7 @@
     box-shadow: 4px 4px 0 var(--sfi-gold);
   }
   .sfi-btn-secondary {
+    box-shadow: 3px 3px 0 rgba($surface, 0.35);
     color: #fff;
     background: rgba($charcoal, 0.72);
     &:hover {
@@ -81,18 +80,48 @@
     box-shadow: none;
   }
 }
+.sfi-home-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  max-width: min(100%, 48rem);
+  width: fit-content;
+  margin-top: 1.25rem;
+  padding: 0.125rem 0.75rem;
+  background: rgba($charcoal, 0.6);
+  border-radius: var(--sfi-radius-sm);
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: var(--sfi-gold);
+      text-decoration-thickness: 2px;
+    }
+    &:active {
+      opacity: 0.8;
+    }
+  }
+}
 .sfi-home-divider {
   display: grid;
   place-items: center;
-  min-height: 5.5rem;
-  padding: 1.5rem 1rem;
+  min-height: 4rem;
+  padding: 1rem;
   color: #fff;
   background: var(--sfi-blue-dark);
   clip-path: polygon(0 20%, 100% 0, 100% 80%, 0 100%);
-  margin-block: -1rem;
+  margin-block: -0.5rem;
   position: relative;
   z-index: 1;
-  font-size: clamp(0.875rem, 2vw, 1.25rem);
+  font-size: clamp(0.875rem, 1.5vw, 1rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -221,6 +250,11 @@
   }
   .sfi-feature-card-action {
     display: inline-flex;
+    gap: 0.75rem;
+    svg {
+      width: 20px;
+      height: 20px;
+    }
     align-items: center;
     min-height: 44px;
     margin-top: auto;
@@ -287,9 +321,6 @@
   }
 }
 @include phone {
-  &.sfi-home .opencs-bar {
-    top: 0.5rem;
-  }
   .sfi-home-hero {
     h1 {
       font-size: clamp(2.125rem, 10.5vw, 3.5rem);

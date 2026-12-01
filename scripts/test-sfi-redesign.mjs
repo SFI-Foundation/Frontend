@@ -32,10 +32,12 @@ for (const [index, card] of cards.entries()) {
   const url = new URL(href, 'https://example.test');
   const target = documentAt(url.pathname);
   if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), `${url}: original fragment exists`);
+  assert.ok(card.querySelector('.sfi-feature-card-action svg'), 'Every whole-card link has a visible action arrow');
   const image = card.querySelector('img');
   assert.equal(image.alt, '', 'Linked photo is decorative; heading names the link');
   assert.equal(image.getAttribute('loading'), 'lazy');
 }
+assert.deepEqual([...home.querySelectorAll('.sfi-home-quick-links a')].map(a => [a.textContent.trim(), a.getAttribute('href')]), expectedCards.slice(0, 3).map(([label, href]) => [label, href]));
 assert.equal(home.querySelector('#explore-sfi').textContent, 'Explore SFI');
 assert.equal(home.querySelector('#sfi-purpose').textContent, 'A shared commitment to safer racing.');
 assert.equal(home.querySelector('.sfi-home-purpose-inner > div:last-child p').textContent, 'SFI Foundation is a nonprofit organization that issues and administers standards for specialty performance and racing equipment. We bring manufacturers, racers, and sanctioning bodies together around a common standard for quality assurance.');

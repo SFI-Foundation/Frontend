@@ -165,7 +165,7 @@ const pass = (text) => {
           const stops = colors(
             getComputedStyle(hero, "::before").backgroundImage,
           );
-          const heroMinimum = Math.min(...stops.map(contrast));
+          let heroMinimum = Math.min(...stops.map(contrast));
           const panel = colors(
             getComputedStyle(
               document.querySelector(".sfi-feature-card-content"),
@@ -185,13 +185,26 @@ const pass = (text) => {
                 },
               ),
             );
-            const left = end <= 0.48 ? stops[0] : stops[1],
-              right = end <= 0.48 ? stops[1] : stops[2];
-            const mix = end <= 0.48 ? end / 0.48 : (end - 0.48) / 0.52;
-            smallCopy = contrast([
-              ...left.slice(0, 3),
-              left[3] + (right[3] - left[3]) * mix,
-            ]);
+            const at = (position) => {
+              const left = position <= 0.55 ? stops[0] : stops[1];
+              const right = position <= 0.55 ? stops[1] : stops[2];
+              const mix =
+                position <= 0.55 ? position / 0.55 : (position - 0.55) / 0.45;
+              return contrast([
+                ...left.slice(0, 3),
+                left[3] + (right[3] - left[3]) * mix,
+              ]);
+            };
+            smallCopy = at(end);
+            const title = document.createRange();
+            title.selectNodeContents(hero.querySelector("h1"));
+            heroMinimum = at(
+              Math.max(
+                ...[...title.getClientRects()].map(
+                  (r) => (r.right - bounds.left) / bounds.width,
+                ),
+              ),
+            );
           }
           return {
             heroMinimum,
