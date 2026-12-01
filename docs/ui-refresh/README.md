@@ -1,49 +1,70 @@
 # SFI UI refresh review
 
-Built from `origin/main` at `737945f73` on `feat/sfi-ui-refresh`.
+Branch: `feat/sfi-ui-refresh`; draft PR #46 targets `main`.
 
-The refresh borrows OCS Kit Pages' rounded navigation, split hero, stronger heading hierarchy and bordered cards. It retains SFI's logo, existing photography, Inter/Arial typography, runtime color tokens, red default accent, light/dark themes and preference system. Three homepage paths lead to existing Specifications, Programs & Services, and manufacturer participation content. Six useful homepage destinations remain available.
+## Homepage restoration against the PR base
 
-The public catalog receives larger controls, clearer result cards and PDF actions. Its search/ranking code, API contracts, metadata, pagination and PDF authorization rules are unchanged. Contact, Profile, Preferences, Admin and Manufacturer Dashboard page bodies are unchanged. Manufacturer demo output still requires the existing development opt-in.
+Compared the base commit `737945f7335a0ae7186de2f08e7319fd31839e97` with the first pass before editing. Reviewed `index.md`, `sfi/feature-grid.html`, the home navigation/photography data, homepage Sass and English/Spanish dictionaries.
 
-## Local review
+The first pass replaced the original full-width hero backdrop with a separate picture, replaced six photo cards with three, and moved the six original choices into a text-link row. The original headings, hero copy, purpose statement and About link survived. The base purpose section had an accent background; it was not a photographic section.
+
+All six original choices are restored as individually visible photo cards in the main grid. Their data file is unchanged from the base, including every description, destination and photograph:
+
+| Original label | Original destination | Original photograph |
+| --- | --- | --- |
+| Find Specifications | `/sfi-specs/` | `card-specifications` |
+| Certification Programs | `/services/#certification-programs` | `card-certification` |
+| Testing & Services | `/services/#testing` | `card-testing` |
+| News & Updates | `/news-events/` | `card-news` |
+| About SFI | `/about/` | `card-about` |
+| Contact SFI | `/contact/` | `card-contact` |
+
+The original hero photograph is again a full-width backdrop. The headline, “Setting the standard since 1978,” hero description, “Your next step,” “Explore SFI,” “Standards. Programs. Resources.,” complete purpose statement and “Learn about SFI Foundation” link are present. Find Specifications remains the primary action; Explore Programs is a secondary action.
+
+## Design
+
+OCS Kit Pages informed the outlined floating navigation, oversized accent headline, angled band, dotted surface, offset card shadows and layered outlines. SFI retains its logo, motorsports photography, typography, runtime theme tokens, accent options and English/Spanish support. The homepage navigation floats during scrolling. The grid uses three desktop columns, two tablet columns and one phone column. Photo crops vary by viewport and use localized scrims under text. Hover and keyboard focus have coordinated states; application and system reduced-motion settings disable movement.
+
+The purpose section restores the original accent treatment with a subtle diagonal texture. Reduced-distraction preferences hide imagery and texture while leaving all six choices available.
+
+The first pass's shared header and Specification Search styling remain. This revision changes homepage source/styles and the homepage feature include; search logic, API contracts, account modules, other page bodies and Manufacturer Dashboard gates are unchanged.
+
+## Local review and verification
 
 - Home: http://localhost:4600/
 - Specifications: http://localhost:4600/sfi-specs/
-- Representative shared headers: http://localhost:4600/sfi-profile/, http://localhost:4600/settings/, http://localhost:4600/contact/
+- Shared headers: http://localhost:4600/sfi-profile/, http://localhost:4600/settings/, http://localhost:4600/contact/
 
-The review runs in development mode with the three local Jekyll configurations, the isolated board catalog API on 8606, and the prepared demo database. The workstation's API overlay and launcher source override are local configuration, excluded from this commit. The existing 4500/8605 preview remains separate.
+The preview serves the actual feature worktree in development mode using `_config.yml,_config.development.yml,_config.board-review.yml`, the isolated catalog API on 8606, and the prepared board database. Workstation configuration is excluded from the commit. The separate 4500/8605 preview remains running.
 
-## Verification
+Passed:
 
-- Production Jekyll build completed. Existing legacy post-name deprecation and duplicate-destination warnings remain.
-- `npm test`: 66 passed.
-- `node --test scripts/test-sfi-spec-search.mjs`: 12 passed.
-- `npm run test:redesign -- <production-output>`: passed; generated CSS matches the actual Sass entry, photographic hashes/credits and card destinations validated.
-- Production artifact checks: 12 passed across public output guards, responsive photo assets, search-index encoding and manufacturer demo behavior. Demo flag gate checks passed.
-- Chromium at 1440px, 390px and 320px: homepage/search, mobile menu, keyboard activation, skip link, Escape focus restoration, visible focus and no horizontal overflow passed.
-- Real local API: `1.1`, `3.2A` and `racing gloves` rank their canonical targets first with no duplicate identity. Approved PDF action opened a new tab and the official server returned HTTP 200 and PDF bytes. `3.2A` displayed an unavailable state without a PDF link.
-- Category filters, pagination, empty results, loading, simulated API failure and retry passed.
-- Existing settings controls switched theme/language. Spanish labels, enlarged text/spacing, enhanced focus, larger targets, reduced motion and compact result density passed.
-- 32 axe contrast scans passed: homepage/search across light/dark and seven accents at desktop width, plus the default SFI accent in both themes at phone width.
-- Shared guest header checked on Profile, Preferences and Contact. Member/admin menu permissions, keyboard controls and DELETE sign-out checked with explicit browser fixtures; no real account was changed.
-- Polling watcher served a reversible source edit and its restoration. Preview remained running.
-- Windows PowerShell reached home, search and API health via localhost, all HTTP 200.
+- Production Jekyll build, generated CSS/source equality, and original homepage content/destination/photograph assertions.
+- Existing frontend suite: 66 tests; Specification Search suite: 12 tests.
+- Production artifact, photo, search-index and manufacturer checks: 12 tests. All 13 original public photographic placements and asset provenance verified.
+- Browser click-throughs for all six cards, including the two Services anchors.
+- Grid/overflow checks at 1440, 820, 390 and 320px.
+- Full-width hero positioning and desktop/mobile focal points; all screenshot images decoded.
+- Desktop/phone light/dark screenshots and 32 axe contrast scans across homepage/search. Photo scrims additionally checked against a worst-case pure-white image: at least 3:1 for large headline text and 4.5:1 for small copy/card text.
+- Keyboard focus, mobile menu/Escape, reduced motion from both application and operating system, reduced distractions, Spanish card labels and narrow-phone headline wrapping.
+- Existing theme/language/accessibility controls, shared headers on Profile/Preferences/Contact, and account menu permissions/sign-out with explicit browser fixtures.
+- Real API queries `1.1`, `3.2A`, `racing gloves`; approved PDF opened a new tab and returned official PDF bytes. `3.2A` showed unavailable without a PDF link. Filters, pagination, loading, empty results and simulated error/retry passed.
+- Windows PowerShell reached home and search via localhost with HTTP 200.
 
-The separate legacy `test-sfi-sass.rb` architecture audit still reports `_sass/sfi/components/_chatbot.scss` as unused. That partial and the import entry are unchanged from main. The redesign build test independently verifies compiled CSS equality. Real authenticated sessions and Firefox/Safari were not exercised.
+No browser JavaScript exceptions were observed. Real authenticated sessions and Firefox/Safari were not exercised. Existing legacy build deprecation/duplicate-destination warnings remain. The separate legacy Sass architecture audit's previously recorded unused `_chatbot.scss` issue is unchanged; generated CSS equality passes independently.
 
 ## Screenshots
 
-| Page | Desktop | Phone |
+| Theme | Desktop | Phone |
 | --- | --- | --- |
-| Homepage | [Screenshot](home-desktop.png) | [Screenshot](home-mobile.png) |
-| Specification Search | [Screenshot](specs-desktop.png) | [Screenshot](specs-mobile.png) |
+| Light | [Full homepage](home-desktop.png) | [Full homepage](home-mobile.png) |
+| Dark | [Full homepage](home-desktop-dark.png) | [Full homepage](home-mobile-dark.png) |
 
-Also captured: [mobile navigation](navigation-mobile.png) and [Spanish dark theme](home-spanish-dark.png). The [existing photography manifest](../site-photography/image-manifest.json) records sources, authors and licenses; the site's photography credits remain linked in the footer.
+Each full-page screenshot includes the photo-backed hero and all six cards. Also captured: [mobile navigation](navigation-mobile.png), [Spanish dark theme](home-spanish-dark.png), and [desktop](specs-desktop.png)/[phone](specs-mobile.png) search. Existing sources, authors and licenses remain in the [photography manifest](../site-photography/image-manifest.json) and public footer credits.
 
-## Browser check reproduction
+## Browser reproduction
 
-Use an installed Playwright module and Chromium, plus axe-core for contrast scans:
+Use an installed Playwright module and Chromium, with axe-core for contrast scans:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/playwright \
@@ -51,7 +72,7 @@ CHROME_PATH=/path/to/chromium \
 SFI_AXE_CORE=/path/to/axe.min.js \
 SFI_REFRESH_URL=http://localhost:4600 \
 SFI_REFRESH_EVIDENCE=/tmp/sfi-ui-refresh-evidence \
-node scripts/test-sfi-ui-refresh-browser.cjs
+node scripts/test-sfi-home-restoration-browser.cjs
 ```
 
-Search/PDF requests use the actual configured API. Browser fixtures are limited to account roles/sign-out and a simulated failure/retry scenario.
+Run `scripts/test-sfi-ui-refresh-browser.cjs` with the same variables for search, preferences, navigation and account regression coverage. Catalog/PDF requests use the actual API; fixtures are limited to account roles/sign-out and simulated failure states.

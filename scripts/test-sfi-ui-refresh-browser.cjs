@@ -66,7 +66,7 @@ const pass = (text) => {
   try {
     await go("/");
     await overflow();
-    assert.equal(await page.locator(".sfi-home-path").count(), 3);
+    assert.equal(await page.locator(".sfi-feature-card").count(), 6);
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.className),
@@ -94,7 +94,7 @@ const pass = (text) => {
     await page.locator("h1").click();
     await shot("home-desktop");
     pass(
-      "Homepage: three task paths, keyboard skip link, visible focus, no desktop overflow",
+      "Homepage: six original photo cards, keyboard skip link, visible focus, no desktop overflow",
     );
     await page.locator(".sfi-home-hero-actions a").first().click();
     await idle();

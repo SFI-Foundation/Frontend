@@ -1,0 +1,55 @@
+{
+  "original": [
+    [
+      "Find Specifications",
+      "/sfi-specs/",
+      "card-specifications"
+    ],
+    [
+      "Certification Programs",
+      "/services/#certification-programs",
+      "card-certification"
+    ],
+    [
+      "Testing & Services",
+      "/services/#testing",
+      "card-testing"
+    ],
+    [
+      "News & Updates",
+      "/news-events/",
+      "card-news"
+    ],
+    [
+      "About SFI",
+      "/about/",
+      "card-about"
+    ],
+    [
+      "Contact SFI",
+      "/contact/",
+      "card-contact"
+    ]
+  ],
+  "checks": [
+    "Find Specifications: original visible photo card clicks through to /sfi-specs/",
+    "Certification Programs: original visible photo card clicks through to /services/#certification-programs",
+    "Testing & Services: original visible photo card clicks through to /services/#testing",
+    "News & Updates: original visible photo card clicks through to /news-events/",
+    "About SFI: original visible photo card clicks through to /about/",
+    "Contact SFI: original visible photo card clicks through to /contact/",
+    "1440px: 3 grid column(s), six visible choices and no horizontal overflow",
+    "820px: 2 grid column(s), six visible choices and no horizontal overflow",
+    "390px: 1 grid column(s), six visible choices and no horizontal overflow",
+    "320px: 1 grid column(s), six visible choices and no horizontal overflow",
+    "desktop light: full-width photo backdrop, expected crop, all photos decoded and axe contrast passed",
+    "desktop dark: full-width photo backdrop, expected crop, all photos decoded and axe contrast passed",
+    "mobile light: full-width photo backdrop, expected crop, all photos decoded and axe contrast passed",
+    "mobile dark: full-width photo backdrop, expected crop, all photos decoded and axe contrast passed",
+    "Keyboard card focus is visible; application and system reduced-motion settings disable lift, zoom and transitions",
+    "All six original labels translate to Spanish; compact mobile menu and Escape work over the new homepage",
+    "Reduced distractions hides imagery/texture while retaining all six choices",
+    "No browser JavaScript exceptions"
+  ],
+  "errors": []
+}
