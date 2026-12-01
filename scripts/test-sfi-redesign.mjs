@@ -1,4 +1,4 @@
-// Check actual Jekyll output, including whole-card links and fragment targets.
+// Check actual Jekyll output, primary card actions, retained links and fragment targets.
 // npm run test:redesign -- /path/to/built-site
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,13 +11,15 @@ const site = process.argv[2];
 assert.ok(site, 'Supply a completed Jekyll build destination');
 const documentAt = (route) => new JSDOM(readFileSync(path.join(site, route, 'index.html'), 'utf8')).window.document;
 const home = documentAt('');
-const cards = [...home.querySelectorAll('.sfi-feature-grid > a')];
-assert.equal(cards.length, 6);
-assert.equal(new Set(cards.map(card => card.href)).size, 6);
+const cards = [...home.querySelectorAll('.sfi-home-path')];
+assert.equal(cards.length, 3);
+assert.equal(home.querySelectorAll('.sfi-home-more a').length, 6);
+assert.equal(new Set(cards.map(card => card.querySelector('a').href)).size, 3);
 for (const card of cards) {
-  assert.equal(card.querySelectorAll('a, button, input').length, 0, 'No nested interactive controls');
-  assert.ok(home.getElementById(card.getAttribute('aria-labelledby'))?.textContent.trim());
-  const url = new URL(card.href, 'https://example.test');
+  assert.equal(card.querySelectorAll('a').length, 1, 'One clear action per path');
+  assert.equal(card.querySelector('a').querySelectorAll('a, button, input').length, 0);
+  assert.ok(card.querySelector('h3')?.textContent.trim());
+  const url = new URL(card.querySelector('a').href, 'https://example.test');
   const target = documentAt(url.pathname);
   if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), `${url}: fragment exists`);
   const image = card.querySelector('img');
@@ -27,7 +29,7 @@ for (const card of cards) {
 const hero = home.querySelector('.sfi-home-hero img');
 assert.equal(hero.getAttribute('fetchpriority'), 'high');
 assert.equal(hero.getAttribute('loading'), 'eager');
-assert.equal(hero.alt, '');
+assert.ok(hero.alt, 'Hero photography has a descriptive alternative');
 assert.ok(home.querySelector('.sfi-home-hero a[href="/sfi-specs/"]'));
 // main removed the duplicate hero About button; the primary nav owns this link.
 assert.ok(home.querySelector('.opencs-nav a[href="/about/"]'));
@@ -51,7 +53,7 @@ for (const route of ['', 'about', 'services', 'contact', 'history', 'news-events
     assert.ok(existsSync(path.join(site, img.getAttribute('src'))));
   }
 }
-assert.equal(photoIds.length, 13, 'Every public photographic placement is audited');
+assert.equal(photoIds.length, 10, 'Every public photographic placement is audited');
 assert.equal(new Set(photoIds).size, photoIds.length, 'No photograph repeats across the public site');
 const manifest = JSON.parse(readFileSync(new URL('../docs/site-photography/image-manifest.json', import.meta.url), 'utf8'));
 const originals = photoIds.map(id => manifest[id].source_sha256);
@@ -83,4 +85,4 @@ for (const partial of ['components/_image-banner.scss', 'components/_feature-gri
 const normalize = css => css.replace(/\/\*# sourceMappingURL=.*?\*\//gs, '')
   .replace(/(--sfi-font:\s*)["']Inter["'](, Arial, sans-serif;)/g, '$1Inter$2').trim();
 assert.equal(normalize(readFileSync(path.join(site, 'assets/css/sfi.css'), 'utf8')), normalize(compiled.css));
-console.log('PASS: 13 unique photographs across the public site, licensed asset hashes, six accessible linked photo cards, destinations, contact actions, and actual compiled Sass');
+console.log('PASS: 10 unique photographs across the public site, licensed asset hashes, three accessible task cards and six retained homepage links, destinations, contact actions, and actual compiled Sass');

@@ -25,6 +25,7 @@ minima:
   nav_pages:
     - index.md
     - navigation/sfi-specs.md
+    - navigation/services.md
     - navigation/about.md
     - navigation/news-events.md
     - navigation/contact.md

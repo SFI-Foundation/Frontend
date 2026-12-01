@@ -1,108 +1,166 @@
+// Split hero and task cards use the shared theme and preference tokens.
 .sfi-home-hero {
-  .sfi-banner-content {
-    padding-block: 72px;
-  }
-
-  h1 {
-    max-width: 17ch;
-    font-size: clamp(2.5rem, 4.8vw, 4.25rem);
-    line-height: 1.03;
-  }
-
-  h1 span {
-    text-decoration: underline;
-    text-decoration-color: $gold;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.12em;
-  }
-
-  &::after {
-    content: "";
-    display: block;
-    height: $space-1;
-    background: linear-gradient(90deg, $gold 0 18%, var(--sfi-blue) 18% 100%);
-  }
+  background: var(--sfi-surface2);
+  border-block: 1px solid var(--sfi-border);
 }
-
-.sfi-home-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-3;
-  margin-top: $space-5;
-
-  .sfi-btn {
-    min-height: 48px;
-    padding-inline: $space-5;
+.sfi-home-hero-inner {
+  @include site-container;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+  .sfi-banner-content {
+    padding: 0;
+    min-width: 0;
   }
-
-  .sfi-btn-secondary {
-    color: #fff;
-    background: transparent;
-    border-color: rgba($surface, 0.7);
-
-    &:hover {
-      color: var(--sfi-charcoal);
-      background: #fff;
+  h1 {
+    max-width: 16ch;
+    margin: 1rem 0 1.5rem;
+    color: var(--sfi-text);
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+  h1 span {
+    color: var(--sfi-link);
+  }
+  .sfi-banner-content > p:not(.sfi-eyebrow) {
+    max-width: 43ch;
+    color: var(--sfi-text-secondary);
+    font-size: 1.125rem;
+  }
+  > .sfi-photograph {
+    padding: 0.65rem;
+    border: 1px solid var(--sfi-border-bright);
+    border-radius: calc(var(--sfi-radius) + 12px);
+    background: var(--sfi-surface);
+    box-shadow: 8px 8px 0 var(--sfi-border);
+    picture {
+      overflow: hidden;
+      border-radius: calc(var(--sfi-radius) + 4px);
+    }
+    img {
+      height: 25rem;
+      object-fit: cover;
+      object-position: 47% center;
+    }
+    figcaption {
+      padding: 0.25rem 0.25rem 0;
     }
   }
 }
-
+.sfi-home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+&.sfi-home .sfi-btn {
+  min-height: 48px;
+  padding: 0.8rem 1.25rem;
+  border-radius: calc(var(--sfi-radius-sm) + 4px);
+  font-size: 0.9375rem;
+}
 .sfi-home-explore {
   @include site-container;
-  padding-block: $space-7;
-
+  padding-block: clamp(2.5rem, 5vw, 4rem);
   .sfi-section-heading {
     align-items: end;
-    margin-bottom: $space-5;
+    margin-bottom: 1.75rem;
   }
-
   h2 {
     margin: 0;
-    color: var(--sfi-text);
-    font-size: clamp(2rem, 3.4vw, 2.75rem);
-    letter-spacing: -0.03em;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    letter-spacing: -0.035em;
   }
-
   .sfi-section-heading > p {
-    margin: 0;
     color: var(--sfi-muted);
+    margin: 0;
   }
 }
-
-.sfi-home-purpose {
-  background: var(--sfi-blue-dark);
-  color: #fff;
-
-  .sfi-eyebrow,
+.sfi-home-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.sfi-home-path {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--sfi-surface);
+  border: 1px solid var(--sfi-border-bright);
+  border-radius: calc(var(--sfi-radius) + 8px);
+  box-shadow: 4px 4px 0 var(--sfi-border);
+  > .sfi-photograph {
+    margin: 0.5rem 0.5rem 0;
+    overflow: hidden;
+    border-radius: calc(var(--sfi-radius) + 2px);
+    img {
+      height: 11rem;
+      object-fit: cover;
+    }
+  }
+}
+.sfi-home-path-content {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  flex: 1;
+  padding: 1.5rem;
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  p {
+    color: var(--sfi-text-secondary);
+    margin: 1rem 0 1.5rem;
+  }
+  .sfi-btn {
+    margin-top: auto;
+    width: 100%;
+    border-color: var(--sfi-border-bright);
+  }
+}
+.sfi-home-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--sfi-border);
   a {
-    color: #fff;
-  }
-
-  :focus-visible {
-    outline-color: #fff;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
 }
-
+.sfi-home-purpose {
+  background: var(--sfi-surface2);
+  border-top: 1px solid var(--sfi-border);
+}
 .sfi-home-purpose-inner {
   @include site-container;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: $space-7;
-  padding-block: $space-7;
-
+  gap: 3rem;
+  padding-block: 3rem;
   h2 {
     margin: 0;
     max-width: 19ch;
     font-size: clamp(1.75rem, 3vw, 2.25rem);
     letter-spacing: -0.03em;
   }
-
   p {
     margin-top: 0;
     max-width: 65ch;
-    color: #fff;
+    color: var(--sfi-text-secondary);
   }
-
   a {
     display: inline-flex;
     align-items: center;
@@ -110,29 +168,72 @@
     font-weight: 700;
   }
 }
-
 @include tablet {
-  .sfi-home-hero .sfi-banner-content {
-    padding-block: 56px;
+  .sfi-home-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    h1 {
+      max-width: 20ch;
+    }
+    > .sfi-photograph img {
+      height: auto;
+      aspect-ratio: 2 / 1;
+    }
   }
-
+  .sfi-home-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfi-home-path {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    > .sfi-photograph {
+      margin: 0.5rem;
+      img {
+        height: 100%;
+        min-height: 14rem;
+      }
+    }
+  }
   .sfi-home-purpose-inner {
-    grid-template-columns: 1fr;
-    gap: $space-4;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 }
-
 @include phone {
-  .sfi-home-hero .sfi-banner-content {
-    padding-block: $space-7;
+  .sfi-home-hero-inner h1 {
+    font-size: clamp(2rem, 9.5vw, 2.5rem);
   }
-
-  .sfi-home-hero h1 {
-    font-size: 2.5rem;
+  .sfi-home-hero-inner {
+    padding-block: 2rem;
+    gap: 2rem;
+    > .sfi-photograph {
+      margin-right: 0.5rem;
+    }
   }
-
-  .sfi-home-explore,
-  .sfi-home-purpose-inner {
-    padding-block: $space-6;
+  .sfi-home-hero-actions .sfi-btn {
+    width: 100%;
   }
+  .sfi-home-path {
+    display: flex;
+    > .sfi-photograph img {
+      height: 11rem;
+      min-height: 0;
+    }
+  }
+  .sfi-home-path-content {
+    padding: 1.25rem;
+  }
+}
+html[data-sfi-reduced-distractions="true"] & {
+  .sfi-home-hero-inner > .sfi-photograph,
+  .sfi-home-path > .sfi-photograph {
+    display: none;
+  }
+  .sfi-home-hero-inner,
+  .sfi-home-path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-sfi-content-width="reading"] & .sfi-home-hero-inner {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 78ch;
 }

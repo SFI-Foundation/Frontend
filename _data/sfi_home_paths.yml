@@ -1,0 +1,15 @@
+- title: Specifications
+  description: Search equipment standards and available documents.
+  action: Find Specifications
+  url: /sfi-specs/
+  photograph: card-specifications
+- title: Certification & Testing
+  description: Explore equipment testing, certification programs, and technical services.
+  action: Explore Programs
+  url: /services/
+  photograph: card-certification
+- title: Manufacturer Resources
+  description: Understand specification programs and manufacturer participation.
+  action: View Manufacturer Resources
+  url: /about/#program-process
+  photograph: card-testing

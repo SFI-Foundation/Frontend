@@ -2,18 +2,24 @@
 // all configured destinations remain available.
 .opencs-bar {
   background: var(--sfi-surface);
-  border-bottom: 1px solid var(--sfi-border);
+  border: 1px solid var(--sfi-border-bright);
+  border-radius: calc(var(--sfi-radius) + 14px);
+  margin: 1rem auto;
+  width: calc(100% - 2rem);
+  max-width: 1136px;
+  box-shadow: 3px 3px 0 var(--sfi-border);
   color: var(--sfi-text);
   font-family: var(--sfi-font);
 }
 
 .opencs-bar__inner {
   @include site-container;
-  min-height: 88px;
+  min-height: 76px;
+  padding-inline: 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $space-5;
+  gap: $space-3;
 }
 
 .opencs-bar__brand {
@@ -24,13 +30,14 @@
 
   img {
     display: block;
-    width: 158px;
-    height: 60px;
+    width: 132px;
+    height: 50px;
     object-fit: contain;
   }
 }
 
 .opencs-primary {
+  order: 1;
   display: flex;
   align-items: center;
   gap: $space-2;
@@ -49,7 +56,8 @@
   justify-content: center;
   min-height: 44px;
   padding: $space-2 $space-3;
-  border-bottom: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--sfi-radius-sm) + 4px);
   color: var(--sfi-text);
   font-size: 0.875rem;
   font-weight: 600;
@@ -63,7 +71,8 @@
 
   &[aria-current="page"] {
     color: var(--sfi-link-strong);
-    border-bottom-color: var(--sfi-blue);
+    border-color: var(--sfi-blue);
+    background: var(--sfi-surface2);
   }
 
 }
@@ -90,8 +99,8 @@
 
 .sfi-account {
   position: relative;
-  flex: 0 0 11rem;
-  width: 11rem;
+  flex: 0 0 9rem;
+  width: 9rem;
   min-width: 0;
   min-height: 44px;
   [hidden] { display: none !important; }
@@ -134,11 +143,9 @@
   #accountMessage:empty { display: none; }
 }
 
-@media (min-width: 1200px) {
-  .sfi-account { flex-basis: 17rem; width: 17rem; }
-}
 
-@include tablet {
+
+@media (max-width: 1100px) {
   .opencs-primary {
     order: 4;
     flex-basis: 100%;
@@ -206,5 +213,71 @@
     .opencs-toggle[aria-expanded="true"] + .opencs-primary .opencs-nav {
       display: flex;
     }
+  }
+}
+
+// Allow room for translated labels and account controls.
+& {
+  --sfi-nav-breakpoint: 1100px;
+}
+.sfi-nav-preferences {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--sfi-border);
+  border-radius: calc(var(--sfi-radius-sm) + 4px);
+  color: var(--sfi-link);
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+  &:hover,
+  &[aria-current="page"] {
+    background: var(--sfi-surface2);
+    border-color: var(--sfi-link);
+  }
+}
+@media (max-width: 1100px) {
+  .opencs-bar__inner {
+    justify-content: start;
+  }
+  .opencs-bar__brand {
+    margin-inline-end: auto;
+  }
+  .opencs-toggle {
+    order: 3;
+    margin-inline-start: 0.75rem;
+  }
+  .opencs-primary {
+    order: 4;
+  }
+  .sfi-nav-preferences {
+    position: absolute;
+    inset-inline-end: 5.25rem;
+    top: 1rem;
+  }
+  .opencs-bar {
+    position: relative;
+  }
+  .opencs-bar--enhanced .opencs-primary {
+    display: none;
+  }
+  .opencs-toggle[aria-expanded="true"] + .opencs-primary {
+    display: flex;
+  }
+  .opencs-primary .opencs-nav {
+    width: 100%;
+    order: 0;
+  }
+  .sfi-account {
+    width: 100%;
+    flex-basis: auto;
+  }
+  .opencs-nav__link {
+    flex-basis: 45%;
   }
 }
