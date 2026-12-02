@@ -170,6 +170,17 @@
   strong { color: var(--sfi-text); }
 }
 
+// Category accent colors, keyed by index in SFI_CATEGORIES
+// (assets/js/sfi/sfi-categories.js). Keep order and colors in sync.
+$sfi-category-colors: (
+  0: #F0A500, 1: #00d4ff, 2: #ff6b6b, 3: #a855f7, 4: #22d3ee,
+  5: #f97316, 6: #ec4899, 7: #84cc16, 8: #eab308, 9: #14b8a6,
+  10: #ef4444, 11: #06b6d4, 12: #8b5cf6, 13: #10b981, 14: #f59e0b
+);
+@each $i, $color in $sfi-category-colors {
+  [data-sfi-cat="#{$i}"] { --accent: #{$color}; }
+}
+
 .sfi__ref-item {
   padding: $space-3 $space-4;
   border: 1px solid var(--sfi-border);

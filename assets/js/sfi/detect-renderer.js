@@ -170,7 +170,7 @@ const DetectRenderer = (() => {
 
     canvas.width = displayWidth;
     canvas.height = displayHeight;
-    canvas.style.height = displayHeight + 'px';
+    // Display size comes from Sass (.sfi__preview canvas { height: 100% }).
 
     drawBoxesOnCanvas(canvas, imgEl.naturalWidth, imgEl.naturalHeight, regions, sfiResults);
   }
@@ -203,7 +203,7 @@ const DetectRenderer = (() => {
       const barWidth = Math.max(0, Math.min(100, conf));
       const extra = result.cat.items.length > 3 ? ` &bull; +${result.cat.items.length - 3} more` : '';
       html += `
-        <div class="sfi__result" role="listitem" style="--accent:${result.cat.color}">
+        <div class="sfi__result" role="listitem" data-sfi-cat="${SFI_CATEGORIES.indexOf(result.cat)}">
           <div class="sfi__result-body">
             <div class="sfi__result-title">${result.cat.name}</div>
             <div class="sfi__result-sub">${result.cat.items.slice(0, 3).join(' &bull; ')}${extra}</div>
@@ -211,7 +211,7 @@ const DetectRenderer = (() => {
           <div class="sfi__result-side">
             <div class="sfi__result-score">${conf}%</div>
             <div class="sfi__result-caption">confidence</div>
-            <div class="sfi__meter"><div class="sfi__meter-fill" style="width:${barWidth}%"></div></div>
+            <div class="sfi__meter"><div class="sfi__meter-fill" data-fill="${Math.round(barWidth)}"></div></div>
           </div>
         </div>`;
     });
@@ -235,8 +235,8 @@ const DetectRenderer = (() => {
 
   function buildCatRef() {
     const grid = document.getElementById('catRefGrid');
-    grid.innerHTML = SFI_CATEGORIES.map(cat => `
-      <div class="sfi__ref-item" style="--accent:${cat.color}">
+    grid.innerHTML = SFI_CATEGORIES.map((cat, i) => `
+      <div class="sfi__ref-item" data-sfi-cat="${i}">
         <div class="sfi__ref-item-name"><span class="sfi__ref-item-dot"></span>${cat.name}</div>
         <div class="sfi__ref-item-specs">${cat.items.join('<br>')}</div>
       </div>
