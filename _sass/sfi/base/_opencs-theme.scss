@@ -1,0 +1,54 @@
+// OpenCS theme bridge. The OpenCS engine (assets/js/user-preferences.js) applies
+// the chosen preset/seasonal/custom theme as CSS variables on <html> and adds
+// html.user-theme-active. While it is active, every SFI token reads from those
+// variables, so all SFI components follow the theme. With no theme chosen
+// the engine sets nothing and SFI keeps its own defaults (_properties.scss);
+// choosing "Site Default" sets html[data-sfi-site-default] for the same result.
+// Imported inside .sfi-site, after pages/settings.
+
+html.user-theme-active:not([data-sfi-site-default]) & {
+  --sfi-bg: var(--background);
+  --sfi-white: var(--panel);
+  --sfi-surface: var(--panel);
+  --sfi-surface2: var(--panel-mid);
+  --sfi-surface3: var(--ui-border);
+  --sfi-border: var(--ui-border);
+  --sfi-border-bright: var(--field-border, var(--ui-border));
+  --sfi-text: var(--text);
+  --sfi-text-secondary: var(--text);
+  --sfi-muted: var(--text-muted);
+  --sfi-charcoal: var(--panel-mid);
+  --sfi-accent: var(--pref-accent-color);
+  --sfi-accent-strong: color-mix(in srgb, var(--pref-accent-color) 78%, var(--text));
+  --sfi-link: var(--pref-accent-color);
+  --sfi-link-strong: var(--sfi-accent-strong);
+  --sfi-red: color-mix(in srgb, #c0392b 55%, var(--text));
+  --sfi-green: color-mix(in srgb, #27ae60 55%, var(--text));
+  --sfi-font: var(--pref-font-family);
+
+  background: var(--sfi-bg);
+  color: var(--sfi-text);
+  font-family: var(--sfi-font);
+
+  ::selection { background: var(--pref-selection-color); color: var(--background); }
+
+  // Status tints are tuned for SFI's light palette; on an arbitrary theme they
+  // fall back to the theme's own surface so text keeps its contrast.
+  .sfi__badge { background: var(--sfi-surface2); color: var(--sfi-text); }
+  .sfi__gear-item.is-pending, .sfi__gear-item.is-rejected { background: var(--sfi-surface2); }
+  .sfi__document-status.verified { color: var(--sfi-green); }
+  .sfi__btn.danger { color: var(--sfi-red); &:hover:not(:disabled) { color: var(--background); } }
+  .sfi__notice.good, .sfi__notice.warn, .sfi__notice.bad,
+  .auth-msg.error, .auth-msg.success, .sfi__message.success, .sfi__message.error {
+    background: var(--sfi-surface2);
+    color: var(--sfi-text);
+  }
+}
+
+html.user-theme-active:not([data-sfi-site-default])[data-sfi-high-contrast="true"] & {
+  --sfi-border: var(--text-muted);
+  --sfi-border-bright: var(--text);
+  --sfi-text: var(--text-strong);
+  --sfi-text-secondary: var(--text-strong);
+  --sfi-muted: var(--text);
+}

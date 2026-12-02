@@ -13,20 +13,4 @@ $sfi-text-sizes: (
   html[data-sfi-text-size="#{$name}"] { font-size: $size; }
 }
 
-// name, accent, accent-strong, link color on dark theme.
-// Keep in sync with ACCENTS in assets/js/sfi/preferences.js (used for validation/UI).
-$sfi-accents:
-  (red        #ad2828 #861e1e #ffb4b0),
-  (blue       #235f9a #16446f #a6cfff),
-  (green      #21633f #174a2e #99ddb4),
-  (purple     #7540a3 #542b79 #d8b7ff),
-  (orange     #954900 #713700 #ffc493),
-  (teal       #08666c #064b50 #92dce2),
-  (monochrome #414955 #252c35 #d8e0eb);
-@each $name, $accent, $strong, $link-dark in $sfi-accents {
-  html[data-sfi-accent="#{$name}"] {
-    --sfi-accent: #{$accent};
-    --sfi-accent-strong: #{$strong};
-    --sfi-accent-link-dark: #{$link-dark};
-  }
-}
+// Color themes come from the OpenCS engine; see _sass/sfi/base/_opencs-theme.scss.

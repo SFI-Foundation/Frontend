@@ -5,13 +5,12 @@
   const el = id => doc.getElementById(id), t = (key, values) => i18n.t(key, values);
   const mount = el('settingsControls');
   if (!mount) return;
-  const appearance = ['theme', 'accent', 'density', 'corners', 'textSize'];
+  const appearance = ['density', 'corners', 'textSize'];
   const accessibility = ['textSize', 'lineSpacing', 'letterSpacing', 'underlineLinks', 'highContrast', 'enhancedFocus', 'reducedMotion', 'noTransitions', 'largeTargets', 'readingFont', 'contentWidth', 'reducedDistractions'];
   const search = ['resultsPerPage', 'showMetadata', 'rememberFilters', 'highlightMatches', 'resultDensity', 'pdfIndicators'];
-  const labels = { system: 'System', light: 'Light', dark: 'Dark', red: 'SFI Red', blue: 'Blue', green: 'Green', purple: 'Purple', orange: 'Orange', teal: 'Teal', monochrome: 'Monochrome', comfortable: 'Comfortable', compact: 'Compact', standard: 'Standard', rounded: 'Rounded', small: 'Small', default: 'Default', large: 'Large', 'extra-large': 'Extra Large', reading: 'Reading width', en: 'English', es: 'Spanish', fr: 'French — preview', de: 'German — preview', 'zh-CN': 'Simplified Chinese — preview', ja: 'Japanese — preview' };
+  const labels = { comfortable: 'Comfortable', compact: 'Compact', standard: 'Standard', rounded: 'Rounded', small: 'Small', default: 'Default', large: 'Large', 'extra-large': 'Extra Large', reading: 'Reading width' };
   const fields = [
-    ['appearance', 'theme', 'Theme', 'Follows your operating system when System is selected.'],
-    ['appearance', 'accent', 'Accent color'], ['appearance', 'density', 'Interface spacing'],
+    ['appearance', 'density', 'Interface spacing'],
     ['appearance', 'corners', 'Interface corners'], ['accessibility', 'textSize', 'Text size'],
     ['language', 'language', 'Website language'],
     ['accessibility', 'lineSpacing', 'Increased line spacing'], ['accessibility', 'letterSpacing', 'Increased letter spacing'],
@@ -27,6 +26,55 @@
     ['search', 'pdfIndicators', 'Show PDF status indicators', 'PDF approval and access rules always apply, including when indicators are hidden.'],
     ['shortcuts', 'shortcuts', 'Enable keyboard shortcuts']
   ];
+  // ── Theme: the OpenCS presets and holiday themes (assets/js/user-preferences.js) ──
+  // Saved in the same localStorage entry the OpenCS dashboard uses, so a theme
+  // chosen here and on OpenCS pages is the same theme.
+  const ocs = root.SitePreferences, OCS_KEY = 'sitePreferences';
+  const slug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  function savedOcs() { try { return JSON.parse(root.localStorage.getItem(OCS_KEY)) || {}; } catch { return {}; } }
+  function themeColors(theme) { const { bg, text, font, size, accent } = theme; return { bg, text, font, size, accent }; }
+  function sameTheme(a, b) { return ['bg', 'text', 'accent'].every(k => String(a?.[k] || '').toLowerCase() === String(b?.[k] || '').toLowerCase()); }
+  function chooseTheme(name, theme) {
+    const saved = { ...savedOcs(), ...themeColors(theme) };
+    if (name === 'Site Default') saved.sfiSiteDefault = true; else delete saved.sfiSiteDefault;
+    try { root.localStorage.removeItem('preferencesReset'); root.localStorage.setItem(OCS_KEY, JSON.stringify(saved)); }
+    catch { status('Storage is unavailable. Changes apply for this page only.'); }
+    doc.documentElement.toggleAttribute('data-sfi-site-default', saved.sfiSiteDefault === true);
+    ocs.keepPreview(); ocs.applyPreferences(saved); syncThemes(); status('Changes saved.');
+  }
+  function syncThemes() {
+    const saved = savedOcs();
+    doc.querySelectorAll('[data-theme-name]').forEach(button => {
+      const name = button.dataset.themeName;
+      const active = name === 'Site Default' ? saved.sfiSiteDefault === true || !saved.bg : !saved.sfiSiteDefault && sameTheme(saved, themes[name]);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  const themes = ocs ? { ...ocs.PRESETS, ...Object.fromEntries(Object.values(ocs.SEASONAL_THEMES).map(theme => [theme.label, theme])) } : {};
+  if (ocs) {
+    const group = doc.createElement('div'); group.className = 'sfi-theme-picker';
+    group.append(text('h3', 'Theme'), text('p', 'The same themes as Open Coding Society. Hover or focus to preview.'));
+    const list = doc.createElement('div'); list.className = 'sfi-theme-options'; list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', t('Theme'));
+    for (const [name, theme] of Object.entries(themes)) {
+      const button = doc.createElement('button'); button.type = 'button'; button.className = 'sfi-theme-option';
+      button.dataset.themeName = name; button.dataset.themeSwatch = slug(name);
+      const swatch = doc.createElement('span'); swatch.className = 'sfi-theme-swatch'; swatch.setAttribute('aria-hidden', 'true');
+      const label = doc.createElement('span'); label.textContent = name;
+      button.append(swatch, label);
+      const preview = () => {
+        doc.documentElement.toggleAttribute('data-sfi-site-default', name === 'Site Default');
+        ocs.preview({ ...savedOcs(), ...themeColors(theme) });
+      };
+      const restore = () => { ocs.cancelPreview(); doc.documentElement.toggleAttribute('data-sfi-site-default', savedOcs().sfiSiteDefault === true); };
+      button.addEventListener('mouseenter', preview); button.addEventListener('focus', preview);
+      button.addEventListener('mouseleave', restore); button.addEventListener('blur', restore);
+      button.addEventListener('click', () => chooseTheme(name, theme));
+      list.append(button);
+    }
+    group.append(list); el('settings-appearance-fields').append(group);
+    syncThemes();
+  }
   // All display text is assigned as text nodes, including translations and account data.
   function text(tag, key, className) {
     const node = doc.createElement(tag); node.dataset.i18n = key; node.textContent = t(key);
@@ -86,14 +134,18 @@
   root.addEventListener('sfi-preference-sync', sync);
   root.addEventListener('sfi-language', () => { sync(); filter(); el('settingsStatus').textContent = ''; });
   for (const [id, keys] of [['resetAppearance', appearance], ['resetAccessibility', accessibility], ['resetSearch', search]]) {
-    el(id).addEventListener('click', () => { store.reset(keys); status('Changes saved.'); });
+    el(id).addEventListener('click', () => {
+      store.reset(keys);
+      if (id === 'resetAppearance' && ocs) chooseTheme('Site Default', ocs.PRESETS['Site Default']);
+      status('Changes saved.');
+    });
   }
   el('clearFilters').addEventListener('click', () => status(store.clearFilters() ? 'Search filters cleared.' : 'Filters could not be cleared because storage is unavailable.'));
   el('clearPreferences').addEventListener('click', () => {
     if (root.confirm(t('Clear guest preferences on this browser? Your account settings and saved gear will be preserved.'))) { store.clearGuest(); status('Local preferences cleared.'); }
   });
   el('restoreDefaults').addEventListener('click', () => {
-    if (root.confirm(t('Restore all preferences to defaults? Your account and saved gear will be preserved.'))) { store.reset(); status('Changes saved.'); }
+    if (root.confirm(t('Restore all preferences to defaults? Your account and saved gear will be preserved.'))) { store.reset(); if (ocs) chooseTheme('Site Default', ocs.PRESETS['Site Default']); status('Changes saved.'); }
   });
   el('exportPreferences').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([store.exportJSON()], { type: 'application/json' }));
