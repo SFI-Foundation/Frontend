@@ -60,6 +60,10 @@
   background: var(--sfi-blue);
   transition: width 0.3s;
 }
+// Fill width is chosen by JS via data-fill="0".."100" (no inline styles).
+@for $i from 0 through 100 {
+  .sfi__meter-fill[data-fill="#{$i}"] { width: $i * 1%; }
+}
 
 .sfi__spinner {
   display: inline-block;
