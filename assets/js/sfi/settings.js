@@ -12,7 +12,6 @@
   const fields = [
     ['appearance', 'density', 'Interface spacing'],
     ['appearance', 'corners', 'Interface corners'], ['accessibility', 'textSize', 'Text size'],
-    ['language', 'language', 'Website language'],
     ['accessibility', 'lineSpacing', 'Increased line spacing'], ['accessibility', 'letterSpacing', 'Increased letter spacing'],
     ['accessibility', 'underlineLinks', 'Underline links'], ['accessibility', 'highContrast', 'High contrast'],
     ['accessibility', 'enhancedFocus', 'Enhanced focus indicators'],
@@ -75,6 +74,26 @@
     group.append(list); el('settings-appearance-fields').append(group);
     syncThemes();
   }
+  // ── Language: the OpenCS language list, translated by Google Translate ──
+  if (ocs) {
+    const row = doc.createElement('div'); row.className = 'sfi-setting-row';
+    const copy = doc.createElement('div'), label = text('label', 'Website language');
+    label.htmlFor = 'pref-language'; copy.append(label);
+    const select = doc.createElement('select'); select.id = 'pref-language';
+    select.setAttribute('translate', 'no');
+    for (const [code, language] of Object.entries(ocs.LANGUAGES)) {
+      const option = doc.createElement('option'); option.value = code; option.textContent = language.name;
+      select.append(option);
+    }
+    select.value = savedOcs().language || '';
+    select.addEventListener('change', () => {
+      const saved = { ...savedOcs(), language: select.value };
+      try { root.localStorage.setItem(OCS_KEY, JSON.stringify(saved)); } catch { /* applies for this page only */ }
+      status('Changes saved.');
+      ocs.applyLanguage(select.value);
+    });
+    row.append(copy, select); el('settings-language-fields').append(row);
+  }
   // All display text is assigned as text nodes, including translations and account data.
   function text(tag, key, className) {
     const node = doc.createElement(tag); node.dataset.i18n = key; node.textContent = t(key);
@@ -108,7 +127,6 @@
     if (key) node.dataset.i18n = key;
     else delete node.dataset.i18n;
     node.textContent = key ? t(key) : '';
-    node.lang = Object.hasOwn(root.SFILocales[store.get().language]?.translation || {}, key) ? store.get().language : 'en';
   }
   function sync() {
     const prefs = store.get();
@@ -128,11 +146,9 @@
     const remote = root.SFIPreferenceSync?.status();
     if (remote && !['guest', 'offlineGuest', 'ready'].includes(remote.state) && ['Changes saved.', 'Preferences imported.'].includes(message)) message = remote.message;
     node.textContent = t((remote && !['guest', 'offlineGuest'].includes(remote.state)) || store.status().storageOK ? message : 'Storage is unavailable. Changes apply for this page only.');
-    node.lang = ['en', 'es'].includes(store.get().language) ? store.get().language : 'en';
   }
   root.addEventListener('sfi-preferences', sync);
   root.addEventListener('sfi-preference-sync', sync);
-  root.addEventListener('sfi-language', () => { sync(); filter(); el('settingsStatus').textContent = ''; });
   for (const [id, keys] of [['resetAppearance', appearance], ['resetAccessibility', accessibility], ['resetSearch', search]]) {
     el(id).addEventListener('click', () => {
       store.reset(keys);
@@ -161,12 +177,12 @@
     event.target.value = '';
   });
   function filter() {
-    const query = el('settingsSearch').value.trim().toLocaleLowerCase(store.get().language);
+    const query = el('settingsSearch').value.trim().toLocaleLowerCase();
     let visible = 0;
     doc.querySelectorAll('[data-settings-section]').forEach(section => {
       const searchable = [...section.querySelectorAll('[data-i18n]')].map(node => node.textContent + ' ' + node.dataset.i18n).join(' ');
       const aliases = section.dataset.settingsKeywords || '';
-      const match = !query || (searchable + ' ' + aliases).toLocaleLowerCase(store.get().language).includes(query);
+      const match = !query || (searchable + ' ' + aliases).toLocaleLowerCase().includes(query);
       section.hidden = !match; if (match) visible++;
       doc.querySelector(`[data-settings-link="${section.id}"]`).hidden = !match;
     });
