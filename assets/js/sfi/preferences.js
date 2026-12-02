@@ -26,6 +26,7 @@
     corners: ['standard', 'rounded'], textSize: ['system', 'small', 'default', 'large', 'extra-large'],
     contentWidth: ['standard', 'reading'], resultsPerPage: [10, 20, 50],
     resultDensity: ['comfortable', 'compact'] });
+  // Keep in sync with $sfi-accents in _sass/sfi/base/_preferences.scss.
   const ACCENTS = Object.freeze({ red: ['#ad2828', '#861e1e', '#ffb4b0'],
     blue: ['#235f9a', '#16446f', '#a6cfff'], green: ['#21633f', '#174a2e', '#99ddb4'],
     purple: ['#7540a3', '#542b79', '#d8b7ff'], orange: ['#954900', '#713700', '#ffc493'],
@@ -59,17 +60,13 @@
     html.dataset.sfiTheme = current.theme === 'system' ? (system?.matches ? 'dark' : 'light') : current.theme;
     html.dataset.sfiAccent = current.accent;
     html.dataset.sfiTextSize = current.textSize;
-    html.style.fontSize = ({ small: '87.5%', default: '100%', large: '112.5%', 'extra-large': '125%' })[current.textSize] || '';
     html.dataset.sfiMotion = current.reducedMotion || motion?.matches ? 'reduced' : 'normal';
     for (const key of ['density', 'corners', 'contentWidth', 'resultDensity']) html.dataset['sfi' + key[0].toUpperCase() + key.slice(1)] = current[key];
     for (const key of ['lineSpacing', 'letterSpacing', 'underlineLinks', 'highContrast', 'enhancedFocus', 'noTransitions', 'largeTargets', 'readingFont', 'reducedDistractions']) {
       html.dataset['sfi' + key[0].toUpperCase() + key.slice(1)] = String(current[key]);
     }
-    // Allowlisted static palette only; no imported CSS or arbitrary values.
-    const [accent, strong, linkDark] = ACCENTS[current.accent];
-    html.style.setProperty('--sfi-accent', accent);
-    html.style.setProperty('--sfi-accent-strong', strong);
-    html.style.setProperty('--sfi-accent-link-dark', linkDark);
+    // Text size and accent palette are applied by Sass from the data-sfi-text-size
+    // and data-sfi-accent attributes above (_sass/sfi/base/_preferences.scss).
   }
   function announce() { apply(); root.dispatchEvent(new root.CustomEvent('sfi-preferences', { detail: { ...current } })); }
   function persist() {
