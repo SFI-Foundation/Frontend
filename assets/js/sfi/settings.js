@@ -52,7 +52,7 @@
   const themes = ocs ? { ...ocs.PRESETS, ...Object.fromEntries(Object.values(ocs.SEASONAL_THEMES).map(theme => [theme.label, theme])) } : {};
   if (ocs) {
     const group = doc.createElement('div'); group.className = 'sfi-theme-picker';
-    group.append(text('h3', 'Theme'), text('p', 'The same themes as Open Coding Society. Hover or focus to preview.'));
+    group.append(text('h3', 'Theme'), text('p', 'The same themes as Open Coding Society.'));
     const list = doc.createElement('div'); list.className = 'sfi-theme-options'; list.setAttribute('role', 'group');
     list.setAttribute('aria-label', t('Theme'));
     for (const [name, theme] of Object.entries(themes)) {
@@ -66,8 +66,10 @@
         ocs.preview({ ...savedOcs(), ...themeColors(theme) });
       };
       const restore = () => { ocs.cancelPreview(); doc.documentElement.toggleAttribute('data-sfi-site-default', savedOcs().sfiSiteDefault === true); };
-      button.addEventListener('mouseenter', preview); button.addEventListener('focus', preview);
-      button.addEventListener('mouseleave', restore); button.addEventListener('blur', restore);
+      // Keyboard focus previews the theme. No hover preview: a theme's font can
+      // reflow the grid under the pointer and make previews flicker.
+      button.addEventListener('focus', () => { if (button.matches(':focus-visible')) preview(); });
+      button.addEventListener('blur', restore);
       button.addEventListener('click', () => chooseTheme(name, theme));
       list.append(button);
     }
