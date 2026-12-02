@@ -34,12 +34,23 @@
   function themeColors(theme) { const { bg, text, font, size, accent } = theme; return { bg, text, font, size, accent }; }
   function sameTheme(a, b) { return ['bg', 'text', 'accent'].every(k => String(a?.[k] || '').toLowerCase() === String(b?.[k] || '').toLowerCase()); }
   function chooseTheme(name, theme) {
-    const saved = { ...savedOcs(), ...themeColors(theme) };
-    if (name === 'Site Default') saved.sfiSiteDefault = true; else delete saved.sfiSiteDefault;
-    try { root.localStorage.removeItem('preferencesReset'); root.localStorage.setItem(OCS_KEY, JSON.stringify(saved)); }
-    catch { status('Storage is unavailable. Changes apply for this page only.'); }
-    doc.documentElement.toggleAttribute('data-sfi-site-default', saved.sfiSiteDefault === true);
-    ocs.keepPreview(); ocs.applyPreferences(saved); syncThemes(); status('Changes saved.');
+    // "Site Default" means SFI's own palette. The engine paints the page itself
+    // (an injected !important body rule), so the theme is switched off with the
+    // engine's own reset flag, as the OpenCS dashboard's Reset does. The language
+    // stays saved; localization.js applies it on each page while the flag is set.
+    const siteDefault = name === 'Site Default';
+    const saved = { ...savedOcs(), ...(siteDefault ? {} : themeColors(theme)) };
+    if (siteDefault) { for (const key of ['bg', 'text', 'font', 'size', 'accent']) delete saved[key]; saved.sfiSiteDefault = true; }
+    else delete saved.sfiSiteDefault;
+    try {
+      root.localStorage.setItem(OCS_KEY, JSON.stringify(saved));
+      if (siteDefault) root.localStorage.setItem('preferencesReset', 'true');
+      else root.localStorage.removeItem('preferencesReset');
+    } catch { status('Storage is unavailable. Changes apply for this page only.'); }
+    doc.documentElement.toggleAttribute('data-sfi-site-default', siteDefault);
+    ocs.keepPreview();
+    if (siteDefault) ocs.resetPreferences(); else ocs.applyPreferences(saved);
+    syncThemes(); status('Changes saved.');
   }
   function syncThemes() {
     const saved = savedOcs();
@@ -68,7 +79,7 @@
       const restore = () => { ocs.cancelPreview(); doc.documentElement.toggleAttribute('data-sfi-site-default', savedOcs().sfiSiteDefault === true); };
       // Keyboard focus previews the theme. No hover preview: a theme's font can
       // reflow the grid under the pointer and make previews flicker.
-      button.addEventListener('focus', () => { if (button.matches(':focus-visible')) preview(); });
+      button.addEventListener('focus', () => { if (name !== 'Site Default' && button.matches(':focus-visible')) preview(); });
       button.addEventListener('blur', restore);
       button.addEventListener('click', () => chooseTheme(name, theme));
       list.append(button);
@@ -90,7 +101,13 @@
     select.value = savedOcs().language || '';
     select.addEventListener('change', () => {
       const saved = { ...savedOcs(), language: select.value };
-      try { root.localStorage.setItem(OCS_KEY, JSON.stringify(saved)); } catch { /* applies for this page only */ }
+      // No theme chosen yet: keep SFI's palette (otherwise the engine would
+      // apply OpenCS's dark default colors along with the language).
+      if (!saved.bg) saved.sfiSiteDefault = true;
+      try {
+        root.localStorage.setItem(OCS_KEY, JSON.stringify(saved));
+        if (saved.sfiSiteDefault) root.localStorage.setItem('preferencesReset', 'true');
+      } catch { /* applies for this page only */ }
       status('Changes saved.');
       ocs.applyLanguage(select.value);
     });
