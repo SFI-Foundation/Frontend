@@ -64,7 +64,7 @@
       <div class="sfi__result-body"><h3 class="sfi__result-title">SFI ${escape(item.spec_number)} — ${escape(item.product_name)}</h3>
       <p class="sfi__result-categories">${(item.categories || [item.category]).map((c) => `<span class="sfi__badge info">${iconHtml(c)}${escape(c)}</span>`).join(" ")}</p>
       <div class="sfi__document-action"><span class="sfi__document-status ${url ? "verified" : ""}"${preferences.pdfIndicators === false ? " hidden" : ""}>PDF status: <strong>${escape(status)}</strong></span>
-      ${url ? `<a class="sfi__link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">View specification (PDF, opens in new tab)</a>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
+      ${url ? `<button type="button" class="sfi__pdf-open" data-spec-pdf="${escape(item.id)}" data-spec-title="SFI ${escape(item.spec_number)} — ${escape(item.product_name)}" data-spec-url="${escape(url)}">View specification (PDF)</button>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
       <details${preferences.showMetadata === false ? " hidden" : ""}><summary>Revision &amp; recertification details</summary>
         <p><span data-i18n="Current revision">Current revision</span>: ${escape(item.revision_date || "Not verified")}</p>
         ${item.description && item.description !== item.product_name ? `<p data-no-translate>${escape(item.description)}</p>` : ""}

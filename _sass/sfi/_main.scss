@@ -18,5 +18,6 @@
   @import "pages/home", "pages/contact";
   @import "base/accessibility";
   @import "pages/settings";
+  @import "components/pdf-viewer";
   @import "base/opencs-theme"; // OpenCS theme engine bridge; must follow settings
 }
