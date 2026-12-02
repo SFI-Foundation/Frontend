@@ -19,9 +19,11 @@
   }
   function renderStatus() {
     let bar = root.document.getElementById('preferenceSyncStatus');
-    // Successful background sync needs no persistent notice or layout space.
-    // Recreate feedback when loading, saving or a recoverable failure needs it.
-    if (state === 'ready') { bar?.remove(); return; }
+    // Successful background saves need no persistent notice or layout space.
+    // Settings supplies explicit local-change feedback; failures remain actionable.
+    const quiet = ['ready', 'guest'].includes(state) ||
+      (state === 'loading' && root.document.body?.classList.contains('sfi-home'));
+    if (quiet) { bar?.remove(); return; }
     if (!bar) {
       const main = root.document.querySelector('main');
       if (!main) return;

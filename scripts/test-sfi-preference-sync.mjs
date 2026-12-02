@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 const source=name=>readFileSync(new URL('../assets/js/sfi/'+name,import.meta.url),'utf8');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,10));
-function fixture(handler){
- const dom=new JSDOM('<main></main>',{url:'http://localhost:4000/',runScripts:'outside-only'}),w=dom.window;
+function fixture(handler, homepage = false){
+ const dom=new JSDOM(homepage ? '<body class="sfi-site sfi-home"><main></main></body>' : '<main></main>',{url:'http://localhost:4000/',runScripts:'outside-only'}),w=dom.window;
  w.matchMedia=()=>({matches:false,addEventListener(){}});w.SFI_API_BASE='http://localhost:8605';w.fetch=async(...args)=>{const r=await handler(...args);return {...r,json:async()=>w.JSON.parse(JSON.stringify(await r.json()))};};
  w.eval(source('preferences.js'));w.eval(source('preference-sync.js'));
  return {dom,w,patch:p=>w.SFIPreferences.update(w.JSON.parse(JSON.stringify(p)))};
@@ -95,4 +95,29 @@ test('guests retain local persistence when the account service is unavailable',a
   await tick();assert.equal(h.w.SFIPreferenceSync.status().state,'offlineGuest');assert.equal(h.w.SFIPreferenceSync.status().canEdit,true);
   h.patch({theme:'dark',language:'es'});const saved=JSON.parse(h.w.localStorage.getItem(h.w.SFIPreferences.KEY));assert.equal(saved.preferences.language,'es');assert.equal(saved.preferences.theme,'dark');
  }finally{h.dom.window.close();}
+});
+
+
+test('guest saves persist without a passive global status wrapper', async () => {
+ const h=fixture(async()=>response(401,{}),true);
+ try {
+  await tick();assert.equal(h.w.document.getElementById('preferenceSyncStatus'),null);
+  h.patch({theme:'dark',language:'es'});
+  const record=JSON.parse(h.w.localStorage.getItem(h.w.SFIPreferences.KEY));
+  assert.equal(record.preferences.theme,'dark');assert.equal(record.preferences.language,'es');
+  h.w.dispatchEvent(new h.w.CustomEvent('sfi-language'));
+  assert.equal(h.w.document.getElementById('preferenceSyncStatus'),null);
+ } finally { h.dom.window.close(); }
+});
+
+test('homepage background loading has no strip but recoverable failures keep feedback and retry', async () => {
+ let release;
+ const h=fixture(()=>new Promise(resolve=>{release=resolve;}),true);
+ try {
+  await tick();assert.equal(h.w.document.getElementById('preferenceSyncStatus'),null);
+  release(response(503,{}));await tick();
+  assert.equal(h.w.SFIPreferenceSync.status().state,'offlineGuest');
+  assert.match(h.w.document.getElementById('preferenceSyncMessage').textContent,/unavailable/);
+  assert.equal(h.w.document.getElementById('preferenceSyncRetry').hidden,false);
+ } finally { h.dom.window.close(); }
 });

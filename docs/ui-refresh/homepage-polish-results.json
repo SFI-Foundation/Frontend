@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "1440px: no passive banner or strip; transparent underlined balanced headline; header scrolls away in both themes",
+    "1440px: all three lightweight hero shortcuts navigate to their existing routes/anchors",
+    "1440px: six whole-card links and visible arrow actions work with mouse",
+    "1440px: preferences link, explicit save feedback and reload persistence work without a homepage banner",
+    "Mouse lift/pressed state and keyboard focus/activation work; desktop viewport screenshot captured",
+    "390px: no passive banner or strip; transparent underlined balanced headline; header scrolls away in both themes",
+    "390px: all three lightweight hero shortcuts navigate to their existing routes/anchors",
+    "390px: six whole-card links and visible arrow actions work with touch emulation",
+    "390px: preferences link, explicit save feedback and reload persistence work without a homepage banner",
+    "Touch mobile menu and account sign-in remain available",
+    "No browser JavaScript exceptions"
+  ],
+  "errors": []
+}

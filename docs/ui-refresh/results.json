@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "Homepage: six original photo cards, keyboard skip link, visible focus, no desktop overflow",
+    "Real API query 1.1: canonical SFI 1.1 appears once and ranks first",
+    "Real API query 3.2A: canonical SFI 3.2A appears once and ranks first",
+    "Real API query racing gloves: canonical SFI 3.3 appears once and ranks first",
+    "Approved PDF action opens a new tab; official server returns 200 and PDF bytes",
+    "3.2A unavailable PDF: explicit status, no PDF link",
+    "Filters, pagination, empty results, loading, simulated error and retry",
+    "390px and 320px: stacked homepage/search, keyboard mobile menu, Escape restores focus, no overflow",
+    "Shared guest header on Profile, Preferences and Contact",
+    "Existing settings controls switch theme/language; Spanish navigation and cards fit on phone",
+    "28 axe contrast scans: homepage/search, light/dark and all seven accents",
+    "Large text, spacing, larger targets, enhanced focus, high contrast and reduced motion fit on phone",
+    "Member/admin account fixtures: keyboard menu, permission-based admin link, DELETE sign-out",
+    "No browser JavaScript exceptions"
+  ],
+  "errors": []
+}

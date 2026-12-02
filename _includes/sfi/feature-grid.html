@@ -3,10 +3,13 @@
   <a class="sfi-feature-card" href="{{ item.url | relative_url }}" aria-labelledby="sfi-feature-{{ forloop.index }}">
     {% include sfi/photograph.html key=item.photograph caption=false decorative=true sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 46vw, 368px" %}
     <div class="sfi-feature-card-content">
-      <h3 id="sfi-feature-{{ forloop.index }}">{{ item.title | escape }}</h3>
-      <p>{{ item.description | escape }}</p>
+      <h3 id="sfi-feature-{{ forloop.index }}" data-i18n="{{ item.title | escape }}">{{ item.title | escape }}</h3>
+      <p data-i18n="{{ item.description | escape }}">{{ item.description | escape }}</p>
+      <span class="sfi-feature-card-action" aria-hidden="true">
+        <span data-i18n="Explore">Explore</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </span>
     </div>
-    <span class="sfi-feature-card-arrow" aria-hidden="true">&nearr;</span>
   </a>
   {% endfor %}
 </div>

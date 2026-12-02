@@ -1,4 +1,4 @@
-// Check actual Jekyll output, including whole-card links and fragment targets.
+// Check actual Jekyll output, primary card actions, retained links and fragment targets.
 // npm run test:redesign -- /path/to/built-site
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,23 +11,42 @@ const site = process.argv[2];
 assert.ok(site, 'Supply a completed Jekyll build destination');
 const documentAt = (route) => new JSDOM(readFileSync(path.join(site, route, 'index.html'), 'utf8')).window.document;
 const home = documentAt('');
+const expectedCards = [
+  ['Find Specifications', '/sfi-specs/', 'card-specifications', 'Search equipment standards and available documents.'],
+  ['Certification Programs', '/services/#certification-programs', 'card-certification', 'Understand SFI programs and manufacturer participation.'],
+  ['Testing & Services', '/services/#testing', 'card-testing', 'Explore equipment testing and technical services.'],
+  ['News & Updates', '/news-events/', 'card-news', 'Read announcements and find upcoming review meetings.'],
+  ['About SFI', '/about/', 'card-about', 'Discover the organization behind the standards.'],
+  ['Contact SFI', '/contact/', 'card-contact', 'Connect with the team for questions and assistance.'],
+];
 const cards = [...home.querySelectorAll('.sfi-feature-grid > a')];
-assert.equal(cards.length, 6);
-assert.equal(new Set(cards.map(card => card.href)).size, 6);
-for (const card of cards) {
+assert.equal(cards.length, 6, 'All six original choices remain in the main grid');
+for (const [index, card] of cards.entries()) {
+  const [title, href, photo, description] = expectedCards[index];
+  assert.equal(card.getAttribute('href'), href);
+  assert.equal(card.querySelector('h3').textContent.trim(), title);
+  assert.equal(card.querySelector('p').textContent.trim(), description);
+  assert.equal(card.querySelector('figure').dataset.photograph, photo);
   assert.equal(card.querySelectorAll('a, button, input').length, 0, 'No nested interactive controls');
   assert.ok(home.getElementById(card.getAttribute('aria-labelledby'))?.textContent.trim());
-  const url = new URL(card.href, 'https://example.test');
+  const url = new URL(href, 'https://example.test');
   const target = documentAt(url.pathname);
-  if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), `${url}: fragment exists`);
+  if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), `${url}: original fragment exists`);
+  assert.ok(card.querySelector('.sfi-feature-card-action svg'), 'Every whole-card link has a visible action arrow');
   const image = card.querySelector('img');
   assert.equal(image.alt, '', 'Linked photo is decorative; heading names the link');
   assert.equal(image.getAttribute('loading'), 'lazy');
 }
+assert.deepEqual([...home.querySelectorAll('.sfi-home-quick-links a')].map(a => [a.textContent.trim(), a.getAttribute('href')]), expectedCards.slice(0, 3).map(([label, href]) => [label, href]));
+assert.equal(home.querySelector('#explore-sfi').textContent, 'Explore SFI');
+assert.equal(home.querySelector('#sfi-purpose').textContent, 'A shared commitment to safer racing.');
+assert.equal(home.querySelector('.sfi-home-purpose-inner > div:last-child p').textContent, 'SFI Foundation is a nonprofit organization that issues and administers standards for specialty performance and racing equipment. We bring manufacturers, racers, and sanctioning bodies together around a common standard for quality assurance.');
+assert.ok(home.querySelector('.sfi-home-purpose a[href="/about/"]'));
+assert.ok(home.querySelector('.sfi-home-hero.sfi-image-banner > figure[data-photograph="hero"]'));
 const hero = home.querySelector('.sfi-home-hero img');
 assert.equal(hero.getAttribute('fetchpriority'), 'high');
 assert.equal(hero.getAttribute('loading'), 'eager');
-assert.equal(hero.alt, '');
+assert.equal(hero.alt, '', 'Backdrop is decorative; the original headline conveys the purpose');
 assert.ok(home.querySelector('.sfi-home-hero a[href="/sfi-specs/"]'));
 // main removed the duplicate hero About button; the primary nav owns this link.
 assert.ok(home.querySelector('.opencs-nav a[href="/about/"]'));
@@ -83,4 +102,4 @@ for (const partial of ['components/_image-banner.scss', 'components/_feature-gri
 const normalize = css => css.replace(/\/\*# sourceMappingURL=.*?\*\//gs, '')
   .replace(/(--sfi-font:\s*)["']Inter["'](, Arial, sans-serif;)/g, '$1Inter$2').trim();
 assert.equal(normalize(readFileSync(path.join(site, 'assets/css/sfi.css'), 'utf8')), normalize(compiled.css));
-console.log('PASS: 13 unique photographs across the public site, licensed asset hashes, six accessible linked photo cards, destinations, contact actions, and actual compiled Sass');
+console.log('PASS: 13 unique photographs across the public site, licensed asset hashes, six original labels, destinations, descriptions and photos restored in the main grid, destinations, contact actions, and actual compiled Sass');
