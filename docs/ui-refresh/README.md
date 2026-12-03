@@ -38,11 +38,14 @@ The first pass's shared header and Specification Search styling remain. This rev
 
 ## Local review and verification
 
-- Home: http://localhost:4600/
-- Specifications: http://localhost:4600/sfi-specs/
-- Shared headers: http://localhost:4600/sfi-profile/, http://localhost:4600/settings/, http://localhost:4600/contact/
+- Home: http://localhost:4500/
+- Specifications: http://localhost:4500/sfi-specs/
+- Shared headers: http://localhost:4500/sfi-profile/, http://localhost:4500/settings/, http://localhost:4500/contact/
 
-The preview serves the actual feature worktree in development mode using `_config.yml,_config.development.yml,_config.board-review.yml`, the isolated catalog API on 8606, and the prepared board database. Workstation configuration is excluded from the commit. The separate 4500/8605 preview remains running.
+The approved homepage remains in the current administrative preview. Use
+`_config.yml,_config.phase2b-local.yml` in development mode and the managed
+4500/8605 pair. See [current operation](../sfi-phase2b-document-imports.md).
+The board-only configuration and fictional manufacturer demonstration are retired.
 
 Passed:
 
@@ -78,7 +81,7 @@ Use an installed Playwright module and Chromium, with axe-core for contrast scan
 PLAYWRIGHT_MODULE=/path/to/playwright \
 CHROME_PATH=/path/to/chromium \
 SFI_AXE_CORE=/path/to/axe.min.js \
-SFI_REFRESH_URL=http://localhost:4600 \
+SFI_REFRESH_URL=http://localhost:4500 \
 SFI_REFRESH_EVIDENCE=/tmp/sfi-ui-refresh-evidence \
 node scripts/test-sfi-home-restoration-browser.cjs
 ```

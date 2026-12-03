@@ -29,7 +29,7 @@ class NotebookEntrypointTests(unittest.TestCase):
                 nbformat.write(notebook, root / '_notebooks/2026-11-18-deployment-check.ipynb')
                 environment = {key: value for key, value in os.environ.items() if key not in ('PYTHONPATH', 'PYTHONHOME')}
                 result = subprocess.run([sys.executable, *invocation[1], '_notebooks/2026-11-18-deployment-check.ipynb'],
-                                        cwd=root, env=environment, capture_output=True, text=True, timeout=30)
+                                        cwd=root, env=environment, capture_output=True, text=True, timeout=int(os.environ.get('SFI_TEST_PROCESS_TIMEOUT_SECONDS', '30')))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 output = root / '_posts/2026-11-18-deployment-check_IPYNB_2_.md'
                 self.assertTrue(output.is_file(), result.stdout + result.stderr)

@@ -31,7 +31,7 @@ const assert=require('assert/strict');
   await page.locator('#recordsClear').click();await page.locator('#recordsStatus').selectOption('Elapsed');
   await page.locator('#recordsClear').click();
   stage='reminders';
-  const report=page.locator('#recordsDetail .sfi-demo-reminders > details').first();await report.locator('summary').first().click();
+  const report=page.locator('#recordsDetail .sfi-records-reminders > details').first();await report.locator('summary').first().click();
   const messages=report.locator('details');if(await messages.count()!==3)throw Error('Three reminders missing');
   for(let i=0;i<3;i++){await messages.nth(i).locator('summary').click();if(!(await messages.nth(i).locator('p').count()))throw Error('Reminder expansion failed');}
   stage='responsive';
@@ -42,16 +42,13 @@ const assert=require('assert/strict');
   await page.evaluate(()=>window.SFIAuth.signOut());
   await page.waitForFunction(()=>document.querySelector('#recordsContent').hidden);
   if(await page.locator('#recordsDetail').textContent())throw Error('Logout left records');
-  stage='demo';
-  await page.goto('http://localhost:4500/sfi-manufacturer-demo/');await page.locator('#demoRows button').first().waitFor();
-  if(await page.locator('#demoRows button').count()!==5)throw Error('Demo failed');
   stage='search';
   await page.goto('http://localhost:4500/sfi-specs/');await page.waitForFunction(()=>document.querySelector('#sfiResults')?.getAttribute('aria-busy')==='false');
   await page.getByLabel('Specification number or product name',{exact:true}).fill('racing gloves');await page.locator('#sfiSearchForm').evaluate(f=>f.requestSubmit());
   await page.waitForFunction(()=>document.querySelector('#sfiResults')?.getAttribute('aria-busy')==='false');
   if(!(await page.locator('#sfiResults').textContent()).includes('3.3'))throw Error('Search regression');
   if(exceptions)throw Error('JavaScript errors');
-  console.log(JSON.stringify({pass:true,sourceDocuments:3,productCount:count,checks:['guest','password authentication','API data','all selections','manufacturer/spec/search/status filters','reminders','desktop/mobile overflow','logout clearing','fictional demo','specification search'],screenshots:0,privateValuesLogged:false,exceptions}));
+  console.log(JSON.stringify({pass:true,sourceDocuments:3,productCount:count,checks:['guest','password authentication','API data','all selections','manufacturer/spec/search/status filters','reminders','desktop/mobile overflow','logout clearing','specification search'],screenshots:0,privateValuesLogged:false,exceptions}));
  }catch(e){console.log(JSON.stringify({pass:false,stage}));process.exitCode=1;}
  finally{await browser.close();}
 })();

@@ -9,20 +9,20 @@ assert.ok(css.length > 30000, 'Complete shared and page styles must compile');
 assert.ok(!css.includes('@import "'), 'Sass imports must resolve');
 const definitions = new Set([...css.matchAll(/(--sfi-[\w-]+)\s*:/g)].map(m => m[1]));
 for (const m of css.matchAll(/var\((--sfi-[\w-]+)/g)) assert.ok(definitions.has(m[1]), `Undefined token ${m[1]}`);
-for (const selector of ['.sfi-header', '.sfi-nav', '.auth-card', '.sfi-profile', '.adm-wrap', '.sfi__container', '.sfi-chat-window']) {
+for (const selector of ['.opencs-bar', '.opencs-nav', '.auth-card', '.sfi-profile', '.adm-wrap', '.sfi__container']) {
   assert.ok(css.includes(`.sfi-site ${selector}`), `Missing scoped component ${selector}`);
 }
-assert.match(css, /--sfi-blue:\s*#1a5fa8/i);
-assert.match(css, /--sfi-bg:\s*#f4f5f7/i);
+assert.match(css, /--sfi-blue:\s*#24639b/i);
+assert.match(css, /--sfi-bg:\s*#fff/i);
 assert.match(css, /--sfi-white:\s*#fff/i);
-assert.match(css, /--sfi-gold:\s*#f0a500/i);
+assert.match(css, /--sfi-gold:\s*#d5a23a/i);
 assert.match(css, /["']?Inter["']?/);
 assert.match(css, /["']?Oswald["']?/);
 assert.match(css, /:focus-visible/);
 assert.doesNotMatch(css, /color-scheme:\s*dark/i);
-assert.match(css, /#e8a020/i, 'Spec Search retains its yellow navigation accent');
+assert.match(css, /--sfi-nav-breakpoint:\s*1100px/i);
 assert.match(css, /max-width: 600px/);
-assert.match(css, /max-width: 1199px/);
+assert.match(css, /max-width: 1100px/);
 const pages = ['', 'about', 'history', 'specs', 'services', 'contact', 'quiz', 'detect', 'sfi-specs', 'login', 'sfi-profile', 'admin', 'signup', 'profile', 'logout', 'sfifoundation', '404.html', 'sfi-ml.html', 'sfi-database.html', 'capstone/sfi-ml-blog'];
 let references = 0;
 let destinations = 0;
@@ -56,10 +56,10 @@ for (const name of pages) {
       destinations++;
     }
   }
-  const navigation = html.match(/<ul class="sfi-nav-links"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+  const navigation = html.match(/<div id="navLinks" class="opencs-nav"[^>]*>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(navigation, `${name}: shared navigation exists`);
-  const labels = [...navigation.matchAll(/<li[^>]*><a[^>]*>([^<]+)<\/a>/g)].map(m => m[1]);
-  assert.deepEqual(labels, ['About', 'History', 'Specs', 'Services', 'News &amp; Events', 'Contact', 'My Gear', 'Detect', 'Spec Search', 'Sign In']);
+  const labels = [...navigation.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m => m[1]);
+  assert.deepEqual(labels, ['Home', 'Specifications', 'Programs', 'About SFI', 'Resources', 'Contact']);
 }
 console.log(`PASS: ${pages.length} SFI pages, ${references} asset references, ${destinations} internal destinations, scoped blue-and-white CSS, tokens, navigation and responsive/focus rules`);
 
@@ -79,6 +79,7 @@ assert.match(classroomProfile, /id="sidebar-profile" href="[^"<>]*\/classroom\/p
 assert.match(classroomProfile, /id="loginArea" href="[^"<>]*\/classroom\/login\/"/);
 console.log('PASS: classroom profile navigation stays within classroom account routes');
 
-const prototype = readFileSync(path.join(site, 'classroom/sfi-prototype/index.html'), 'utf8');
-assert.ok(prototype.includes('Send a Message') && prototype.includes('SFI Specs Assistant'));
-console.log('PASS: legacy SFI landing aliases the public homepage; review prototype retained');
+for (const name of ['classroom/sfi-prototype/index.html', 'sfi-manufacturer-demo/index.html', 'assets/css/sfi-prototype.css']) {
+  assert.equal(existsSync(path.join(site, name)), false, `Retired demonstration must be absent: ${name}`);
+}
+console.log('PASS: retired SFI demonstration routes and styles are absent');

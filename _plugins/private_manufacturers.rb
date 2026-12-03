@@ -1,5 +1,16 @@
 # Empty view/controller only; all confidential data comes from the guarded API.
 module SFI
+  # Private plugin inputs remain excluded from published output but participate
+  # in the authenticated development server's normal source regeneration.
+  module PrivateManufacturerWatch
+    private
+    def listen_ignore_paths(options)
+      paths = super
+      return paths unless Jekyll.env == 'development' && options['sfi_private_manufacturers'] == true
+      paths.reject { |pattern| pattern.match?('_internal/manufacturer-records.md') }
+    end
+  end
+
   class PrivateManufacturers < Jekyll::Generator
     safe true
     priority :highest
@@ -8,14 +19,35 @@ module SFI
       unless [true, false].include?(enabled)
         raise Jekyll::Errors::FatalException, 'sfi_private_manufacturers must be boolean'
       end
+      imports = site.config.fetch('sfi_document_imports', false)
+      unless [true, false].include?(imports)
+        raise Jekyll::Errors::FatalException, 'sfi_document_imports must be boolean'
+      end
+      if imports && !enabled
+        raise Jekyll::Errors::FatalException, 'Document imports require the private manufacturer development configuration'
+      end
       return unless enabled
       unless Jekyll.env == 'development' && site.config['sfi_api_base'] == 'http://localhost:8605'
         raise Jekyll::Errors::FatalException, 'Private manufacturer view requires explicit localhost development configuration'
+      end
+      require 'jekyll-watch'
+      unless Jekyll::Watcher.singleton_class.ancestors.include?(SFI::PrivateManufacturerWatch)
+        Jekyll::Watcher.singleton_class.prepend(SFI::PrivateManufacturerWatch)
       end
       page = Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-records.md')
       page.data['sitemap'] = false
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
+      if imports
+        ['manufacturer-imports.md', 'manufacturer-import-history.md'].each do |name|
+          page = Jekyll::Page.new(site, site.source, '_internal', name)
+          page.data['sitemap'] = false
+          site.pages << page
+        end
+        ['manufacturer-imports.js', 'manufacturer-import-nav.js', 'manufacturer-imports.css'].each do |name|
+          site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
+        end
+      end
     end
   end
 end

@@ -7,17 +7,20 @@ import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 import { adminClient, quizClient } from './sfi-gear-test-helpers.mjs';
 
+// Slow local machines may explicitly allow more fixture startup time; assertions are unchanged.
+const startupTimeout = Number(process.env.SFI_TEST_STARTUP_TIMEOUT_MS || 30000);
+assert.ok(Number.isFinite(startupTimeout) && startupTimeout >= 1000 && startupTimeout <= 180000);
 const [python, backend] = process.argv.slice(2);
 assert.ok(python && backend, 'Supply Python executable and backend directory with PR #28');
 
-test('member submission → real admin PUT review → persisted owner status and notes', { timeout: 90000 }, async () => {
+test('member submission → real admin PUT review → persisted owner status and notes', { timeout: Math.max(90000, startupTimeout + 90000) }, async () => {
   const bridge = spawn(python, [`${backend}/testing/test_sfi_profile.py`, '--bridge'], { stdio: ['pipe', 'pipe', 'pipe'] });
   const lines = createInterface({ input: bridge.stdout });
   const tasks = new Map(); let sequence = 0; let socketPath; let owner; let admin;
   const cookies = new Map();
   let ready, failed;
   const fixturePromise = new Promise((resolve, reject) => { ready = resolve; failed = reject; });
-  const timer = setTimeout(() => failed(new Error('Isolated backend startup timed out')), 30000);
+  const timer = setTimeout(() => failed(new Error('Isolated backend startup timed out')), startupTimeout);
   bridge.stderr.on('data', () => {}); // Test credentials and JWTs must stay private.
   bridge.on('error', failed);
   bridge.on('exit', () => {
