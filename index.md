@@ -23,18 +23,6 @@ permalink: /
     </nav>
   </div>
 </header>
-<div class="sfi-home-divider" aria-hidden="true"><span data-i18n="Standards. Programs. Resources.">Standards. Programs. Resources.</span></div>
-<section class="sfi-home-explore" aria-labelledby="explore-sfi">
-  <div class="sfi-home-explore-inner">
-  <div class="sfi-section-heading">
-    <div>
-      <p class="sfi-eyebrow">Your next step</p>
-      <h2 id="explore-sfi">Explore SFI</h2>
-    </div>
-    <p>Standards. Programs. Resources.</p>
-  </div>
-  {% include sfi/feature-grid.html %}
-  </div>
 </section>
 <section class="sfi-home-purpose" aria-labelledby="sfi-purpose">
   <div class="sfi-home-purpose-inner">
