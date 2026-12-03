@@ -1,0 +1,4 @@
+# Explicit private development only. Never publish this overlay.
+sfi_private_manufacturers: true
+sfi_document_imports: true
+sfi_api_base: "http://localhost:8605"

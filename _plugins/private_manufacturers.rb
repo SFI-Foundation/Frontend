@@ -8,6 +8,13 @@ module SFI
       unless [true, false].include?(enabled)
         raise Jekyll::Errors::FatalException, 'sfi_private_manufacturers must be boolean'
       end
+      imports = site.config.fetch('sfi_document_imports', false)
+      unless [true, false].include?(imports)
+        raise Jekyll::Errors::FatalException, 'sfi_document_imports must be boolean'
+      end
+      if imports && !enabled
+        raise Jekyll::Errors::FatalException, 'Document imports require the private manufacturer development configuration'
+      end
       return unless enabled
       unless Jekyll.env == 'development' && site.config['sfi_api_base'] == 'http://localhost:8605'
         raise Jekyll::Errors::FatalException, 'Private manufacturer view requires explicit localhost development configuration'
@@ -16,6 +23,16 @@ module SFI
       page.data['sitemap'] = false
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
+      if imports
+        ['manufacturer-imports.md', 'manufacturer-import-history.md'].each do |name|
+          page = Jekyll::Page.new(site, site.source, '_internal', name)
+          page.data['sitemap'] = false
+          site.pages << page
+        end
+        ['manufacturer-imports.js', 'manufacturer-import-nav.js', 'manufacturer-imports.css'].each do |name|
+          site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
+        end
+      end
     end
   end
 end

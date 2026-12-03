@@ -291,3 +291,6 @@ fixture protocol or use it as a production service.
 - [Initial audit](docs/preferences-initial-audit.md)
 - [Customer demonstration and isolated API startup](docs/customer-preferences-demo.md)
 - [Teacher verification, evidence and limitations](docs/teacher-deployment-preferences-verification.md)
+
+Phase 2B local Word upload, staged review, history and verification instructions:
+[Administrative document imports](docs/sfi-phase2b-document-imports.md).

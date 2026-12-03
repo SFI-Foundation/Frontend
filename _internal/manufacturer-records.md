@@ -7,7 +7,7 @@ sitemap: false
 sfi_confidential: true
 ---
 <div id="manufacturerRecords" translate="no" class="sfi-demo sfi-records notranslate">
-  <header class="sfi-demo-heading"><h1>Manufacturer records</h1><button type="button" class="sfi-btn sfi-btn-outline" id="recordsRefresh">Refresh</button></header>
+  <header class="sfi-demo-heading"><h1>Manufacturer records</h1><a id="recordsImportLink" class="sfi-btn sfi-btn-primary" href="{{ '/sfi-import-records/' | relative_url }}" hidden>Import Records</a><button type="button" class="sfi-btn sfi-btn-outline" id="recordsRefresh">Refresh</button></header>
   <p class="sfi-demo-notice">Confidential local staff preview · Expiration reminders are previews only. Nothing is sent or scheduled. Records stay in their source language.</p>
   <p id="recordsMessage" role="status" aria-live="polite">Checking staff access…</p>
   <form id="recordsLogin" hidden class="sfi-demo-filters">

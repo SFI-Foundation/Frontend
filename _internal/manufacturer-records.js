@@ -14,6 +14,7 @@
     $('recordsManufacturer').innerHTML = '<option value="">All manufacturers</option>';
     $('recordsSpec').innerHTML = '<option value="">All programs</option>';
     $('recordsContent').hidden = true;
+    if($('recordsImportLink'))$('recordsImportLink').hidden=true;
     $('recordsMessage').textContent = message;
   }
   const links = p => p.associations.map(a => ({...data.tests.find(t => t.id === a.test_id), association:a}));
@@ -69,6 +70,7 @@
       const payload = await response.json();
       if (ticket !== requestId) return;
       data = payload;
+      if($('recordsImportLink'))$('recordsImportLink').hidden=!data.capabilities?.document_imports;
       $('recordsLogin').hidden = true; $('recordsContent').hidden = false;
       $('recordsMessage').textContent = '';
       const labels = {manufacturers:'Manufacturers',models:'Product models',reports:'Test reports',expiring_soon:'Expiring soon',elapsed:'Elapsed dates'};
@@ -107,4 +109,8 @@
   window.addEventListener('pagehide', () => { requestId++; clearPrivate('Checking staff access…'); });
   window.addEventListener('pageshow', e => { if (e.persisted) load(); });
   load();
+
+  const importChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('sfi-manufacturer-imports'):null;
+  if(importChannel)importChannel.onmessage=event=>{if(event.data==='changed')$('recordsRefresh')?.click();};
+  window.addEventListener('sfi-manufacturer-imported',()=>$('recordsRefresh')?.click());
 })();

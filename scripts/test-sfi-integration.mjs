@@ -10,10 +10,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { documentFor, execute, settle } from './test-sfi-profile.mjs';
 
+// Slow local machines may explicitly allow more fixture startup time; assertions are unchanged.
+const startupTimeout = Number(process.env.SFI_TEST_STARTUP_TIMEOUT_MS || 30000);
+assert.ok(Number.isFinite(startupTimeout) && startupTimeout >= 1000 && startupTimeout <= 180000);
 const [python, backend, site] = process.argv.slice(2);
 assert.ok(python && backend && site, 'Supply Python executable, backend directory and built-site directory');
 
-test('rendered SFI login/profile/quiz/role UI → real Flask authentication → persistent SQLite', { timeout: 120000 }, async () => {
+test('rendered SFI login/profile/quiz/role UI → real Flask authentication → persistent SQLite', { timeout: Math.max(120000, startupTimeout + 120000) }, async () => {
     const bridge = spawn(python, [`${backend}/testing/test_sfi_profile.py`, '--bridge'], { stdio: ['pipe', 'pipe', 'pipe'] });
     // Never echo generated test credentials, JWTs or response bodies to logs.
     let stderr = '';
@@ -21,7 +24,7 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
     const pending = new Map();
     let fixtureResolve, fixtureReject;
     const fixturePromise = new Promise((resolve, reject) => { fixtureResolve = resolve; fixtureReject = reject; });
-    const startupTimer = setTimeout(() => fixtureReject(new Error('Isolated Flask startup timed out')), 30000);
+    const startupTimer = setTimeout(() => fixtureReject(new Error('Isolated Flask startup timed out')), startupTimeout);
     bridge.on('error', fixtureReject);
     bridge.on('exit', code => {
         clearTimeout(startupTimer);
