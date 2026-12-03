@@ -321,5 +321,5 @@
     filters();
     return { load, setCategory };
   }
-  root.SFISpecSearch = { mount, card, verifiedUrl };
+  root.SFISpecSearch = { mount, card, verifiedUrl, iconHtml };
 })(typeof window === "undefined" ? globalThis : window);
