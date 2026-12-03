@@ -37,7 +37,7 @@ const assert=require('assert/strict');
   stage='responsive';
   for(const width of [1366,390]){await page.setViewportSize({width,height:844});if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))throw Error('Horizontal overflow');}
   stage='theme';
-  await page.evaluate(()=>{window.SFIPreferences?.update?.({theme:'dark',reducedMotion:true,highContrast:true});});
+  await page.evaluate(()=>{window.SitePreferences.applyPreferences(window.SitePreferences.PRESETS.Midnight); window.SFIPreferences.update({reducedMotion:true,highContrast:true});});
   stage='logout';
   await page.evaluate(()=>window.SFIAuth.signOut());
   await page.waitForFunction(()=>document.querySelector('#recordsContent').hidden);

@@ -4,7 +4,7 @@ The local `phase2/manufacturer-records-20261202` branch starts from current main
 plus the locally rebased board review. Frontend main `f14004063` includes the UI
 refresh and OpenCS preference, translation, and PDF-viewer changes. The homepage
 conflict was resolved by retaining both current main actions and adding opt-in
-review links. No upstream branch or PR has been changed.
+review links. The resolved board branch is prepared for existing PR #44; Phase 2A is stacked above it so the draft contains only its own changes.
 
 From the workspace root run `./start-sfi-board-review.sh status`, then
 `./start-sfi-board-review.sh restart`. The local wrapper selects the Phase 2
@@ -58,22 +58,17 @@ fixture.
   checks the current merged preference architecture.
 - Backend tests, actual document reconciliation, localhost browser checks, and
   production artifact scans are documented in the paired backend guide.
-- Legacy `scripts/test-sfi-settings.mjs`, preference-sync/localization assertions,
-  profile auth assertions, and two specification-search assertions have failures
-  already present on current main. They expect retired SFI-owned theme/language
-  fields, the removed i18next vendor file, and pre-viewer PDF links. They have not
-  been used to overwrite the merged UI. Current engine tests and real browser
-  checks cover the current flows.
+- Complete independent frontend suite: **162 passed, 0 failed, 0 skipped**, including production artifact checks. The original 28 legacy failures plus the additionally discovered signup alias were reproduced on clean main and clean pre-repair Phase 2A, then repaired for the approved merged UI. The [individual review](sfi-phase2a-integration-review.md) documents expected/observed behavior, root causes and retained assertions.
+- Frontend conversion tests: **6 passed**. Real profile bridge: **7 passed** (six profile unit tests plus one full persistence flow); real gear bridge: **1 passed**. Backend discovery: **96 passed, 3 optional MySQL tests skipped**.
+- Full production and default-off development builds, API resolution, 15 pages/584 internal targets, homepage photography/redesign preservation, strict demo gates and scoped style compilation passed. The pre-existing unused `_chatbot.scss` architecture-audit failure reproduces on main and remains reported.
+- Linux Chromium and dedicated Windows Edge checks pass on the actual localhost pair. They cover account navigation/profile/settings, private records, filters, report/reminder expansion, keyboard controls, light/dark themes, desktop/mobile, logout clearing and no external requests from the confidential page. Homepage cards retain mouse, keyboard and mobile touch navigation. Approved public PDFs open in the current viewer; unapproved documents expose no action.
+- The existing catalog source bundle was imported into the isolated preview database after a private backup. The existing official-site validator verified public PDFs 1.1 and 3.3. A digest of all ten manufacturer tables stayed identical; no source manufacturer data was rewritten.
 
-Do not capture real-record screenshots or traces. Browser checks log aggregate
-outcomes only. Keep this work local; no push, new PR, merge, or deployment has
-been authorized.
+No real-record screenshots or traces are captured. Logs, private documents, reconciliation, databases, credentials and captures remain outside GitHub. The user authorized reviewed commits and draft PR publication; every outgoing commit/blob is audited before pushing. No merge, auto-merge, deployment or Phase 2B work is authorized.
 
-GitHub status at handoff: frontend #44 is open, not draft, with a conflict against
-main; backend #50 is open draft and mergeable. Neither has a submitted review.
-The frontend conflict has been resolved on the local review branch and integrated
-into this local Phase 2 branch. GitHub still reports the original conflict because
-publishing the rebased branch is intentionally deferred for user review.
+## Review organization
+
+Existing board PRs: [Frontend #44](https://github.com/SFI-Foundation/Frontend/pull/44) and [Backend #50](https://github.com/SFI-Foundation/Backend/pull/50), branch `demo/board-review-20261125`, target `main`. Separate Phase 2A frontend/backend drafts use `phase2/manufacturer-records-20261202` and target the corresponding board branch. This keeps already-reviewed board changes and legacy test repairs out of the Phase 2A diff. After board review is merged in a later authorized session, retarget Phase 2A to main and recheck the diff. All work remains unmerged and undeployed.
 
 ## Changed files
 
