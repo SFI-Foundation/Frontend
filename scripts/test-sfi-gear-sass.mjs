@@ -19,7 +19,9 @@ for (const line of result.css.split('\n')) {
   if (!line.trim().endsWith('{')) continue;
   const selector = line.trim().slice(0, -1).trim();
   if (selector.startsWith('@') || /^(?:from|to|[\d.]+%)(?:,\s*(?:from|to|[\d.]+%))*$/.test(selector)) continue;
-  assert.ok(selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
+  const rootTextSize = /^html\[data-sfi-text-size=(?:small|default|large|extra-large)\]$/.test(selector);
+  const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
+  assert.ok(rootTextSize || themeBridge || selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
 }
 for (const route of ['quiz', 'admin']) {
   const html = readFileSync(path.join(process.argv[2], route, 'index.html'), 'utf8');

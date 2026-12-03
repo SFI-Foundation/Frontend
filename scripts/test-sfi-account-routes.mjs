@@ -32,9 +32,9 @@ test('signup alias selects the existing Create Account tab without changing auth
     execute('window.location = { hash: "#register" };\n' + source, document,
         async () => ({ ok: false, status: 401, json: async () => ({}) }));
     await settle();
-    assert.equal(document.getElementById('registerFields').style.display, 'block');
-    assert.equal(document.getElementById('loginFields').style.display, 'none');
-    assert.equal(document.getElementById('authForm').style.display, 'block');
+    assert.equal(document.getElementById('registerFields').classList.contains('sfi__hidden'), false);
+    assert.equal(document.getElementById('loginFields').classList.contains('sfi__hidden'), true);
+    assert.equal(document.getElementById('authForm').classList.contains('sfi__hidden'), false);
 });
 
 async function logoutHarness(responses, base = '/Frontend') {

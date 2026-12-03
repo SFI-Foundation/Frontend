@@ -205,16 +205,23 @@ test('tab messages carry no identity and revalidate the current cookie account',
     assert.equal(a.w.localStorage.length, 0); assert.equal(b.w.localStorage.length, 0);
   } finally { a.close(); b.close(); }
 });
-test('English/Spanish labels change while user content is excluded from translation', async () => {
+test('public language selection preserves account identity and translatable menu labels', async () => {
   const h = fixture(async () => response(200, profile({ name: 'Home' })));
   try {
-    await tick(); h.w.matchMedia = () => ({ matches: false, addEventListener() {} });
-    for (const file of ['assets/js/sfi/preferences.js', 'assets/js/vendor/i18next.min.js', 'assets/js/sfi/locales.js', 'assets/js/sfi/localization.js']) h.w.eval(read(file));
-    h.w.SFIPreferences.update(h.w.JSON.parse('{"language":"es"}')); await tick();
-    assert.equal(h.el('accountName').textContent, 'Home');
-    assert.equal(h.el('accountMenu').querySelector('a').textContent, 'Mi perfil');
-    assert.equal(h.el('accountSignOut').textContent, 'Cerrar sesión');
-    h.w.SFIPreferences.update(h.w.JSON.parse('{"language":"en"}')); await tick();
-    assert.equal(h.el('accountMenu').querySelector('a').textContent, 'My Profile');
+    await tick();
+    h.w.eval(read('assets/js/user-preferences.js'));
+    h.w.eval(read('assets/js/sfi/localization.js'));
+    const combo=h.w.document.createElement('select');combo.className='goog-te-combo';
+    for(const value of ['', 'es']) { const option=h.w.document.createElement('option');option.value=value;combo.append(option); }
+    h.w.document.body.append(combo);
+    h.w.SitePreferences.applyLanguage('es'); await tick();
+    assert.equal(h.w.document.documentElement.dataset.translateLang,'es');assert.equal(combo.value,'es');
+    assert.equal(h.el('accountName').textContent,'Home');
+    assert.equal(h.el('accountName').hasAttribute('data-no-translate'),true);
+    assert.equal(h.el('accountMenu').querySelector('a').dataset.i18n,'My Profile');
+    assert.equal(h.el('accountSignOut').dataset.i18n,'Sign Out');
+    h.w.SitePreferences.applyLanguage(''); await tick();
+    assert.equal(combo.value,'');assert.equal(h.el('accountMenu').querySelector('a').textContent,'My Profile');
+    assert.equal(h.el('accountName').textContent,'Home');
   } finally { h.close(); }
 });
