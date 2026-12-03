@@ -624,3 +624,34 @@ th[aria-sort="descending"] .sfi__sort::after {
     }
   }
 }
+
+// ── Category icons (images/sfi/categories/*.svg) ──
+// Used as a mask over currentColor, so each icon takes the surrounding text
+// color and follows every theme. spec-search.js sets data-sfi-icon to the
+// category slug; categories without an icon get no element.
+.sfi__category-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: 0.4em;
+  vertical-align: -0.25em;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.sfi__category .sfi__category-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 0 $space-2;
+  color: var(--sfi-blue);
+}
+$sfi-category-icons: drag-racing, auto-racing, drag-racing-chassis,
+  personal-protective-gear-restraints-nets, fuel-related,
+  tractor-pulling-chassis, boat-racing;
+@each $slug in $sfi-category-icons {
+  [data-sfi-icon="#{$slug}"] {
+    -webkit-mask-image: url("../../images/sfi/categories/#{$slug}.svg");
+    mask-image: url("../../images/sfi/categories/#{$slug}.svg");
+  }
+}

@@ -35,7 +35,10 @@ test('accessible API search, category overlap, clear, pagination and labels', as
   assert.match(doc.getElementById('sfiResults').textContent, /Auto Racing.*Drag Racing/s);
   assert.equal(doc.querySelector('label[for="sfiSearch"]').textContent, 'Specification number or product name');
   assert.equal(doc.getElementById('sfiCount').getAttribute('role'), 'status');
-  assert.equal(doc.querySelector('#sfiResults a').getAttribute('rel'), 'noopener noreferrer');
+  const pdf=doc.querySelector('#sfiResults button[data-spec-pdf]');
+  assert.equal(pdf.dataset.specPdf,'1');
+  assert.equal(pdf.dataset.specUrl,item.view_spec_url);
+  assert.equal(pdf.type,'button');
   doc.getElementById('sfiSearch').value = '  16.1   ';
   doc.getElementById('sfiSearchForm').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
   await settle();
@@ -107,7 +110,7 @@ test('unverified, unsafe and outdated links cannot become actions; content escap
   const render = dom.window.SFISpecSearch.card;
   for (const change of [{ view_spec_url: 'javascript:alert(1)' }, { view_spec_url: 'https://evil.test/a.pdf' }, { view_spec_url: 'https://sfifoundation.com.evil.test/a.pdf' }, { document_status: 'outdated' }]) {
     const html = render({ ...item, ...change });
-    assert.doesNotMatch(html, /<a /); assert.match(html, /unavailable/);
+    assert.doesNotMatch(html, /<a |data-spec-pdf=/); assert.match(html, /unavailable/);
   }
   const html = render({ ...item, product_name: '<img src=x onerror=alert(1)>', description: '<script>bad()</script>' });
   assert.doesNotMatch(html, /<img|<script>/);
@@ -146,7 +149,7 @@ test('all non-current document states expose clear text without actions', () => 
   for (const [status, label] of Object.entries({ not_checked: 'Not checked', rejected: 'Rejected or mismatched', temporarily_unavailable: 'Temporarily unavailable', needs_review: 'Needs manual review' })) {
     const html = dom.window.SFISpecSearch.card({ ...item, document_status: status });
     assert.match(html, new RegExp(label));
-    assert.doesNotMatch(html, /<a /);
+    assert.doesNotMatch(html, /<a |data-spec-pdf=/);
   }
   dom.window.close();
 });
@@ -202,7 +205,8 @@ test('search preferences control page size, safe highlights and metadata without
   assert.equal(doc.querySelectorAll('#sfiResults mark').length,2);
   assert.equal(doc.querySelector('#sfiResults details').hidden,true);
   assert.equal(doc.querySelector('#sfiResults .sfi__document-status').hidden,true);
-  assert.equal(doc.querySelectorAll('#sfiResults a').length,1,'Rejected PDF never acquires an action');
+  assert.equal(doc.querySelectorAll('#sfiResults [data-spec-pdf]').length,1,'Rejected PDF never acquires an action');
+  assert.equal(doc.querySelectorAll('#sfiResults article')[1].querySelector('[data-spec-pdf]'),null);
   doc.getElementById('sfiNext').click(); await settle();
   assert.equal(calls.at(-1).searchParams.get('page'),'2');
   dom.window.SFIPreferences.update(dom.window.JSON.parse('{"resultsPerPage":50}')); await settle();

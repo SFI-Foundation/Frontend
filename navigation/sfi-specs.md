@@ -131,6 +131,7 @@ body_class: sfi-spec-search
 
 
 <script src="{{ '/assets/js/sfi/spec-search.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/sfi/pdf-viewer.js' | relative_url }}"></script>
 <script>
 // ── API Configuration ────────────────────────────
 const API_BASE = window.SFI_API_BASE;
@@ -330,7 +331,7 @@ async function loadAdminStats() {
 
 function adminPdfLinks(s) {
   const url = window.SFISpecSearch.verifiedUrl(s);
-  return url ? `<a class="sfi__link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View specification</a>` : 'Current PDF unavailable';
+  return url ? `<button type="button" class="sfi__pdf-open" data-spec-pdf="${esc(s.id)}" data-spec-title="SFI ${esc(s.spec_number)} — ${esc(s.product_name)}" data-spec-url="${esc(url)}">View specification</button>` : 'Current PDF unavailable';
 }
 
 function adminSortValue(s, key) {

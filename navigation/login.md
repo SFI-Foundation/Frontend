@@ -35,7 +35,7 @@ permalink: /login/
     </div>
 
     <!-- Register Fields -->
-    <div id="registerFields" class="auth-initially-hidden">
+    <div id="registerFields" class="sfi__hidden">
       <h2>Get started</h2>
       <p class="auth-sub">Create your SFI Foundation account.</p>
       <div class="auth-field">
@@ -55,7 +55,7 @@ permalink: /login/
   </div>
 
   <!-- Profile Card (shown when logged in) -->
-  <div class="auth-card auth-profile auth-initially-hidden" id="profileCard">
+  <div class="auth-card auth-profile sfi__hidden" id="profileCard">
     <div class="auth-profile-avatar" id="profileAvatar"></div>
     <h3 id="profileName"></h3>
     <p class="auth-profile-uid" id="profileUid"></p>
@@ -83,13 +83,13 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
     clearMsg();
     document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
     document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-    document.getElementById('loginFields').style.display = tab === 'login' ? 'block' : 'none';
-    document.getElementById('registerFields').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('loginFields').classList.toggle('sfi__hidden', tab !== 'login');
+    document.getElementById('registerFields').classList.toggle('sfi__hidden', tab !== 'register');
   };
 
   function showProfile(user) {
-    document.getElementById('authForm').style.display = 'none';
-    document.getElementById('profileCard').style.display = 'block';
+    document.getElementById('authForm').classList.add('sfi__hidden');
+    document.getElementById('profileCard').classList.remove('sfi__hidden');
     document.getElementById('profileAvatar').textContent = (user.name || user.uid || '?')[0].toUpperCase();
     document.getElementById('profileName').textContent = user.name || user.uid;
     document.getElementById('profileUid').textContent = '@' + user.uid;
@@ -99,15 +99,15 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
   }
 
   function showForm() {
-    document.getElementById('authForm').style.display = 'block';
-    document.getElementById('profileCard').style.display = 'none';
+    document.getElementById('authForm').classList.remove('sfi__hidden');
+    document.getElementById('profileCard').classList.add('sfi__hidden');
     if (!window.SFIAuth) window.dispatchEvent(new CustomEvent('sfi-auth', { detail: null }));
   }
 
   window.addEventListener?.('sfi-session', function(event) {
     if (event.detail.state === 'authenticated') showProfile(event.detail.user);
     else if (event.detail.state === 'guest') showForm();
-    else if (!event.detail.user) document.getElementById('profileCard').style.display = 'none';
+    else if (!event.detail.user) document.getElementById('profileCard').classList.add('sfi__hidden');
   });
 
   function authenticatedProfile(force = false) {

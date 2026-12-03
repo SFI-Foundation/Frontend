@@ -1,0 +1,16 @@
+// Site-wide user preferences. preferences.js only sets data attributes on
+// <html>; every visual value lives here. Imported outside .sfi-site because
+// root font size must be set on <html> for rem units to scale.
+
+// data-sfi-text-size="system" intentionally has no rule (browser default).
+$sfi-text-sizes: (
+  small: 87.5%,
+  default: 100%,
+  large: 112.5%,
+  extra-large: 125%
+);
+@each $name, $size in $sfi-text-sizes {
+  html[data-sfi-text-size="#{$name}"] { font-size: $size; }
+}
+
+// Color themes come from the OpenCS engine; see _sass/sfi/base/_opencs-theme.scss.

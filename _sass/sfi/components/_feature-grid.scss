@@ -4,29 +4,32 @@
   gap: $space-5;
 }
 
+// Photo on top, content on a theme surface below: every color comes from
+// SFI tokens, so the cards follow SFI's palette and every OpenCS theme.
 .sfi-feature-card {
   position: relative;
-  isolation: isolate;
   display: flex;
-  align-items: end;
+  flex-direction: column;
   min-width: 0;
-  min-height: 288px;
-  padding: $space-5;
   overflow: hidden;
+  border: 1px solid var(--sfi-border);
   border-radius: var(--sfi-radius);
-  background: var(--sfi-charcoal);
-  color: #fff;
+  background: var(--sfi-surface);
+  color: var(--sfi-text);
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--sfi-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   > .sfi-photograph {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--sfi-surface2);
   }
 
   picture,
   .sfi-photograph img {
+    display: block;
     width: 100%;
     height: 100%;
   }
@@ -38,16 +41,9 @@
     transition: transform 0.25s ease;
   }
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba($charcoal, 0.03) 20%, rgba($charcoal, 0.2) 38%, rgba($charcoal, 0.88) 72%, rgba($charcoal, 0.96));
-  }
-
   h3 {
     margin: 0 0 $space-2;
+    color: var(--sfi-text);
     font-size: 1.375rem;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -56,20 +52,23 @@
   p {
     margin: 0;
     max-width: 32ch;
+    color: var(--sfi-muted);
     font-size: 0.9375rem;
     line-height: 1.5;
   }
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba($charcoal, 0.16);
+    border-color: var(--sfi-blue);
+    box-shadow: var(--sfi-shadow-md);
+
     .sfi-photograph img {
       transform: scale(1.035);
     }
 
     .sfi-feature-card-arrow {
-      color: var(--sfi-charcoal);
-      background: #fff;
+      color: var(--sfi-surface);
+      background: var(--sfi-blue);
     }
   }
 
@@ -80,7 +79,8 @@
 }
 
 .sfi-feature-card-content {
-  padding-right: $space-6;
+  flex: 1;
+  padding: $space-5 ($space-5 + $space-6) $space-5 $space-5;
 }
 
 .sfi-feature-card-arrow {
@@ -91,8 +91,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba($surface, 0.6);
+  border: 1px solid var(--sfi-blue);
   border-radius: 50%;
+  color: var(--sfi-blue);
   font-size: 1.25rem;
   transition: background 0.15s, color 0.15s;
 }
@@ -108,7 +109,4 @@
     grid-template-columns: 1fr;
   }
 
-  .sfi-feature-card {
-    min-height: 260px;
-  }
 }

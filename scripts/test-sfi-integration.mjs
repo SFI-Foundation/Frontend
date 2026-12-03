@@ -106,11 +106,11 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         const source = Array.from(loginHTML.matchAll(/<script type="module">([\s\S]*?)<\/script>/g), m => m[1]).find(text => text.includes('window.doLogin'));
         assert.ok(source, 'Rendered SFI login script must exist');
         const login = execute(source, loginDocument, fetch);
-        await until(() => loginDocument.getElementById('authForm').style.display === 'block', 'Login screen not displayed');
+        await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Login screen not displayed');
         loginDocument.getElementById('loginUid').value = fixture.uid;
         loginDocument.getElementById('loginPass').value = fixture.password;
         login.window.doLogin();
-        await until(() => loginDocument.getElementById('profileCard').style.display === 'block', 'Real login failed');
+        await until(() => !loginDocument.getElementById('profileCard').classList.contains('sfi__hidden'), 'Real login failed');
         let current = profile();
         await until(() => current.el('sfiProfileUid').textContent === fixture.uid, 'Profile did not retrieve authenticated identity');
         assert.equal(current.el('sfiProfileRole').textContent, 'Member');
@@ -135,7 +135,7 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         await until(() => current.el('sfiProfileSkills').textContent === 'Updated mentoring', 'Quiz update failed');
         assert.equal((await fetch('http://localhost:8605/api/sfi/profile/roles/1', { credentials: 'include', method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'Admin' }) })).status, 403);
         login.window.doLogout();
-        await until(() => loginDocument.getElementById('authForm').style.display === 'block', 'Logout failed');
+        await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Logout failed');
         assert.equal((await fetch('http://localhost:8605/api/sfi/profile', { credentials: 'include' })).status, 401);
         loginDocument.getElementById('loginUid').value = fixture.admin_uid;
         loginDocument.getElementById('loginPass').value = fixture.password;

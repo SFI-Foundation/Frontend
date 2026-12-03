@@ -1,0 +1,3 @@
+# Explicit local scaffold only. Never use for a production build.
+sfi_private_manufacturers: true
+sfi_api_base: "http://localhost:8605"

@@ -153,39 +153,23 @@
     color: var(--sfi-muted);
   }
 }
+// Home navigation cards: photo on top, content on the theme surface. Only SFI
+// tokens are used, so the cards follow SFI's palette and every OpenCS theme.
 &.sfi-home {
   .sfi-feature-grid {
     gap: 1.75rem;
   }
   .sfi-feature-card {
-    min-height: 400px;
     padding: 0;
     border: 2px solid var(--sfi-border-bright);
     border-radius: calc(var(--sfi-radius) + 10px);
     box-shadow: 6px 6px 0 var(--sfi-border-bright);
-    &::before {
-      background: linear-gradient(
-        180deg,
-        rgba($charcoal, 0.02) 15%,
-        rgba($charcoal, 0.12) 42%,
-        rgba($charcoal, 0.8)
-      );
-    }
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0.5rem;
-      border: 1px solid rgba($surface, 0.45);
-      border-radius: calc(var(--sfi-radius) + 3px);
-      pointer-events: none;
-    }
     h3 {
       font-size: 1.5rem;
       line-height: 1.15;
     }
     p {
       font-size: 1rem;
-      color: #fff;
     }
     &:hover,
     &:focus-visible {
@@ -196,8 +180,8 @@
         transform: scale(1.035);
       }
       .sfi-feature-card-action {
-        color: $charcoal;
-        background: #fff;
+        color: var(--sfi-bg);
+        background: var(--sfi-blue);
       }
     }
     &:focus-visible {
@@ -235,12 +219,8 @@
     width: 100%;
     min-height: 220px;
     padding: 1.5rem;
-    background: linear-gradient(
-      180deg,
-      rgba($charcoal, 0.9),
-      rgba($charcoal, 0.98)
-    );
-    border-top: 1px solid rgba($surface, 0.35);
+    background: var(--sfi-surface);
+    border-top: 2px solid var(--sfi-border-bright);
     h3 {
       margin: 0;
     }
@@ -259,10 +239,10 @@
     min-height: 44px;
     margin-top: auto;
     padding: 0.5rem 1rem;
-    border: 1px solid #fff;
+    border: 1px solid var(--sfi-blue);
     border-radius: calc(var(--sfi-radius-sm) + 4px);
-    background: rgba($charcoal, 0.65);
-    color: #fff;
+    background: transparent;
+    color: var(--sfi-blue);
     font-size: 0.875rem;
     font-weight: 700;
     transition:
@@ -270,21 +250,23 @@
       background 0.15s;
   }
 }
+// Accent band: page-colored text on the accent fill (the pairing every OpenCS
+// preset keeps at 4.5:1).
 .sfi-home-purpose {
-  color: #fff;
-  background-color: var(--sfi-blue-dark);
+  color: var(--sfi-bg);
+  background-color: var(--sfi-blue);
   background-image: repeating-linear-gradient(
     120deg,
     transparent 0 48px,
-    rgba($surface, 0.06) 49px 50px
+    color-mix(in srgb, var(--sfi-bg) 8%, transparent) 49px 50px
   );
   border-block: 2px solid var(--sfi-border-bright);
   .sfi-eyebrow,
   a {
-    color: #fff;
+    color: var(--sfi-bg);
   }
   :focus-visible {
-    outline-color: #fff;
+    outline-color: var(--sfi-bg);
   }
 }
 .sfi-home-purpose-inner {
@@ -302,7 +284,7 @@
   p {
     margin-top: 0;
     max-width: 65ch;
-    color: #fff;
+    color: var(--sfi-bg);
   }
   a {
     display: inline-flex;

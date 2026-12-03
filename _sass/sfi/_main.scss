@@ -1,6 +1,7 @@
 // Jekyll entry: assets/css/sfi.scss. SFI layout intentionally excludes the
 // Minima classroom bundle (minima/custom-styles -> open-coding/main).
 @import "tokens", "mixins";
+@import "base/preferences"; // targets <html>, so it stays outside .sfi-site
 
 .sfi-site {
   @import "base/properties", "base/foundation";
@@ -14,8 +15,9 @@
   @import "pages/auth", "pages/profile";
   @import "pages/photography";
   @import "components/image-banner", "components/feature-grid";
-  @import "pages/home", "pages/contact";
+  @import "pages/home", "pages/contact", "pages/manufacturer";
   @import "base/accessibility";
   @import "pages/settings";
-  @import "components/account-sidebar";
+  @import "components/pdf-viewer";
+  @import "base/opencs-theme"; // OpenCS theme engine bridge; must follow settings
 }

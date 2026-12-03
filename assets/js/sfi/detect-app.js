@@ -19,7 +19,7 @@ const DetectApp = (() => {
         return;
       }
 
-      document.getElementById('modelProgressBar').style.width = percent + '%';
+      document.getElementById('modelProgressBar').dataset.fill = String(Math.max(0, Math.min(100, Math.round(percent))));
 
       if (percent >= 100) {
         statusEl.classList.add('ready');

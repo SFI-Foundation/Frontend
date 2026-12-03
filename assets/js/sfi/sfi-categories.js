@@ -4,6 +4,8 @@
 // exist and their detection keyword mappings.
 // ════════════════════════════════════════════════════
 
+// Card accent colors are styled in Sass by array index: keep this order and the
+// colors in sync with $sfi-category-colors in _sass/sfi/pages/_detect.scss.
 const SFI_CATEGORIES = [
   {
     name: "Helmets",

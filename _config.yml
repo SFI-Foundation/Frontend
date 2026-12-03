@@ -35,6 +35,8 @@ minima:
 sfi_api_base: ""
 # Prototype output requires development mode AND explicit opt-in.
 sfi_manufacturer_demo: false
+sfi_private_manufacturers: false
+
 
 # Preserve credential, prototype, source and build artifact safeguards.
 exclude:

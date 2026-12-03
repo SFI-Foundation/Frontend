@@ -1,3 +1,4 @@
+> Superseded (2026-12-02): theme, accent and language now come from the Open Coding Society engine (`assets/js/user-preferences.js`); i18next, the SFI light/dark/accent palette and the account sidebar were removed. See README "Settings & Preferences".
 > Historical PR #35 report. Account synchronization and broader localization supersede the browser-only limitations below. See [current verification](teacher-deployment-preferences-verification.md).
 
 # Settings & Preferences implementation

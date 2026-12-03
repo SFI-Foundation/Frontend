@@ -45,10 +45,12 @@ Square button for icon-only content.
 Primary action button with inverted colors.
 
 ```scss
-.runBtn {
+.ocs__btn.utility.run {
   @include emphasized-icon-button;
 }
 ```
+
+For runner behavior wiring, prefer markup hooks such as `data-hook="run"` in HTML instead of JS-specific classes.
 
 **Provides:**
 - Accent color background
@@ -167,6 +169,50 @@ Horizontal bar for controls and buttons.
 - `$border-radius`: Corner radius (default: 10px 10px 0 0)
 
 **Responsive:** Automatically wraps on mobile
+
+---
+
+### `@mixin surface($radius, $padding, $border, $background, $color)`
+What a card, a file row, a menu or a preview is drawn on. The grammar's elements include
+it and add only their own layout. `open-coding/_main.scss` imports `_panel.scss` first, so
+every element can use it.
+
+```scss
+.ocs__card { @include surface(1rem, 1.5rem 1.75rem); }
+.ocs__file-preview { @include surface($color: null); } // null leaves a property out
+```
+
+**Parameters:**
+- `$radius`: Corner radius (default: `$radius-sm`)
+- `$padding`: Inner padding (default: none)
+- `$border`, `$background`, `$color`: the 1px ring, the fill and the text (default: `$panel-border`, `$panel-bg`, `$panel-text`)
+
+---
+
+### `@mixin overlay-panel`
+A surface with a stronger theme-aware border and a soft shadow that lightens
+dark themes and darkens light themes. It does not position, show, hide or add
+a backdrop to the panel. Override its square corners as needed.
+
+```scss
+.my-drawer { @include overlay-panel; }
+```
+
+---
+
+### `@mixin accent-tint($amount, $ring)`
+The hovered, active or chosen item: the accent mixed into the panel, with an accent ring.
+
+```scss
+.ocs__nav-card:hover { @include accent-tint; }               // 10%
+.ocs__menu-item:hover { @include accent-tint(16%, null); }   // no ring: the item has no border
+```
+
+---
+
+### `@mixin kicker($size, $tracking)`
+Small capitals over a title or a group: 700 weight, uppercase, `$tracking` letter spacing
+(default 0.08em). Nav card kickers, section titles, stat labels and menu headings use it.
 
 ---
 

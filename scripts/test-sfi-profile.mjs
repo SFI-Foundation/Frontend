@@ -15,9 +15,14 @@ const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(reso
 function documentFor(html) {
     const nodes = new Map();
     function node(id, props = {}) {
+        const classes = new Set();
         const result = {
             id, value: '', textContent: '', checked: false, disabled: false, hidden: false,
-            style: {}, classList: { toggle() {} }, events: {},
+            style: {}, classList: {
+                add: value => classes.add(value), remove: value => classes.delete(value),
+                contains: value => classes.has(value),
+                toggle(value, force = !classes.has(value)) { if (force) classes.add(value); else classes.delete(value); return force; },
+            }, events: {},
             children: [],
             replaceChildren() { this.children = []; this.value = ''; },
             appendChild(child) { this.children.push(child); if (!this.value) this.value = child.value || ''; },
@@ -27,7 +32,11 @@ function documentFor(html) {
         Object.defineProperty(result, 'innerHTML', { set() { throw Error('Use textContent for user data'); } });
         return result;
     }
-    for (const match of html.matchAll(/id="([^"]+)"/g)) nodes.set(match[1], node(match[1]));
+    for (const match of html.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
+        const element = node(match[1]);
+        for (const name of (match[0].match(/\bclass="([^"]*)"/)?.[1] || '').split(/\s+/).filter(Boolean)) element.classList.add(name);
+        nodes.set(match[1], element);
+    }
     const inputs = Array.from(html.matchAll(/<input type="checkbox" name="([^"]+)" value="([^"]+)"/g),
         match => node('', { name: match[1], value: match[2] }));
     return {
@@ -186,7 +195,7 @@ test('login requires a working authentication cookie and signup requires eight c
     h.document.getElementById('loginPass').value = 'test-only-password';
     h.window.doLogin();
     await settle();
-    assert.equal(h.document.getElementById('profileCard').style.display, 'none');
+    assert.equal(h.document.getElementById('profileCard').classList.contains('sfi__hidden'), true);
     assert.match(h.document.getElementById('msgBox').textContent, /allow cookies/);
     h.document.getElementById('regName').value = 'Member';
     h.document.getElementById('regUid').value = 'member';
@@ -205,7 +214,7 @@ test('signup reports failed automatic login; failed logout leaves profile visibl
     await settle();
     h.window.doLogout();
     await settle();
-    assert.equal(h.document.getElementById('profileCard').style.display, 'block');
+    assert.equal(h.document.getElementById('profileCard').classList.contains('sfi__hidden'), false);
     assert.match(h.document.getElementById('logoutMessage').textContent, /failed/);
     h.document.getElementById('regName').value = 'Member';
     h.document.getElementById('regUid').value = 'member';
