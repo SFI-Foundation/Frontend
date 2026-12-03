@@ -39,9 +39,9 @@ for (const [index, card] of cards.entries()) {
 }
 assert.deepEqual([...home.querySelectorAll('.sfi-home-quick-links a')].map(a => [a.textContent.trim(), a.getAttribute('href')]), expectedCards.slice(0, 3).map(([label, href]) => [label, href]));
 assert.equal(home.querySelector('#explore-sfi').textContent, 'Explore SFI');
-assert.equal(home.querySelector('#sfi-purpose').textContent, 'A shared commitment to safer racing.');
-assert.equal(home.querySelector('.sfi-home-purpose-inner > div:last-child p').textContent, 'SFI Foundation is a nonprofit organization that issues and administers standards for specialty performance and racing equipment. We bring manufacturers, racers, and sanctioning bodies together around a common standard for quality assurance.');
-assert.ok(home.querySelector('.sfi-home-purpose a[href="/about/"]'));
+// Current main intentionally removed the duplicate purpose band and divider.
+assert.equal(home.querySelector('.sfi-home-purpose'), null, 'Retain main\'s removal of the extra purpose banner');
+assert.equal(home.querySelector('.sfi-home-divider'), null, 'Retain main\'s removal of the extra tagline');
 assert.ok(home.querySelector('.sfi-home-hero.sfi-image-banner > figure[data-photograph="hero"]'));
 const hero = home.querySelector('.sfi-home-hero img');
 assert.equal(hero.getAttribute('fetchpriority'), 'high');
