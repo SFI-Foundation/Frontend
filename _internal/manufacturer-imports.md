@@ -15,10 +15,9 @@ sfi_document_imports: true
     <div class="sfi-import-workspace">
       <aside class="sfi-import-sidebar" aria-label="Import queue">
         <div id="importDrop" class="sfi-import-drop"><h2>Add documents</h2><p>Drop Word files here</p><button id="importChoose" class="sfi-btn sfi-btn-primary" type="button">Choose files</button><input id="importFiles" type="file" accept=".doc,.docx" multiple hidden><small>.doc or .docx · 8 MB per file · up to 10 active files</small></div>
-        <a id="importExample" class="sfi-import-example" href="#">Download fictional example (.docx)</a>
         <div class="sfi-import-queue-heading"><h2>Import queue</h2><button id="importRefreshQueue" type="button" class="sfi-btn sfi-btn-outline">Refresh</button></div>
         <ul id="importQueue" class="sfi-import-queue"></ul><p id="importQueueEmpty">Your saved reviews will appear here.</p>
-        <p class="sfi-import-footnote">Private staff workspace. Records stay in their source language. Files and reviews are saved on the local backend.</p>
+        <p class="sfi-import-footnote">Files and review progress are stored securely. Records remain in their source language.</p>
       </aside>
       <section class="sfi-import-main" aria-label="Document review">
         <div id="importEmpty" class="sfi-import-empty"><h2>Upload, review, confirm</h2><p>Choose a document from the queue to inspect its products, reports, dates and coverage.</p><ol><li>Upload a Word document.</li><li>Correct values and resolve duplicate candidates.</li><li>Save and confirm the complete import.</li></ol></div>

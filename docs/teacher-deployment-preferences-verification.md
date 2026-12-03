@@ -44,14 +44,13 @@ physical phone verification was performed.
 - Color inventory: **306 findings**, including SFI Sass, JavaScript, navigation pages, layout and includes; disconnected legacy styles and fixed brand/status/photo colors are classified.
 - Jekyll full build: succeeds with pre-existing upstream Sass/post warnings. Static
   build success is separate from browser behavior; the browser uses generated HTML.
-- The isolated demo API starts on **8865**, returns 23 synthetic canonical entries,
-  and is stopped after testing. The existing development API on 8605 is untouched.
+- Interactive synthetic-data servers are retired. Current automated checks use
+  isolated temporary databases; the administrative preview uses the private API on 8605.
 
 Machine-readable results are in [preferences-evidence/README.md](preferences-evidence/README.md). Screenshots: [Spanish Settings](preferences-evidence/spanish-dark-settings.png) and [Spanish mobile homepage](preferences-evidence/spanish-home-mobile.png). The final focused smoke also verifies normal public registration, optional manufacturer onboarding without privilege escalation, keyboard access to the persistent gear, failed profile updates and offline guest recovery.
 The final runtime audit checks visible text, accessible labels, placeholders, tooltips and alt text on all 13 matrix routes. Spanish native archive confirmation and cancellation, canonical form values, protected reviewer notes and localized gear dates are covered. All 20 non-templated SFI JavaScript assets in the tested build match source hashes.
 The initial report is [preferences-initial-audit.md](preferences-initial-audit.md).
-Use [customer-preferences-demo.md](customer-preferences-demo.md) for the exact
-customer sequence and a disposable live API.
+Use [administrative operation](sfi-phase2b-document-imports.md) for the current localhost pair. Synthetic accounts remain confined to isolated automated tests.
 
 ## Security and synchronization contract
 

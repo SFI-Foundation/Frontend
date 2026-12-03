@@ -4,13 +4,24 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const frontend = 'http://localhost:4000', backend = 'http://localhost:8605';
 const evidence = path.resolve(process.env.SFI_QA_EVIDENCE || 'qa-evidence');
 const database = process.env.SFI_QA_DATABASE;
 const results = { checks: [], screenshots: [], pageErrors: [], consoleErrors: [], failedRequests: [], expectedHttpErrors: [] };
 const desktop = {width:1440,height:1000}, mobile = {width:390,height:844};
 let browser;
+
+const privateAccounts = () => {
+  assert.ok(process.env.SFI_QA_ACCOUNTS, 'Supply a private account file for isolated browser verification');
+  return JSON.parse(fs.readFileSync(process.env.SFI_QA_ACCOUNTS, 'utf8'));
+};
+async function signInAccount(context, apiBase, role) {
+  const account = privateAccounts()[role];
+  assert.ok(account?.uid && account?.password, 'Configured account required');
+  const response = await context.request.post(apiBase + '/api/authenticate', {data: account});
+  assert.equal(response.status(), 200, 'Password authentication failed');
+}
+
 function check(text) { results.checks.push(text); console.log('PASS:',text); }
 (async () => {
  fs.mkdirSync(evidence,{recursive:true});
@@ -126,56 +137,16 @@ function check(text) { results.checks.push(text); console.log('PASS:',text); }
   const denied=await api('/api/sfi/stats',{headers:{Origin:'https://untrusted.invalid'}});assert.equal(denied.status(),403);assert.equal(denied.headers()['access-control-allow-origin'],undefined);
   check('credentialed local CORS and preflight allowed; unknown origin denied');
   assert.equal((await api('/api/sfi/specs',{method:'POST',data:{}})).status(),401);
-  // Use synthetic local-only role selector, then actual auth-required API.
-  await go(backend+'/local-demo/');await page.getByRole('button',{name:'Use synthetic member'}).click();await page.waitForURL(frontend+'/sfi-specs/');
+  await signInAccount(context, backend, 'member');
   assert.equal((await api('/api/id')).status(),200);assert.equal((await api('/api/sfi/specs',{method:'POST',data:{}})).status(),403);
-  await go(backend+'/local-demo/');await page.getByRole('button',{name:'Use synthetic admin'}).click();await page.waitForURL(frontend+'/sfi-specs/');
+  await signInAccount(context, backend, 'admin');await go(frontend+'/sfi-specs/');
   await page.waitForSelector('#adminView:not(.sfi__hidden)');assert.equal((await api('/api/sfi/specs',{method:'POST',data:{}})).status(),400);
-  const logout=await api('/api/authenticate',{method:'DELETE'});assert.equal(logout.status(),200);
-  assert.equal((await api('/api/id')).status(),401);
-  check('actual auth decorators: anonymous 401, member 403, admin input validation, normal logout revokes cookie');
-  assert.ok(process.env.SFI_QA_PYTHON, 'Set SFI_QA_PYTHON to the backend environment');
-  const credential = spawnSync(process.env.SFI_QA_PYTHON, ['-c', `
-import sqlite3,secrets
-from werkzeug.security import generate_password_hash
-from pathlib import Path
-database=Path(${JSON.stringify(database || '')})
-assert database.is_absolute() and database.parent == Path('/tmp') and database.name.startswith('sfi-ui-cleanup-'), 'Use an explicitly named disposable QA database'
-connection=sqlite3.connect(database)
-assert connection.execute('SELECT id FROM phase1_local_sandbox WHERE id=1').fetchone()
-value=secrets.token_urlsafe(32)
-connection.execute('UPDATE users SET _password=? WHERE _uid=?',(generate_password_hash(value,'pbkdf2:sha256'), 'phase1-synthetic-member'))
-connection.commit();connection.close()
-print(value)
-`], {encoding:'utf8'});
-  assert.equal(credential.status,0,'Synthetic credential preparation failed');
-  const login=await api('/api/authenticate',{method:'POST',data:{uid:'phase1-synthetic-member',password:credential.stdout.trim()}});
-  assert.equal(login.status(),200,'Normal password authentication failed');
-  assert.equal((await api('/api/id')).status(),200);
   assert.equal((await api('/api/authenticate',{method:'DELETE'})).status(),200);
   assert.equal((await api('/api/id')).status(),401);
-  check('normal password login, signed authentication cookie, current-user API and logout work over real localhost HTTP with a disposable synthetic credential');
+  check('ordinary password authentication preserves member/admin authorization and logout');
 
   const after=await (await api('/api/sfi/specs?limit=200')).json();assert.deepEqual(after.map(s=>({number:s.spec_number,status:s.document_status,url:s.view_spec_url})),snapshot);
   check('complete PDF status and verified URL snapshot unchanged after acceptance');
-  if(process.env.SFI_QA_DEMO_URL){
-    const demo=await context.newPage();const requests=[];
-    demo.on('request',r=>{if(r.method()!=='GET')requests.push(r.url());});
-    demo.on('pageerror',e=>results.pageErrors.push(e.message));
-    assert.equal((await demo.goto(process.env.SFI_QA_DEMO_URL+'/sfi-manufacturer-demo/')).status(),200);
-    await demo.waitForSelector('#demoRows article');
-    assert.equal(await demo.locator('#demoRows article').count(),5);
-    assert.match(await demo.locator('body').innerText(),/fictional/);
-    assert.equal(await demo.locator('#demoIntervals input:checked').count(),0);
-    assert.doesNotMatch(await demo.locator('#demoMessages').innerText(),/PREVIEW ONLY/);
-    await demo.getByLabel('Search sample manufacturers or registrations').fill('Imaginary');
-    assert.equal(await demo.locator('#demoRows article').count(),1);
-    await demo.getByLabel('Search sample manufacturers or registrations').fill('');
-    await demo.screenshot({path:path.join(evidence,'development-only-manufacturer-demo.png'),animations:'disabled'});
-    results.screenshots.push({file:'development-only-manufacturer-demo.png',viewport:desktop});
-    assert.deepEqual(requests,[]);await demo.close();
-    check('explicit development prototype displays five fictional records and filters; reminder intervals default off and no notification requests occur');
-  }
   // Print the shareable report from its local artifact, never publish it.
   const report=await context.newPage();await report.goto('file://'+path.resolve(__dirname,'../../Backend/docs/sfi-pdf-discrepancies-for-jennifer.html'));
   await report.pdf({path:path.join(evidence,'sfi-pdf-discrepancies-for-jennifer.pdf'),preferCSSPageSize:true,printBackground:true});await report.close();

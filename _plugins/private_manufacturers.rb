@@ -1,5 +1,16 @@
 # Empty view/controller only; all confidential data comes from the guarded API.
 module SFI
+  # Private plugin inputs remain excluded from published output but participate
+  # in the authenticated development server's normal source regeneration.
+  module PrivateManufacturerWatch
+    private
+    def listen_ignore_paths(options)
+      paths = super
+      return paths unless Jekyll.env == 'development' && options['sfi_private_manufacturers'] == true
+      paths.reject { |pattern| pattern.match?('_internal/manufacturer-records.md') }
+    end
+  end
+
   class PrivateManufacturers < Jekyll::Generator
     safe true
     priority :highest
@@ -18,6 +29,10 @@ module SFI
       return unless enabled
       unless Jekyll.env == 'development' && site.config['sfi_api_base'] == 'http://localhost:8605'
         raise Jekyll::Errors::FatalException, 'Private manufacturer view requires explicit localhost development configuration'
+      end
+      require 'jekyll-watch'
+      unless Jekyll::Watcher.singleton_class.ancestors.include?(SFI::PrivateManufacturerWatch)
+        Jekyll::Watcher.singleton_class.prepend(SFI::PrivateManufacturerWatch)
       end
       page = Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-records.md')
       page.data['sitemap'] = false

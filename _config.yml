@@ -33,13 +33,12 @@ minima:
 
 # Backend origin override; blank preserves existing environment resolution.
 sfi_api_base: ""
-# Prototype output requires development mode AND explicit opt-in.
-sfi_manufacturer_demo: false
+# Confidential administrative output requires development mode and explicit opt-in.
 sfi_private_manufacturers: false
 sfi_document_imports: false
 
 
-# Preserve credential, prototype, source and build artifact safeguards.
+# Exclude private sources, automated fixtures and development tools from publication.
 exclude:
   - .env
   - .env.*
@@ -50,6 +49,8 @@ exclude:
   - tests
   - graphify-out
   - README.md
+  - upstream-merge-decisions.tsv
+  - local-color-usage-report.md
   - package.json
   - package-lock.json
   - vendor

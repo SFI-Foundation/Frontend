@@ -6,7 +6,7 @@
   const historyMode=mount.dataset.mode==='history', base=()=>window.SFI_API_BASE+'/api/sfi/private/imports';
   const headers={'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'};
   const labels={uploaded:'Uploaded',processing:'Processing',review:'Needs review',committed:'Imported',failed:'Processing failed',cancelled:'Cancelled',discarded:'Discarded'};
-  let viewTicket=0,epoch=0,stage=null,queue=[],activeTab='products',editVersion=0,savedVersion=0,saving=null,saveTimer=null,pollTimer=null,historyOffset=0,uploading=false,authorized=false;
+  let viewTicket=0,epoch=0,stage=null,queue=[],activeTab='products',editVersion=0,savedVersion=0,saving=null,saveTimer=null,pollTimer=null,historyOffset=0,uploading=false,authorized=false,authorization=null;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('sfi-manufacturer-imports'):null;
   function message(text){$('importMessage').textContent=text;}
   function clearPrivate(text){epoch++;viewTicket++;for(const item of queue)item.xhr?.abort();authorized=false;stage=null;queue=[];editVersion=0;savedVersion=0;clearTimeout(saveTimer);clearTimeout(pollTimer);$('importWorkspace').hidden=true;$('importLogin').hidden=false;
@@ -126,16 +126,31 @@
     $('importHistoryRows').innerHTML=data.items.map(r=>`<tr><th scope="row">${E(r.filename)}<small>${E(new Date(r.created_at).toLocaleString())}</small></th><td>${E(r.staff)}</td><td>${E(labels[r.status]||r.status)}</td>${['created','linked','updated','unchanged','flagged_items'].map(k=>`<td>${k==='flagged_items'?Number(r.flagged_items||0):r.result?Number(r.result[k]||0):0}</td>`).join('')}<td>${r.status==='discarded'?'Discarded':`<a href="/sfi-import-records/?import=${encodeURIComponent(r.id)}">${r.status==='committed'?'View result':'Open review'}</a>`}</td></tr>`).join('');
     $('importHistoryCount').textContent=`Import history · ${data.total} file${data.total===1?'':'s'}`;$('importHistoryEmpty').hidden=data.items.length>0;$('importHistoryPrevious').disabled=historyOffset===0;$('importHistoryNext').disabled=historyOffset+data.items.length>=data.total;
   }
-  async function authorize(){const generation=++epoch;try{await request('/capabilities');if(epoch!==generation)return;authorized=true;$('importWorkspace').hidden=false;$('importLogin').hidden=true;message('');
-      if(historyMode)await history();else{await refreshQueue();const id=new URLSearchParams(location.search).get('import');if(id&&/^[0-9a-f-]{36}$/i.test(id))await openStage(id);else{const review=queue.find(x=>x.status==='review');if(review)await openStage(review.id);}}
-    }catch(error){if(epoch===generation)message(error.message);}
+  function authorize(){
+    if(authorization?.generation===epoch)return authorization.promise;
+    const generation=++epoch,current={generation};authorization=current;
+    $('importWorkspace').hidden=true;
+    current.promise=(async()=>{
+      try{
+        await request('/capabilities');if(epoch!==generation)return;authorized=true;
+        if(historyMode)await history();else{
+          await refreshQueue();const id=new URLSearchParams(location.search).get('import');
+          if(id&&/^[0-9a-f-]{36}$/i.test(id))await openStage(id);
+          else{const review=queue.find(x=>x.status==='review');if(review)await openStage(review.id);}
+        }
+        if(epoch!==generation)return;
+        $('importWorkspace').hidden=false;$('importLogin').hidden=true;message('');
+      }catch(error){if(epoch===generation){$('importLogin').hidden=false;message(error.message);}}
+      finally{if(authorization===current)authorization=null;}
+    })();
+    return current.promise;
   }
   $('importLogin').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;try{
       const response=await fetch(window.SFI_API_BASE+'/api/authenticate',{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:form.elements.uid.value.trim(),password:form.elements.password.value})});
       if(!response.ok)throw Error('Sign-in failed. Check the staff account and password.');form.elements.password.value='';await window.SFIAuth?.refresh(true);await authorize();
     }catch(error){message(error.message);}finally{button.disabled=false;}});
   if(!historyMode){
-    $('importExample').href=base()+'/example.docx';$('importChoose').addEventListener('click',()=>$('importFiles').click());$('importFiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
+    $('importChoose').addEventListener('click',()=>$('importFiles').click());$('importFiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
     const drop=$('importDrop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('is-dragging');});drop.addEventListener('dragleave',()=>drop.classList.remove('is-dragging'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('is-dragging');addFiles([...e.dataTransfer.files]);});
     $('importRefreshQueue').addEventListener('click',()=>refreshQueue().catch(e=>message(e.message)));
     $('importQueue').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openStage(b.dataset.open).catch(e=>message(e.message));if(b.dataset.process)processStage(b.dataset.process).catch(e=>message(e.message));if(b.dataset.removeLocal){const item=queue.find(x=>x.id===b.dataset.removeLocal);item?.xhr?.abort();queue=queue.filter(x=>x.id!==b.dataset.removeLocal);renderQueue();}if(b.dataset.cancelStage||b.dataset.discardStage){const id=b.dataset.cancelStage||b.dataset.discardStage,discard=!!b.dataset.discardStage;if(!confirm(discard?'Permanently discard this uncommitted document and review?':'Cancel processing? No manufacturer records will change.'))return;(async()=>{const current=await request('/'+id);await request('/'+id+(discard?'':'/cancel'),discard?'DELETE':'POST',{revision:current.revision});await refreshQueue();message(discard?'Document discarded.':'Import cancelled.');})().catch(e=>message(e.message));}});

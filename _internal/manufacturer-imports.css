@@ -3,7 +3,7 @@
 .sfi-site .sfi-import-heading, .sfi-site .sfi-import-review-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
 .sfi-site .sfi-import-heading h1 { font-size:clamp(1.75rem,3vw,2.5rem); margin:8px 0; }
 .sfi-site .sfi-import-heading p, .sfi-site .sfi-import-review-heading p { margin:4px 0; color:var(--sfi-text-secondary); }
-.sfi-site .sfi-import-back, .sfi-site .sfi-import-example { color:var(--sfi-link); text-underline-offset:3px; }
+.sfi-site .sfi-import-back { color:var(--sfi-link); text-underline-offset:3px; }
 .sfi-site .sfi-import-workspace { display:grid; grid-template-columns:minmax(230px,280px) minmax(0,1fr); gap:20px; align-items:start; }
 .sfi-site .sfi-import-sidebar { background:var(--sfi-surface); border:1px solid var(--sfi-border); border-radius:12px; padding:16px; }
 .sfi-site .sfi-import-drop { border:2px dashed var(--sfi-border-bright); border-radius:9px; padding:16px 12px; text-align:center; }
@@ -11,7 +11,6 @@
 .sfi-site .sfi-import-drop h2, .sfi-site .sfi-import-queue-heading h2 { font-size:1rem; margin:0 0 8px; }
 .sfi-site .sfi-import-drop p { margin:4px 0 12px; }
 .sfi-site .sfi-import-drop small { display:block; margin-top:12px; color:var(--sfi-text-secondary); line-height:1.5; }
-.sfi-site .sfi-import-example { display:block; margin:14px 0 24px; font-size:.9rem; }
 .sfi-site .sfi-import-queue-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .sfi-site .sfi-import-queue { list-style:none; padding:0; margin:8px 0; display:grid; gap:8px; }
 .sfi-site .sfi-import-queue li { min-width:0; border:1px solid var(--sfi-border); border-radius:8px; overflow-wrap:anywhere; padding:10px; }

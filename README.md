@@ -1,10 +1,13 @@
-# SFI Foundation Prototype Frontend
+# SFI Foundation Website
 
-This repository contains the frontend for the SFI Foundation capstone prototype. The goal is to show how the original `sfifoundation.com` experience could be modernized while preserving the value of SFI's standards, specification PDFs, and safety information.
+This repository contains the SFI Foundation website and authenticated administrative
+tools. Manufacturer records come from authorized source documents; the application
+never substitutes demonstration records. Staff can upload Word documents, review
+extracted records and conflicts, and confirm transactional imports with provenance
+and persistent history. Reminder delivery remains disabled pending SFI policy.
 
-The original site contains important motorsports safety resources, but the information is difficult to search, navigate, personalize, and update. This prototype explores a more usable SFI-run system with searchable standards, role-aware pages, gear tracking, AI assistance, image-based equipment detection, and staff/admin workflows.
-
-This is a prototype, not a production replacement for SFI Foundation's official website.
+Private administrative features require the explicitly enabled local configuration
+and server-side staff authorization. This branch has not been deployed.
 
 ## Project Structure
 
@@ -29,7 +32,6 @@ Important frontend files and directories:
 | Route | Description |
 | --- | --- |
 | `/`, `/sfifoundation/` | Public SFI homepage; the legacy URL redirects to `/`. |
-| `/classroom/sfi-prototype/` | Preserved prototype landing and review page. |
 | `/about/`, `/history/`, `/services/`, `/contact/` | Redesigned informational SFI content pages. |
 | `/specs/` | Specification category browsing page. |
 | `/sfi-specs/` | Canonical specification search, category filters, pagination, document status, and permission-protected catalog administration. Research/classifier controls are isolated from the public search. |
@@ -53,7 +55,7 @@ Important frontend files and directories:
 - A newly selected backend database requires the additive Phase 1 catalog setup. An empty catalog returns HTTP 503 rather than a misleading successful empty result; see `docs/sfi-phase1.md`.
 - The retained chatbot include and its Sass are not loaded by the public shell. Reconnecting or removing them requires a separate feature decision.
 - Live AI-provider behavior and PDF-summary quality are outside the photographic redesign's acceptance checks.
-- Older visual/import checks still flag the retained, disconnected chatbot Sass partial. The Backend profile fixture has three pre-existing empty-catalog subtest failures; MySQL checks require `SFI_QA_MYSQL_URI` for an explicitly disposable QA schema.
+- The separate legacy Sass architecture audit flags the disconnected chatbot partial. Optional MySQL checks require an explicitly disposable QA schema.
 - The detector is browser-side image classification. It can suggest likely equipment categories, but it does not verify official SFI labels, certification status, or compliance.
 
 ## Future Work
@@ -289,7 +291,6 @@ it never loads the working backend's `.env` or databases. Do not expose its priv
 fixture protocol or use it as a production service.
 
 - [Initial audit](docs/preferences-initial-audit.md)
-- [Customer demonstration and isolated API startup](docs/customer-preferences-demo.md)
 - [Teacher verification, evidence and limitations](docs/teacher-deployment-preferences-verification.md)
 
 Phase 2B local Word upload, staged review, history and verification instructions:

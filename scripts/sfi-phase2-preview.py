@@ -1,6 +1,6 @@
 """Manage the private local Phase 2 pair on the user's selected 4500/8605 ports.
 
-No DB creation, imports, or seeding at server startup. Existing 4600/8606 demo
+No DB creation, imports, or seeding at server startup. Independent 4600/8606
 and all other listeners are left alone. Only known SFI processes are replaceable.
 """
 import argparse
@@ -62,7 +62,7 @@ def main():
     private=root/'sfi-private-data/phase2b';private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
     os.umask(0o077)
     state=private/'backend-preview.json'
-    config='_config.yml,_config.development.yml,_config.board-review.yml,_config.phase2b-local.yml'
+    config='_config.yml,_config.phase2b-local.yml'
     with (private/'preview.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         front=preview.listener(4500);back=backend_listener()
@@ -97,7 +97,7 @@ def main():
                 if time.monotonic()>deadline:raise RuntimeError('Backend startup timed out')
                 time.sleep(.3)
         subprocess.run([*front_command,'restart' if restart or (front and front['cwd']!=frontend) else 'start'],cwd=frontend,env=env,check=True)
-        print('Dashboard: http://localhost:4500/sfi-manufacturer-records/\nFictional demo: http://localhost:4500/sfi-manufacturer-demo/\nAPI: http://localhost:8605/api/sfi/health')
+        print('Dashboard: http://localhost:4500/sfi-manufacturer-records/\nImport Records: http://localhost:4500/sfi-import-records/\nImport History: http://localhost:4500/sfi-import-history/\nAPI: http://localhost:8605/api/sfi/health')
 
 
 if __name__=='__main__':

@@ -11,7 +11,8 @@ test('public search source contains no research UI or demo navigation', () => {
   const source = readFileSync(path.join(root, 'navigation/sfi-specs.md'), 'utf8');
   assert.doesNotMatch(source, /safetyCanvas|safety-showcase|classifyInput|classifyBtn|ML accuracy|classifier\/status|sfi-manufacturer-demo|panel-classifier/i);
   for (const id of ['sfiSearchForm', 'sfiFilters', 'sfiResults', 'sfiNext', 'sfiPrevious', 'sfiCategoryPanel']) assert.ok(source.includes(`id="${id}"`));
-  assert.match(readFileSync(path.join(root, '_config.yml'), 'utf8'), /sfi_manufacturer_demo: false/);
+  assert.doesNotMatch(readFileSync(path.join(root, '_config.yml'), 'utf8'), /sfi_manufacturer_demo/);
+  assert.equal(existsSync(path.join(root, '_plugins/internal_demos.rb')), false);
 });
 
 test('production artifact excludes prototypes, QA, docs, scripts and credential files', { skip: !site && 'Set SFI_BUILT_SITE to a completed production-mode build' }, () => {
@@ -50,7 +51,7 @@ test('no known committed credential values or provider tokens in generated asset
         if (/\.html$/i.test(filename)) assert.doesNotMatch(data.toString(), /href=["'][^"']*sfi-manufacturer-demo/i, `Public demo entry point in ${path.relative(site, filename)}`);
         for (const value of needles) assert.equal(data.includes(Buffer.from(value)), false, `Known credential exposure in ${path.relative(site, filename)}`);
         if (/\.(?:html|css|js|mjs|json|txt|xml|map|yml)$/i.test(filename)) assert.equal(tokens.test(data.toString()), false, `Potential provider credential in ${path.relative(site, filename)}`);
-        assert.equal(data.includes(Buffer.from('Fictional Apex Safety Lab')), false, `Fictional manufacturer data in ${path.relative(site, filename)}`);
+        for (const marker of ['Fictional Apex Safety Lab','Fictional Import Workshop','Fictional Native Workshop','FICT-IMPORT-','FICT-NATIVE-101']) assert.equal(data.includes(Buffer.from(marker)), false, `Synthetic manufacturer fixture in ${path.relative(site, filename)}`);
       }
     }
   }

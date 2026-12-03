@@ -284,7 +284,6 @@ permalink: /sfi-specs/
 
   <section class="sfi__section" id="about">
     <h2 class="sfi__title">About SFI Foundation</h2>
-    <p><a class="sfi__link" href="{{ '/sfi-manufacturer-demo/' | relative_url }}">Explore the manufacturer management prototype (fictional sample data)</a></p>
     <div class="sfi__card">
       <p>The <strong>SFI Foundation</strong> (originally the SEMA Foundation, Inc.) was established in 1978 as a nonprofit organization to develop and administer quality assurance programs for the motorsports aftermarket. SFI specifications cover safety equipment used across drag racing, auto racing, boat racing, tractor pulling and more.</p>
       <p>Each specification number corresponds to a type of racing equipment, from driver suits and helmets to roll cages, fuel cells, supercharger restraints and turbochargers. The classifier can identify the right specification from a plain-text description of a part.</p>

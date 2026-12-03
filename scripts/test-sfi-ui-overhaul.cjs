@@ -37,6 +37,18 @@ const labels = [
   "Sign In",
 ];
 let browser;
+
+const privateAccounts = () => {
+  assert.ok(process.env.SFI_QA_ACCOUNTS, 'Supply a private account file for isolated browser verification');
+  return JSON.parse(fs.readFileSync(process.env.SFI_QA_ACCOUNTS, 'utf8'));
+};
+async function signInAccount(context, apiBase, role) {
+  const account = privateAccounts()[role];
+  assert.ok(account?.uid && account?.password, 'Configured account required');
+  const response = await context.request.post(apiBase + '/api/authenticate', {data: account});
+  assert.equal(response.status(), 200, 'Password authentication failed');
+}
+
 (async () => {
   try {
     assert.match(api, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
@@ -403,16 +415,10 @@ let browser;
     check(
       "blog/general search and retired pages redirect; spec query handoff preserved",
     );
-    await context.request.post(api + "/local-demo/", {
-      form: { role: "User" },
-      maxRedirects: 0,
-    });
+    await signInAccount(context, api, 'member');
     await go("/sfi-specs/");
     assert.equal(await page.locator("#adminView").isVisible(), false);
-    await context.request.post(api + "/local-demo/", {
-      form: { role: "Admin" },
-      maxRedirects: 0,
-    });
+    await signInAccount(context, api, 'admin');
     await go("/sfi-specs/");
     await page.waitForSelector("#adminView:not(.sfi__hidden)");
     await page.waitForFunction(

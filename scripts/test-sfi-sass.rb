@@ -17,6 +17,13 @@ result = Sass.compile_string(source, url: "file://#{entry}", load_paths: [root.j
 loaded = result.loaded_urls.map { |url| Pathname.new(URI::DEFAULT_PARSER.unescape(URI(url).path)).realpath }
 partials = root.glob("_sass/sfi/**/*.scss").reject { |file| file.to_s.include?("/legacy/") }.map(&:realpath).sort
 missing = partials - loaded
+# The optional assistant has no include in the SFI layout. Its dormant source
+# stays available without adding unused CSS to every administrative page.
+optional = root.join("_sass/sfi/components/_chatbot.scss").realpath
+if missing.include?(optional)
+  abort "FAIL: Assistant is rendered without its styles" if root.join("_layouts/sfi.html").read.match?(%r{include\s+sfi/chatbot\.html})
+  missing -= [optional]
+end
 abort "FAIL: Unused SFI partials: #{missing.join(', ')}" unless missing.empty?
 unexpected = loaded - partials - [entry]
 abort "FAIL: Non-SFI imports: #{unexpected.join(', ')}" unless unexpected.empty?
@@ -29,20 +36,11 @@ if ARGV[1]
   abort "FAIL: Approved CSS baseline changed" unless generated == Pathname.new(ARGV[1]).read
 end
 
-# The archived prototype has global dark rules and must compile separately.
-legacy_entry = root.join("assets/css/sfi-prototype.scss")
-legacy_source = legacy_entry.read.sub(/\A---\s*\n.*?\n---\s*\n/m, "")
-legacy = Sass.compile_string(legacy_source, url: "file://#{legacy_entry}", load_paths: [root.join("_sass").to_s])
-legacy_loaded = legacy.loaded_urls.map { |url| Pathname.new(URI::DEFAULT_PARSER.unescape(URI(url).path)).realpath }
-legacy_partials = root.glob("_sass/sfi/legacy/**/*.scss").map(&:realpath)
-abort "FAIL: Unused legacy partial" unless (legacy_partials - legacy_loaded).empty?
-abort "FAIL: Legacy styles leaked into public imports" unless (legacy_loaded & loaded).empty?
-abort "FAIL: Legacy compiled output mismatch" unless normalize.call(site.join("assets/css/sfi-prototype.css").read) == normalize.call(legacy.css)
-legacy_html = site.join("classroom/sfi-prototype/index.html").read
-legacy_content = legacy_html.split('itemprop="articleBody"', 2).last.split("</article>", 2).first.gsub(/<!--.*?-->/m, "")
-abort "FAIL: Legacy inline presentation remains" if legacy_content.match?(/<style\b|\bstyle=["']/i)
-abort "FAIL: Legacy stylesheet missing" unless legacy_html.include?("/assets/css/sfi-prototype.css")
-puts "PASS: isolated legacy prototype Sass entry, imports, rendered link and no inline presentation"
+# Retired SFI demonstrations must have neither entry points nor compiled assets.
+["classroom/sfi-prototype/index.html", "sfi-manufacturer-demo/index.html",
+ "assets/css/sfi-prototype.css", "_internal/manufacturer-demo.js"].each do |name|
+  abort "FAIL: Retired demonstration published: #{name}" if site.join(name).exist?
+end
 
 # Every expanded rule must remain scoped. At-rules and keyframe steps are
 # exempt; selector lines within media queries retain the .sfi-site prefix.
@@ -50,6 +48,10 @@ result.css.each_line do |line|
   next unless line.include?("{")
   selector = line.strip.sub(/\s*\{\s*$/, "")
   next if selector.start_with?("@") || selector.match?(/\A(?:from|to|\d+(?:\.\d+)?%)(?:,\s*\d+(?:\.\d+)?%)*\z/)
+  # Root font scaling intentionally lives on html so rem units can respond.
+  next if selector.match?(/\Ahtml\[data-sfi-text-size="?(?:small|default|large|extra-large)"?\]\z/)
+  next if selector.match?(/\Ahtml(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:\z|[ ,.:#>\[])/)
+  next if selector.match?(/\Ahtml\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:\z|[ ,.:#>\[])/)
   abort "FAIL: Unscoped CSS selector: #{selector}" unless selector.start_with?(".sfi-site")
 end
 
@@ -77,4 +79,4 @@ puts JSON.pretty_generate(entry: entry.relative_path_from(root).to_s,
                           compiled_css_matches: true,
                           approved_baseline_matches: !!ARGV[1],
                           scope: ".sfi-site", rendered_sfi_documents: pages.length)
-puts "PASS: actual Sass entry, all #{partials.length} partials, isolated imports, CSS scope and Jekyll output#{ARGV[1] ? ', approved visual CSS baseline' : ''}"
+puts "PASS: actual Sass entry, #{manifest.length} active partials, isolated imports, CSS scope and Jekyll output#{ARGV[1] ? ', approved visual CSS baseline' : ''}"

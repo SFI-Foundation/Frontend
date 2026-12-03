@@ -35,6 +35,14 @@ test('import review is staff-only and late responses cannot resurrect private co
  const guest=await view({guest:true});try{assert.equal(guest.d.getElementById('importWorkspace').hidden,true);assert.equal(guest.d.getElementById('importLogin').hidden,false);assert.doesNotMatch(guest.d.body.textContent,/Fictional Workshop/);}finally{guest.close();}
  const h=await view({pending:true});try{h.w.dispatchEvent(new h.w.CustomEvent('sfi-session',{detail:{state:'guest'}}));h.release();await tick(20);assert.equal(h.d.getElementById('importWorkspace').hidden,true);assert.equal(h.d.getElementById('importIdentityFields').textContent,'');}finally{h.close();}
 });
+test('authentication initialization is shared and upload controls wait for recovered reviews',async()=>{
+ const h=await view({pending:true});try{
+  assert.equal(h.d.getElementById('importWorkspace').hidden,true);
+  for(let i=0;i<2;i++)h.w.dispatchEvent(new h.w.CustomEvent('sfi-session',{detail:{state:'authenticated'}}));
+  await tick(10);assert.equal(h.requests.filter(r=>r.url.endsWith('/capabilities')).length,1);
+  h.release();await tick(20);assert.equal(h.d.getElementById('importWorkspace').hidden,false);
+ }finally{h.close();}
+});
 test('editable tables show source references, shared-report decisions and validation indicators',async()=>{
  const h=await view();try{
   assert.equal(h.d.querySelectorAll('#importSummary dd').length,5);assert.equal(h.d.querySelectorAll('#importSummary dd')[4].textContent,String(h.stage().validation.issues.length));assert.match(h.d.getElementById('importValidation').textContent,/decisions remaining/);

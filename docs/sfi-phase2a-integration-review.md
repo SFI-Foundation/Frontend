@@ -1,5 +1,8 @@
 # Phase 2A integration review
 
+Historical conflict and test evidence. The former demonstration was removed in
+Phase 2B; current operation is documented in [administrative imports](sfi-phase2b-document-imports.md).
+
 ## Branch and conflict evidence
 
 Latest fetched frontend main is `f140040630c99bbe6b2e31073a4c709d05ffa72e`; backend main is `acb4a5098e72045666cd265377df9bb954c8f3c8`. Frontend `origin` is the personal fork; the actual #44 head is in the `sfi` remote (`SFI-Foundation/Frontend`). Backend `origin` is `SFI-Foundation/Backend`. Primary checkout edits, including unrelated backend feedback work, remain untouched.
@@ -78,7 +81,7 @@ npm run test:redesign -- /tmp/sfi-integration-production
 npm run test:styles -- /tmp/sfi-integration-production
 node scripts/test-sfi-api-config.mjs /tmp/sfi-integration-production
 python3 scripts/test-sfi-paths.py /tmp/sfi-integration-production
-bundle exec ruby scripts/test-sfi-demo-gates.rb
+bundle exec ruby scripts/test-sfi-import-gates.rb
 python -m unittest discover -s tests -q
 node scripts/test-sfi-integration.mjs PYTHON BACKEND /tmp/sfi-integration-production
 node scripts/test-sfi-gear-integration.mjs PYTHON BACKEND

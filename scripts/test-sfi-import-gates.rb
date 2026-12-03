@@ -29,7 +29,7 @@ reject = ->(config) {
 }
 ['production', 'development'].each do |mode|
   ENV['JEKYLL_ENV'] = mode
-  empty = site.call({}); gate.generate(empty); raise 'Default emitted private assets' unless empty.pages.empty? && empty.static_files.empty?
+  empty = site.call({'sfi_manufacturer_demo' => true}); gate.generate(empty); raise 'Default emitted private assets' unless empty.pages.empty? && empty.static_files.empty?
   [nil, 'true', 1].each { |value| reject.call({'sfi_document_imports' => value}) }
   reject.call({'sfi_document_imports' => true})
 end
@@ -39,3 +39,16 @@ ENV['JEKYLL_ENV'] = 'development'; reject.call(config.merge('sfi_api_base' => 'h
 allowed = site.call(config); gate.generate(allowed)
 raise 'Private development assets missing' unless allowed.pages.length == 3 && allowed.static_files.length == 4
 puts 'PASS: strict import flags, default-off, production rejection, localhost-only opt-in and gated private assets'
+
+# The private watcher must work independently of the deleted demo plugin.
+watcher = Class.new do
+  def listen_ignore_paths(*) = [/^_internal/, /^docs/]
+  prepend SFI::PrivateManufacturerWatch
+  def ignores(options) = listen_ignore_paths(options)
+end.new
+ENV['JEKYLL_ENV'] = 'development'
+raise 'Private input still ignored' if watcher.ignores({'sfi_private_manufacturers' => true}).any? { |p| p.match?('_internal/manufacturer-imports.js') }
+raise 'Public sources unexpectedly exposed' unless watcher.ignores({'sfi_private_manufacturers' => false}).any? { |p| p.match?('_internal/manufacturer-imports.js') }
+ENV['JEKYLL_ENV'] = 'production'
+raise 'Production watcher enabled private input' unless watcher.ignores({'sfi_private_manufacturers' => true}).any? { |p| p.match?('_internal/manufacturer-imports.js') }
+puts 'PASS: private source watching is opt-in and independent of retired demonstrations'
