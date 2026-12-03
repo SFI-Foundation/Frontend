@@ -151,3 +151,23 @@
     .sfi-demo-disclosure > summary span { display: block; margin-left: 16px; }
   }
 }
+
+.sfi-records {
+  [hidden] { display: none !important; }
+  .sfi-records-overview { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .sfi-records-overview > div { background: var(--sfi-surface2); border: 1px solid var(--sfi-border); border-radius: 6px; padding: 8px 12px; }
+  .sfi-records-overview dd { font-size: 1.5rem; }
+  .sfi-records-review { color: var(--sfi-text-secondary); font-size: .8125rem; }
+  .sfi-records-table { max-width: 100%; overflow-x: auto; margin-top: 10px; }
+  .sfi-records-table:focus-visible { outline: 3px solid var(--sfi-blue); }
+  small { display: block; font-size: .75rem; }
+  .sfi-records-source { white-space: pre-line; overflow-wrap: anywhere; }
+  .sfi-demo-list { max-height: 50vh; overflow-y: auto; }
+  .sfi-demo-list button { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .sfi-demo-list .sfi-demo-model-name { flex: 1 1 150px; }
+  .sfi-demo-disclosure { overflow-wrap: anywhere; }
+  .sfi-demo-tests { font-size: .8125rem; }
+  .sfi-demo-status { white-space: normal; }
+  @media (max-width: 900px) { .sfi-demo-workspace { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .sfi-records-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

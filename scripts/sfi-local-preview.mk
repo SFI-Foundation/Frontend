@@ -1,23 +1,15 @@
-# Loaded by the ignored GNUmakefile installed for this checkout. The selected
-# worktree lives in local Git config, never in credentials or committed paths.
+# Phase 2 managed localhost adapter. Both services use the selected worktrees.
 .DEFAULT_GOAL := default
-HOST ?= localhost
-PORT ?= 4500
-BASEURL ?=
-PREVIEW_DESTINATION ?= _site_preview/$(PORT)
-SFI_PREVIEW_COMMAND = python3 "$(SFI_PREVIEW_SOURCE)/scripts/sfi-local-preview.py" --source "$(SFI_PREVIEW_SOURCE)" --host "$(HOST)" --port "$(PORT)" --baseurl "$(BASEURL)" --destination "$(PREVIEW_DESTINATION)"
-
+SFI_PREVIEW_WORKSPACE ?= $(abspath $(SFI_PREVIEW_SOURCE)/../../..)
+SFI_PAIR = python3 "$(SFI_PREVIEW_SOURCE)/scripts/sfi-phase2-preview.py" --workspace "$(SFI_PREVIEW_WORKSPACE)"
 .PHONY: default serve serve-current dev jekyll-serve reload refresh stop preview-status
 default serve serve-current dev jekyll-serve:
-	@$(SFI_PREVIEW_COMMAND) start
+	@$(SFI_PAIR) start
 reload refresh:
-	@$(SFI_PREVIEW_COMMAND) restart
+	@$(SFI_PAIR) restart
 stop:
-	@$(SFI_PREVIEW_COMMAND) stop
+	@$(SFI_PAIR) stop
 preview-status:
-	@$(SFI_PREVIEW_COMMAND) status
-
-# Retain the repository's existing explicit build/conversion targets. Startup
-# itself neither cleans generated content nor touches any backend/database.
+	@$(SFI_PAIR) status
 %:
 	@$(MAKE) -C "$(SFI_PREVIEW_SOURCE)" -f Makefile "$@"

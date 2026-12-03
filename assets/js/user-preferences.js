@@ -728,6 +728,8 @@
      * @param {string} langCode – ISO language code, e.g. 'es', 'fr', ''
      */
     static apply(langCode) {
+      // Confidential local records must never enter the external translation service.
+      if (document.documentElement.dataset.sfiConfidential === 'true') return;
       document.documentElement.setAttribute('data-translate-lang', langCode);
       TranslationLanguageManager._injectHideCSS();
       TranslationLanguageManager.clearCookies();
