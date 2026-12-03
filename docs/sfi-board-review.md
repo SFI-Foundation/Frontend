@@ -1,10 +1,11 @@
 # SFI capstone board review
 
 Local review branch in both repositories: `demo/board-review-20261125`.
-Frontend starts at fetched SFI `main` `737945f73`; Backend starts at
-`75d0306`. The original checkouts are preserved. The approved board review is
-published as paired draft pull requests targeting `main`; merging and deployment
-remain outside this review.
+The review changes have been replayed onto frontend main `f14004063` and backend main `acb4a50`. Frontend #44's original homepage conflict is resolved while retaining merged UI refresh #46, the OpenCS preference engine, and the in-page PDF viewer. The backend replay is patch-identical. Original checkout edits remain preserved.
+
+Paired board-review PRs target main: [Frontend #44](https://github.com/SFI-Foundation/Frontend/pull/44) and [Backend #50](https://github.com/SFI-Foundation/Backend/pull/50). The complete test repair inventory and main/Phase 2A comparison are in [the integration review](sfi-phase2a-integration-review.md). Nothing is merged or deployed.
+
+**Current workspace selection:** the root wrapper now selects the separately prepared Phase 2A worktrees at **4500/8605**, as explicitly requested for that review. Use the versioned board-review command below to operate the independent **4600/8606** pair; do not change the root selection merely to inspect these fictional fixtures. Phase 2A is documented in its separate branch and uses a separate private database.
 
 ## Start from the sfi-foundation root
 
