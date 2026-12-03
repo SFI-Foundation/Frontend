@@ -343,7 +343,7 @@ function renderAdminChips() {
   const cats = [...new Set(adminSpecs.flatMap(s => s.categories || [s.category]))].sort();
   if (adminCategory !== 'all' && !cats.includes(adminCategory)) adminCategory = 'all';
   document.getElementById('adminChips').innerHTML = ['all', ...cats].map(c =>
-    `<button type="button" class="sfi__chip${c === adminCategory ? ' active' : ''}" data-category="${esc(c)}">${c === 'all' ? 'All' : esc(c)}</button>`).join('');
+    `<button type="button" class="sfi__chip${c === adminCategory ? ' active' : ''}" data-category="${esc(c)}">${c === 'all' ? 'All' : window.SFISpecSearch.iconHtml(c) + esc(c)}</button>`).join('');
 }
 
 function renderAdminTable() {
@@ -384,7 +384,7 @@ function renderAdminTable() {
         <td>${s.id}</td>
         <td class="num">SFI ${esc(s.spec_number)}</td>
         <td>${esc(s.product_name)}</td>
-        <td><span class="sfi__badge info">${esc(s.category)}</span></td>
+        <td><span class="sfi__badge info">${window.SFISpecSearch.iconHtml(s.category)}${esc(s.category)}</span></td>
         <td>${esc(s.revision_date) || '\u2014'}</td>
         <td>${adminPdfLinks(s)}</td>
         <td>
