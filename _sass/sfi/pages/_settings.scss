@@ -134,7 +134,7 @@ html[data-sfi-density="comfortable"] & { .adm-card, .sfi-setting-row { padding-b
 .sfi-theme-picker { margin-bottom: var(--sfi-setting-gap); }
 .sfi-theme-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: $space-2;
 }
 .sfi-theme-option {
@@ -149,6 +149,8 @@ html[data-sfi-density="comfortable"] & { .adm-card, .sfi-setting-row { padding-b
   color: var(--sfi-text);
   font: inherit;
   text-align: left;
+  overflow-wrap: normal; // never split a theme name mid-word
+  word-break: normal;
   cursor: pointer;
 
   &:hover { border-color: var(--sfi-border-bright); }
