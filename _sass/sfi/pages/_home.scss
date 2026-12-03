@@ -250,56 +250,9 @@
       background 0.15s;
   }
 }
-// Accent band: page-colored text on the accent fill (the pairing every OpenCS
-// preset keeps at 4.5:1).
-.sfi-home-purpose {
-  color: var(--sfi-bg);
-  background-color: var(--sfi-blue);
-  background-image: repeating-linear-gradient(
-    120deg,
-    transparent 0 48px,
-    color-mix(in srgb, var(--sfi-bg) 8%, transparent) 49px 50px
-  );
-  border-block: 2px solid var(--sfi-border-bright);
-  .sfi-eyebrow,
-  a {
-    color: var(--sfi-bg);
-  }
-  :focus-visible {
-    outline-color: var(--sfi-bg);
-  }
-}
-.sfi-home-purpose-inner {
-  @include site-container;
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 3rem;
-  padding-block: 3.5rem;
-  h2 {
-    margin: 0;
-    max-width: 19ch;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    letter-spacing: -0.03em;
-  }
-  p {
-    margin-top: 0;
-    max-width: 65ch;
-    color: var(--sfi-bg);
-  }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 700;
-  }
-}
 @include tablet {
   .sfi-home-hero .sfi-photograph img {
     object-position: 62% 50%;
-  }
-  .sfi-home-purpose-inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
   }
 }
 @include phone {
@@ -338,7 +291,6 @@
 }
 html[data-sfi-content-width="reading"] & {
   .sfi-home-explore-inner,
-  .sfi-home-purpose-inner,
   .sfi-home-hero .sfi-banner-content {
     max-width: 78ch;
   }
@@ -347,8 +299,7 @@ html[data-sfi-content-width="reading"] & {
   }
 }
 html[data-sfi-reduced-distractions="true"] & {
-  .sfi-home-explore,
-  .sfi-home-purpose {
+  .sfi-home-explore {
     background-image: none;
   }
   .sfi-home-divider {

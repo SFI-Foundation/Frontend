@@ -41,15 +41,3 @@ permalink: /
   {% include sfi/feature-grid.html %}
   </div>
 </section>
-<section class="sfi-home-purpose" aria-labelledby="sfi-purpose">
-  <div class="sfi-home-purpose-inner">
-    <div>
-      <p class="sfi-eyebrow">Our purpose</p>
-      <h2 id="sfi-purpose">A shared commitment to safer racing.</h2>
-    </div>
-    <div>
-      <p>SFI Foundation is a nonprofit organization that issues and administers standards for specialty performance and racing equipment. We bring manufacturers, racers, and sanctioning bodies together around a common standard for quality assurance.</p>
-      <a href="{{ '/about/' | relative_url }}">Learn about SFI Foundation &rarr;</a>
-    </div>
-  </div>
-</section>
