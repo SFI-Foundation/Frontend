@@ -229,19 +229,28 @@ verify the actual entry, all imported partials, scoped output and loaded stylesh
 
 ## Settings & Preferences
 
-Open the navigation gear or `/settings/`. Guests retain browser-local settings.
-Authenticated users load and save validated preferences through the companion
-Backend's `/api/sfi/settings`, including theme, seven accents, language,
-accessibility and supported search presentation settings. Server settings take
+Open the navigation gear or `/settings/`. **Theme and language use the Open
+Coding Society engine** (`assets/js/user-preferences.js`, merged from
+`Open-Coding-Society/pages`): the OpenCS presets and holiday themes, and the 21
+OpenCS languages translated by Google Translate, saved in the same
+`sitePreferences` browser entry as OpenCS. `_sass/sfi/base/_opencs-theme.scss`
+maps every SFI token onto the engine's variables; "Site Default" keeps SFI's own
+palette. Guests retain browser-local settings for the remaining options.
+Authenticated users load and save validated accessibility and search
+presentation preferences through the companion Backend's `/api/sfi/settings`. Server settings take
 precedence on login; signing out restores guest settings. Wait for account-save
 feedback before closing the page. Failures show Retry; concurrent changes require
 reloading server settings. Account preferences never enter persistent browser
 storage. Official PDFs and technical source content remain unchanged.
 
-English and Spanish application UI share centralized i18next dictionaries and a
-single DOM adapter for static and asynchronously rendered content. French,
-German, Chinese and Japanese remain labeled partial previews with English fallback.
-Alternative catalog sorting/layouts and notification delivery are not implemented.
+Specification PDFs open in an in-page PDF.js viewer (`assets/js/sfi/pdf-viewer.js`)
+served through the Backend's `/api/sfi/specs/<id>/pdf`, because sfifoundation.com
+does not allow cross-origin reads. Alternative catalog sorting/layouts and
+notification delivery are not implemented.
+
+OpenCS platform files are synced with `scripts/classify_upstream_merge.py`
+(`git merge --no-commit upstream/main`, then run the script); every decision is
+recorded in `upstream-merge-decisions.tsv`.
 
 Use the paired Backend branch, then follow its additive settings migration and
 `.env` instructions. Existing `.env` files must not be overwritten. A frontend-only

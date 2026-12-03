@@ -30,6 +30,20 @@
       return null;
     }
   }
+  // Category icons: images/sfi/categories/<slug>.svg, styled in _sass/sfi/pages/_specs.scss.
+  const CATEGORY_ICONS = new Set(["drag-racing", "auto-racing", "drag-racing-chassis",
+    "personal-protective-gear-restraints-nets", "fuel-related", "tractor-pulling-chassis", "boat-racing"]);
+  const categorySlug = (name) => String(name || "").toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const iconHtml = (name) => CATEGORY_ICONS.has(categorySlug(name))
+    ? `<span class="sfi__category-icon" data-sfi-icon="${categorySlug(name)}" aria-hidden="true"></span>` : "";
+  function iconNode(name) {
+    if (!CATEGORY_ICONS.has(categorySlug(name))) return null;
+    const icon = root.document.createElement("span");
+    icon.className = "sfi__category-icon";
+    icon.dataset.sfiIcon = categorySlug(name);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  }
   function card(item, preferences = {}) {
     const url = verifiedUrl(item);
     const status =
@@ -48,9 +62,9 @@
       .join("");
     return `<article class="sfi__result sfi__spec-card" aria-label="SFI ${escape(item.spec_number)}">
       <div class="sfi__result-body"><h3 class="sfi__result-title">SFI ${escape(item.spec_number)} — ${escape(item.product_name)}</h3>
-      <p class="sfi__result-categories">${(item.categories || [item.category]).map((c) => `<span class="sfi__badge info">${escape(c)}</span>`).join(" ")}</p>
+      <p class="sfi__result-categories">${(item.categories || [item.category]).map((c) => `<span class="sfi__badge info">${iconHtml(c)}${escape(c)}</span>`).join(" ")}</p>
       <div class="sfi__document-action"><span class="sfi__document-status ${url ? "verified" : ""}"${preferences.pdfIndicators === false ? " hidden" : ""}>PDF status: <strong>${escape(status)}</strong></span>
-      ${url ? `<a class="sfi__link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">View specification (PDF, opens in new tab)</a>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
+      ${url ? `<button type="button" class="sfi__pdf-open" data-spec-pdf="${escape(item.id)}" data-spec-title="SFI ${escape(item.spec_number)} — ${escape(item.product_name)}" data-spec-url="${escape(url)}">View specification (PDF)</button>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
       <details${preferences.showMetadata === false ? " hidden" : ""}><summary>Revision &amp; recertification details</summary>
         <p><span data-i18n="Current revision">Current revision</span>: ${escape(item.revision_date || "Not verified")}</p>
         ${item.description && item.description !== item.product_name ? `<p data-no-translate>${escape(item.description)}</p>` : ""}
@@ -149,6 +163,8 @@
           button.className = "sfi__chip";
           button.dataset.category = c;
           button.textContent = c === "all" ? t("All") : c;
+          const chipIcon = c === "all" ? null : iconNode(c);
+          if (chipIcon) button.prepend(chipIcon);
           button.setAttribute("aria-pressed", String(c === category));
           button.classList.toggle("active", c === category);
           el("sfiFilters").append(button);
@@ -165,6 +181,8 @@
           meta.className = "sfi__category-count";
           meta.dataset.count = count;
           meta.textContent = t("{{count}} specifications", { count: number(count) });
+          const icon = iconNode(cat);
+          if (icon) b.append(icon);
           b.append(name, meta);
           b.addEventListener("click", () => {
             setCategory(cat);

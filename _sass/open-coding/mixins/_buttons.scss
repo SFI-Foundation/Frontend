@@ -23,8 +23,17 @@
   }
 
   &:focus {
-    outline: none;
     border-color: var(--pref-accent-color);
+  }
+
+  // A ring for keyboard focus: under a preset every button's border is already the accent.
+  &:focus-visible {
+    outline: 2px solid var(--pref-accent-color);
+    outline-offset: 2px;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
   }
 }
 
@@ -93,9 +102,12 @@
  * @param {Number} $spacing - Margin left spacing (default: 8px)
  *
  * @example
- *   .runBtn {
+ *   .ocs__btn.utility.run {
  *     @include emphasized-icon-button;
  *   }
+ *
+ * Behavior hooks should use HTML attributes such as data-hook="run"
+ * rather than JS-specific class names.
  */
 @mixin emphasized-icon-button($size: 38px, $spacing: 8px) {
   @include icon-button($size, $spacing);

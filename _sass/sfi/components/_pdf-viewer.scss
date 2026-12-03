@@ -1,0 +1,96 @@
+// In-page specification PDF viewer (assets/js/sfi/pdf-viewer.js, PDF.js).
+// All colors are SFI tokens, so it follows SFI's palette and every OpenCS theme.
+.sfi-pdf-viewer {
+  width: min(1100px, calc(100vw - 2rem));
+  height: calc(100vh - 2rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--sfi-border-bright);
+  border-radius: var(--sfi-radius);
+  background: var(--sfi-surface);
+  color: var(--sfi-text);
+  box-shadow: var(--sfi-shadow-md);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  &::backdrop {
+    background: color-mix(in srgb, var(--sfi-text) 55%, transparent);
+  }
+}
+.sfi-pdf-viewer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2 $space-4;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid var(--sfi-border);
+  background: var(--sfi-surface2);
+}
+.sfi-pdf-viewer__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.sfi-pdf-viewer__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+
+  .sfi__btn { min-width: 2.5rem; padding: $space-1 $space-3; }
+  [hidden] { display: none; }
+}
+.sfi-pdf-viewer__page,
+.sfi-pdf-viewer__zoom {
+  min-width: 4.5rem;
+  color: var(--sfi-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.sfi-pdf-viewer__body {
+  flex: 1;
+  overflow: auto;
+  padding: $space-4;
+  background: var(--sfi-bg);
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+    background: #fff; // the page itself is a white sheet of paper
+    box-shadow: var(--sfi-shadow);
+  }
+  canvas[hidden] { display: none; }
+}
+// Zoom steps chosen by the viewer (data-zoom); the bitmap is rendered to match.
+@each $zoom in 125, 150, 200 {
+  .sfi-pdf-viewer__body[data-zoom="#{$zoom}"] canvas { width: $zoom * 1%; max-width: none; }
+}
+.sfi-pdf-viewer__message {
+  margin: $space-7 auto;
+  max-width: 60ch;
+  text-align: center;
+
+  &[hidden] { display: none; }
+}
+.sfi__pdf-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sfi-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@include phone {
+  .sfi-pdf-viewer {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+}
