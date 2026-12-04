@@ -198,3 +198,12 @@ Back/Forward, relocated management/audit controls, global language preferences,
 themes, mobile layouts and keyboard access, and asserts zero live mutations.
 
 Final results and changed-file inventory: [Phase 2D verification](sfi-phase2d-verification.md). No push, PR, merge or deployment is authorized before localhost review.
+
+
+The importer now uses Upload → Review → Resolve Issues → Confirm. Initial load
+shows only the upload area/pending queue and does not automatically fetch an entire
+review. Selecting a document opens a concise extraction summary; the review uses
+collapsed record/source sections. Duplicate decisions and validation are grouped
+in Resolve Issues, with guarded Continue and saved Back navigation. Confirmation
+keeps the existing transactional API. See the [current cleanup verification and
+file inventory](sfi-phase2d-cleanup-verification.md).

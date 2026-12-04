@@ -1,5 +1,7 @@
 # Phase 2D local verification — 2026-12-04
 
+Current follow-up: [targeted cleanup, compact importer and homepage navigation](sfi-phase2d-cleanup-verification.md). The subsequently authorized accidental staged upload was removed after backup; the previous PDF timeout has also cleared.
+
 Phase 2D is implemented on `phase2/administrative-record-management` in both
 isolated worktrees. Backend base is merged Phase 2C main `72eda13`; frontend base
 is merged Phase 2C main `7a13b9a47`. Phase 2A records, Phase 2B imports and Phase 2C

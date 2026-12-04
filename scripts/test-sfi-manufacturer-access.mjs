@@ -10,7 +10,7 @@ const applicant={status:'pending',revision:1,company_name:'Synthetic Company',bu
 const company={company:{id:1,name:'Synthetic Alpha'},as_of:'2026-12-03',timezone:'America/Los_Angeles',programs:[{id:1,specification:'1.1',status:'unconfirmed'}],products:[{id:1,program_id:1,name:'Synthetic model',description:'Synthetic description',classifications:['QA class'],variations:[],test_ids:[1]}],reports:[{id:1,number:'QA-001'}],tests:[{id:1,report_id:1,report_number:'QA-001',test_type:'Spin Test',current_date_raw:'01/01/2026',expiration_raw:'01/31/2027',status:'Expiring soon',shared:true,shared_models:[{id:1,name:'Synthetic model'},{id:2,name:'Synthetic second model'}]}],overview:{products:1,reports:1,expiring_soon:1,elapsed:0},expirations:[],read_only:true};
 async function view(kind='request',{grant=permissions,own=applicant,late=false,language='en',accessStatus=200,connectionFailure=false,stall=false,search={items:[],total:0,unfiltered_total:0,limit:25,offset:0}}={}){
  const file={request:'manufacturer-access',staff:'manufacturer-accounts',portal:'manufacturer-portal'}[kind];
- const dom=new JSDOM(read('_internal/'+file+'.md')+read('_includes/sfi/nav.html'),{url:'http://localhost:4500/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
+ const dom=new JSDOM(read('_internal/'+file+'.md')+read('_includes/sfi/nav.html')+read('_includes/sfi/feature-grid.html'),{url:'http://localhost:4500/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
  let currentGrant={...grant},currentOwn=structuredClone(own),currentSearch=search,state='authenticated';const calls=[];let poll,release;
  if(language==='es')w.localStorage.setItem('sitePreferences',JSON.stringify({language:'es'}));
  w.SFI_API_BASE='http://localhost:8605';w.BroadcastChannel=undefined;w.confirm=()=>true;
@@ -138,4 +138,26 @@ test('private account artifacts remain absent from supplied production output',(
  if(!process.env.SFI_BUILT_SITE)return;
  for(const name of ['sfi-manufacturer-access','sfi-manufacturer-accounts','sfi-my-manufacturer','_internal/manufacturer-access.js','_internal/manufacturer-access-nav.js','_internal/manufacturer-access-i18n.js','_internal/manufacturer-access.css'])assert.equal(existsSync(path.join(process.env.SFI_BUILT_SITE,name)),false,name);
  assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'sfi-profile/index.html'),'utf8'),/profileManufacturerAccess/);
+});
+
+test('homepage manufacturer card and single account-menu entry require verified staff',async()=>{
+ const staff=await view('staff',{grant:{...permissions,staff:true}});try{
+  assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,false);
+  assert.equal(staff.d.querySelectorAll('#accountMenu #accountManufacturerDashboard').length,1);
+  assert.equal(staff.d.querySelector('#accountManufacturerDashboard').textContent,'Manufacturer Dashboard');
+  assert.match(staff.d.querySelector('#accountManufacturerDashboard').getAttribute('href'),/sfi-manufacturer-management/);
+  staff.session('guest');await tick();assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,true);
+ }finally{staff.close();}
+ for(const status of ['none','pending','approved','rejected','revoked']){
+  const h=await view('request',{grant:{staff:false,can_view:status==='approved',status}});try{
+   assert.equal(h.d.querySelector('#staffManufacturerCard').hidden,true,status);
+   assert.equal(h.d.querySelector('#accountManufacturerDashboard').hidden,true,status);
+  }finally{h.close();}
+ }
+});
+test('homepage hero keeps quick links and the staff card is absent from production',()=>{
+ assert.doesNotMatch(read('index.md'),/sfi-home-hero-actions/);
+ assert.match(read('index.md'),/sfi-home-quick-links/);
+ assert.match(read('_includes/sfi/feature-grid.html'),/sfi_record_management == true/);
+ if(process.env.SFI_BUILT_SITE)assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'index.html'),'utf8'),/staffManufacturerCard|sfi-manufacturer-management/);
 });

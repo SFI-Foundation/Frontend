@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const original=JSON.parse(read('scripts/fixtures/fictional-import-review.json'));
 const tick=ms=>new Promise(r=>setTimeout(r,ms));
-async function view({guest=false,history=false,ready=false,pending=false,payload=original}={}){
+async function view({guest=false,history=false,ready=false,pending=false,open=true,payload=original}={}){
  const dom=new JSDOM(read('_internal/'+(history?'manufacturer-import-history.md':'manufacturer-imports.md')),{url:'http://localhost:4500/'+(history?'sfi-import-history/':'sfi-import-records/'),runScripts:'outside-only'}),w=dom.window;
  w.CSS={escape:s=>s.replace(/[^a-zA-Z0-9_-]/g,'\\$&')};w.confirm=()=>true;w.SFI_API_BASE='http://localhost:8605';
  const messages=[],requests=[];w.BroadcastChannel=class{postMessage(value){messages.push(value);}};
@@ -17,7 +17,7 @@ async function view({guest=false,history=false,ready=false,pending=false,payload
   requests.push({url,options});if(guest)return response(401,{message:'Sign in'});
   const route=new URL(url).pathname.split('/imports')[1];
   if(route==='/capabilities')return response(200,{document_imports:true});
-  if(route==='')return response(200,{items:[stage]});
+  if(route===''){if(pending)await new Promise(r=>release=r);return response(200,{items:[stage]});}
   if(route==='/history')return response(200,{items:[{...stage,created_at:'2026-12-03T00:00:00Z',staff:'Fictional Staff',result:stage.result}],total:1,offset:0,limit:50});
   if(options.method==='PATCH'){
    const body=JSON.parse(options.body);assert.equal(body.revision,stage.revision);stage.plan=body.plan;stage.revision++;
@@ -28,6 +28,7 @@ async function view({guest=false,history=false,ready=false,pending=false,payload
   return response(200,stage);
  };
  w.eval(read('_internal/manufacturer-imports.js'));await tick(30);
+ if(open&&!history&&!guest&&!pending){w.document.querySelector('#importQueue [data-open]').click();await tick(30);w.document.getElementById('importContinue').click();await tick(20);}
  return {dom,w,d:w.document,requests,messages,release:()=>release?.(),stage:()=>stage,close:()=>w.close()};
 }
 
@@ -45,6 +46,7 @@ test('authentication initialization is shared and upload controls wait for recov
 });
 test('editable tables show source references, shared-report decisions and validation indicators',async()=>{
  const h=await view();try{
+  h.d.getElementById('importContinue').click();await tick(20);
   assert.equal(h.d.querySelectorAll('#importSummary dd').length,5);assert.equal(h.d.querySelectorAll('#importSummary dd')[4].textContent,String(h.stage().validation.issues.length));assert.match(h.d.getElementById('importValidation').textContent,/decisions remaining/);
   assert.equal(h.d.getElementById('importConfirm').disabled,true);
   h.d.querySelector('[data-issue-group="document"]').click();assert.equal(h.d.activeElement.id,'importAcceptFlags');
@@ -68,15 +70,22 @@ test('all document values are escaped in inputs, source panels and history',asyn
  const h=await view({payload});try{assert.equal(h.d.querySelector('#importWorkspace img'),null);assert.equal(h.d.querySelector('[data-field="description"]').value,payload.plan.products[0].description);assert.equal(h.d.getElementById('importFilename').textContent,payload.filename);}finally{h.close();}
  const history=await view({history:true,payload});try{assert.equal(history.d.querySelector('#importHistoryRows img'),null);assert.match(history.d.getElementById('importHistoryRows').textContent,/<img src=x/);}finally{history.close();}
 });
-test('review tabs have native keyboard navigation and linked labels',async()=>{
+test('review sections disclose one group at a time and workflow Back retains saved values',async()=>{
  const h=await view();try{
-  const first=h.d.querySelector('#importTabs [role="tab"]');first.focus();first.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
-  assert.equal(h.d.activeElement.id,'importTab-tests');assert.equal(h.d.getElementById('importPanel-tests').hidden,false);assert.equal(h.d.getElementById('importPanel-products').hidden,true);
+  assert.equal(h.d.querySelector('#sfiImports').dataset.step,'review');
+  const product=h.d.getElementById('importSection-products');product.open=true;await tick(10);
+  const reports=h.d.getElementById('importSection-tests');reports.open=true;await tick(10);
+  assert.equal(product.open,false);assert.equal(reports.open,true);
+  h.d.getElementById('importBack').click();await tick(20);
+  assert.equal(h.d.querySelector('#sfiImports').dataset.step,'upload');
+  assert.equal(h.d.getElementById('importReviewSections').hidden,true);
+  assert.equal(h.d.getElementById('importUploadPanel').hidden,false);
   for(const node of h.d.querySelectorAll('#importReview input[id],#importReview textarea[id]'))assert.ok(h.d.querySelector(`label[for="${node.id}"]`));
  }finally{h.close();}
 });
 test('confirmation uses the saved stage and broadcasts only a change marker',async()=>{
  const h=await view({ready:true});try{
+  h.d.getElementById('importContinue').click();await tick(20);h.d.getElementById('importContinue').click();await tick(20);
   assert.equal(h.d.getElementById('importConfirm').disabled,false);h.d.getElementById('importConfirm').click();await tick(30);
   assert.equal(h.requests.filter(r=>r.url.endsWith('/confirm')).length,1);assert.deepEqual(h.messages,['changed']);
   assert.equal(h.d.getElementById('importActions').hidden,true);assert.equal(h.d.getElementById('importResult').hidden,false);assert.match(h.d.getElementById('importResult').textContent,/12 created/);
@@ -95,4 +104,28 @@ test('private import assets are gated, scoped and absent from a supplied product
  const walk=rules=>{for(const rule of rules){if(rule.selectorText)for(const selector of rule.selectorText.split(','))assert.ok(selector.trim().startsWith('.sfi-site '),selector);if(rule.cssRules)walk(rule.cssRules);}};
  walk(dom.window.document.styleSheets[0].cssRules);dom.window.close();
  if(process.env.SFI_BUILT_SITE)for(const name of ['sfi-import-records','sfi-import-history','_internal/manufacturer-imports.js','_internal/manufacturer-import-nav.js','_internal/manufacturer-imports.css'])assert.equal(existsSync(process.env.SFI_BUILT_SITE+'/'+name),false,name);
+});
+
+test('initial upload shows only pending items and does not fetch a full review until selected',async()=>{
+ const h=await view({open:false});try{
+  assert.equal(h.d.querySelector('#sfiImports').dataset.step,'upload');
+  assert.equal(h.d.querySelector('#importMain').hidden,true);
+  assert.equal(h.d.querySelector('#importIdentityFields').children.length,0);
+  assert.equal(h.requests.some(r=>r.url.endsWith('/'+original.id)),false);
+  h.d.querySelector('#importQueue [data-open]').click();await tick(20);
+  assert.equal(h.d.querySelector('#importMain').hidden,false);
+  assert.equal(h.d.querySelector('#importReviewSections').hidden,true);
+  assert.equal(h.d.querySelector('#importContinue').textContent,'Review extracted information');
+ }finally{h.close();}
+});
+test('unresolved validation blocks the confirmation stage and opens the issues section',async()=>{
+ const h=await view();try{
+  h.d.getElementById('importContinue').click();await tick(20);
+  h.d.getElementById('importContinue').click();await tick(20);
+  assert.equal(h.d.querySelector('#sfiImports').dataset.step,'resolve');
+  assert.equal(h.d.getElementById('importIssues').open,true);
+  assert.match(h.d.getElementById('importMessage').textContent,/Resolve the highlighted/);
+  assert.equal(h.d.getElementById('importConfirm').hidden,true);
+  assert.equal(h.requests.some(r=>r.url.endsWith('/confirm')),false);
+ }finally{h.close();}
 });

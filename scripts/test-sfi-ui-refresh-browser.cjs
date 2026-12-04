@@ -66,7 +66,7 @@ const pass = (text) => {
   try {
     await go("/");
     await overflow();
-    assert.equal(await page.locator(".sfi-feature-card").count(), 6);
+    assert.equal(await page.locator(".sfi-feature-card:visible").count(), 6);
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.className),
@@ -83,10 +83,10 @@ const pass = (text) => {
       await page.evaluate(() => document.activeElement.id),
       "sfi-main",
     );
-    await page.locator(".sfi-home-hero-actions a").first().focus();
+    await page.locator(".sfi-home-quick-links a").first().focus();
     assert.notEqual(
       await page
-        .locator(".sfi-home-hero-actions a")
+        .locator(".sfi-home-quick-links a")
         .first()
         .evaluate((e) => getComputedStyle(e).outlineStyle),
       "none",
@@ -96,7 +96,7 @@ const pass = (text) => {
     pass(
       "Homepage: six original photo cards, keyboard skip link, visible focus, no desktop overflow",
     );
-    await page.locator(".sfi-home-hero-actions a").first().click();
+    await page.locator(".sfi-home-quick-links a").first().click();
     await idle();
     assert.equal(new URL(page.url()).pathname, "/sfi-specs/");
     assert.equal(
@@ -225,7 +225,7 @@ const pass = (text) => {
         await shot("navigation-mobile");
         await page.keyboard.press("Escape");
       }
-      await page.locator(".sfi-home-hero-actions a").first().click();
+      await page.locator(".sfi-home-quick-links a").first().click();
       await idle();
       await overflow();
       if (width === 390) {
