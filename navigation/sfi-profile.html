@@ -34,6 +34,9 @@ permalink: /sfi-profile/
         <button id="profileNameSave" type="submit">Save name</button>
       </form>
       <p><a href="{{ '/login/' | relative_url }}">Account and sign out</a></p>
+{% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
+<section id="profileManufacturerAccess" hidden aria-labelledby="profileManufacturerAccessHeading"><h2 id="profileManufacturerAccessHeading" data-access-text="Manufacturer access">Manufacturer access</h2><p data-access-text="Request access or check the status of your company affiliation.">Request access or check the status of your company affiliation.</p><p id="profileManufacturerAccessStatus" role="status"></p><a href="{{ '/sfi-manufacturer-access/' | relative_url }}" data-access-text="View request status">View request status</a></section>
+{% endif %}
 <section class="sfi-quick-access" aria-labelledby="quickAccessTitle"><h2 id="quickAccessTitle">Recommended for You</h2><p>Explore SFI resources. All public resources remain available to everyone.</p><ul id="recommendedLinks" data-base="{{ '/' | relative_url }}"></ul></section>
       <details id="onboardingQuiz">
         <summary>Edit Preferences</summary>

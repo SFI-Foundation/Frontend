@@ -7,6 +7,7 @@ sitemap: false
 sfi_confidential: true
 ---
 <div id="manufacturerRecords" translate="no" class="sfi-records notranslate">
+  {% if site.sfi_manufacturer_accounts == true %}<nav id="manufacturerAccountSidebar" class="sfi-access-nav" aria-label="Manufacturer administration"></nav>{% endif %}
   <header class="sfi-records-heading"><h1>Manufacturer dashboard</h1><a id="recordsImportLink" class="sfi-btn sfi-btn-primary" href="{{ '/sfi-import-records/' | relative_url }}" hidden>Import Records</a><button type="button" class="sfi-btn sfi-btn-outline" id="recordsRefresh">Refresh</button></header>
   <p class="sfi-records-notice">Reminder delivery is disabled until SFI confirms its notification policy.</p>
   <p id="recordsMessage" role="status" aria-live="polite">Checking staff access…</p>

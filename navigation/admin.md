@@ -20,6 +20,9 @@ search_exclude: true
   </div>
 
   <div id="admMain" class="adm-hidden">
+    {% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
+    <section id="adminManufacturerAccounts" class="adm-card" hidden><h2 data-access-text="Manufacturer Accounts">Manufacturer Accounts</h2><a class="adm-btn primary" href="{{ '/sfi-manufacturer-accounts/' | relative_url }}" data-access-text="Manufacturer Accounts">Manufacturer Accounts</a></section>
+    {% endif %}
     <dl class="adm-summary" aria-label="Dashboard summary" aria-live="polite">
       <div class="adm-stat"><dt>Total users</dt><dd id="statUsers">—</dd></div>
       <div class="adm-stat"><dt>Total groups</dt><dd id="statGroups">—</dd></div>

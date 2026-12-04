@@ -37,6 +37,16 @@
           <a href="{{ '/settings/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="Edit Preferences">Edit Preferences</a>
           <a id="accountAdmin" href="{{ '/admin/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="Admin Dashboard" hidden>Admin Dashboard</a>
           {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_document_imports == true %}<a id="accountImports" href="{{ '/sfi-import-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import Records</a>{% endif %}
+          {% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
+          <a id="accountManufacturerDashboard" href="{{ '/sfi-manufacturer-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Dashboard</a>
+          <a id="accountManufacturerAccounts" href="{{ '/sfi-manufacturer-accounts/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Accounts</a>
+          <a id="accountImportHistory" href="{{ '/sfi-import-history/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import History</a>
+          <a id="accountMyManufacturer" href="{{ '/sfi-my-manufacturer/' | relative_url }}" role="menuitem" tabindex="-1" hidden>My Manufacturer</a>
+          <a id="accountMyProducts" href="{{ '/sfi-my-manufacturer/#products' | relative_url }}" role="menuitem" tabindex="-1" hidden>My Products and Test Records</a>
+          <a id="accountMyExpirations" href="{{ '/sfi-my-manufacturer/#expirations' | relative_url }}" role="menuitem" tabindex="-1" hidden>Upcoming Expirations</a>
+          <a id="accountManufacturerAccess" href="{{ '/sfi-manufacturer-access/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Access Request</a>
+          <a id="accountManufacturerStatus" href="{{ '/sfi-manufacturer-access/#request-status' | relative_url }}" role="menuitem" tabindex="-1" hidden>Request Status</a>
+          {% endif %}
           <button id="accountSignOut" type="button" role="menuitem" tabindex="-1" data-i18n="Sign Out">Sign Out</button>
           <p id="accountMessage" role="status"></p>
         </div>

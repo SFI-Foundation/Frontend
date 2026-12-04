@@ -58,11 +58,11 @@ def main():
     parser.add_argument('action',choices=['start','restart','status','stop','refresh'])
     parser.add_argument('--workspace',type=Path,required=True)
     args=parser.parse_args();root=args.workspace.resolve()
-    frontend=root/'worktrees/phase2b/Frontend';backend=root/'worktrees/phase2b/Backend'
-    private=root/'sfi-private-data/phase2b';private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
+    frontend=root/'worktrees/phase2c/Frontend';backend=root/'worktrees/phase2c/Backend'
+    private=root/'sfi-private-data/phase2c';private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
     os.umask(0o077)
     state=private/'backend-preview.json'
-    config='_config.yml,_config.phase2b-local.yml'
+    config='_config.yml,_config.phase2c-local.yml'
     with (private/'preview.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         front=preview.listener(4500);back=backend_listener()
@@ -74,7 +74,7 @@ def main():
         if front:preview.owned_jekyll(front,frontend)
         if back and not ((back['cwd']==backend and any('manufacturer_local.py' in a for a in back['command'])) or (back['cwd']==root/'SFI-Backend' and 'main.py' in back['command'])):
             raise RuntimeError('Unrelated backend on 8605; nothing was stopped')
-        front_command=[sys.executable,str(frontend/'scripts/sfi-local-preview.py'),'--source',str(frontend),'--host','127.0.0.1','--port','4500','--destination','/tmp/sfi-phase2b-site','--config',config,'--force-polling']
+        front_command=[sys.executable,str(frontend/'scripts/sfi-local-preview.py'),'--source',str(frontend),'--host','127.0.0.1','--port','4500','--destination','/tmp/sfi-phase2c-site','--config',config,'--force-polling']
         if args.action=='stop':
             subprocess.run([*front_command,'stop'],check=True);stop_backend(back,backend,root/'SFI-Backend',state);return
         if not (private/'manufacturer-preview.db').is_file() or not (private/'local-configuration.json').is_file():raise RuntimeError('Prepare private local database and configuration first')
@@ -97,7 +97,7 @@ def main():
                 if time.monotonic()>deadline:raise RuntimeError('Backend startup timed out')
                 time.sleep(.3)
         subprocess.run([*front_command,'restart' if restart or (front and front['cwd']!=frontend) else 'start'],cwd=frontend,env=env,check=True)
-        print('Dashboard: http://localhost:4500/sfi-manufacturer-records/\nImport Records: http://localhost:4500/sfi-import-records/\nImport History: http://localhost:4500/sfi-import-history/\nAPI: http://localhost:8605/api/sfi/health')
+        print('Manufacturer Accounts: http://localhost:4500/sfi-manufacturer-accounts/\nRequest Access: http://localhost:4500/sfi-manufacturer-access/\nMy Manufacturer: http://localhost:4500/sfi-my-manufacturer/\nDashboard: http://localhost:4500/sfi-manufacturer-records/\nImport Records: http://localhost:4500/sfi-import-records/\nImport History: http://localhost:4500/sfi-import-history/\nAPI: http://localhost:8605/api/sfi/health')
 
 
 if __name__=='__main__':
