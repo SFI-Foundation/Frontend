@@ -131,6 +131,7 @@ body_class: sfi-spec-search
 
 
 <script src="{{ '/assets/js/sfi/spec-search.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/sfi/ocs-viewer-toolbar.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/sfi/pdf-viewer.js' | relative_url }}"></script>
 <script>
 // ── API Configuration ────────────────────────────

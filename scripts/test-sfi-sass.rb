@@ -25,9 +25,9 @@ if missing.include?(optional)
   missing -= [optional]
 end
 abort "FAIL: Unused SFI partials: #{missing.join(', ')}" unless missing.empty?
-# Only the canonical OCS button API and its two mixins are shared with SFI.
+# Only the canonical OCS button API and its button/container/viewer mixins are shared with SFI.
 # Their emitted selectors must still pass the scope checks below.
-shared_buttons = %w[mixins/_container.scss mixins/_buttons.scss elements/buttons/_api.scss].map do |file|
+shared_buttons = %w[mixins/_container.scss mixins/_buttons.scss mixins/_viewer.scss elements/buttons/_api.scss].map do |file|
   root.join("_sass/open-coding", file).realpath
 end
 unexpected = loaded - partials - shared_buttons - [entry]
@@ -56,7 +56,7 @@ result.css.gsub(%r{/\*.*?\*/}m, "").each_line do |line|
   # Root font scaling intentionally lives on html so rem units can respond.
   next if selector.match?(/\Ahtml\[data-sfi-text-size="?(?:small|default|large|extra-large)"?\]\z/)
   next if selector.match?(/\Ahtml(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:\z|[ ,.:#>\[])/)
-  next if selector.match?(/\Ahtml\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:\z|[ ,.:#>\[])/)
+  next if selector.match?(/\Ahtml\.user-theme-active:not\(\[data-sfi-site-default\]\):not\(\[data-sfi-racing-theme\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:\z|[ ,.:#>\[])/)
   abort "FAIL: Unscoped CSS selector: #{selector}" unless selector.start_with?(".sfi-site")
 end
 

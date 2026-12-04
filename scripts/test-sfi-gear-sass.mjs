@@ -20,7 +20,7 @@ for (const line of result.css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
   const selector = line.trim().slice(0, -1).trim();
   if (selector.startsWith('@') || /^(?:from|to|[\d.]+%)(?:,\s*(?:from|to|[\d.]+%))*$/.test(selector)) continue;
   const rootTextSize = /^html\[data-sfi-text-size=(?:small|default|large|extra-large)\]$/.test(selector);
-  const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
+  const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\):not\(\[data-sfi-racing-theme\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
   assert.ok(rootTextSize || themeBridge || selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
 }
 for (const route of ['quiz', 'admin']) {

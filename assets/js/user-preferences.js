@@ -421,6 +421,11 @@
      * priority-color tokens, and the override stylesheet.
      */
     static apply(prefs, applyLanguage = true) {
+      if (window.SFIRacingThemes && document.documentElement.dataset.sfiRacingTheme) {
+        if (!applyLanguage) window.SFIRacingThemes.legacyPreview(prefs);
+        else { window.SFIRacingThemes.apply(window.SFIPreferences?.get()); TranslationLanguageManager.apply(prefs?.language || ''); }
+        return;
+      }
       // The wallpaper is matched by the colors as saved, so look it up before the upgrade.
       const decor = ThemeDecorStore.decorFor(prefs);
       prefs = RetiredThemeColors.upgrade(prefs);
@@ -554,6 +559,7 @@
       ];
       props.forEach(name => root.style.removeProperty(name));
       ThemeDecorLayer.render(null);
+      if (window.SFIRacingThemes) window.SFIRacingThemes.apply(window.SFIPreferences?.get());
     }
   }
 
@@ -1207,7 +1213,10 @@ class GlobalNodCursor {
   window.SitePreferences = {
     // ── Theme application ──────────────────────────────────────────────────
     /** Apply a full preferences object (live preview + persistent style). */
-    applyPreferences: prefs => ThemePreferencesEngine.apply(prefs),
+    applyPreferences: prefs => {
+      if(window.SFIRacingThemes&&document.documentElement.dataset.sfiRacingTheme){window.SFIRacingThemes.legacyPreview(prefs);TranslationLanguageManager.apply(prefs?.language||'');}
+      else ThemePreferencesEngine.apply(prefs);
+    },
     /** Strip all user-theme CSS and revert to the site's built-in defaults. */
     resetPreferences: () => ThemePreferencesEngine.reset(),
 
@@ -1227,7 +1236,7 @@ class GlobalNodCursor {
       ThemePreferencesEngine.apply(prefs, false);
     },
     /** Undo preview(): put the page back exactly as it was before the first preview(). */
-    cancelPreview: () => PreviewSnapshot.restore(),
+    cancelPreview: () => { PreviewSnapshot.restore(); if(window.SFIRacingThemes)window.SFIRacingThemes.apply(window.SFIPreferences?.get()); },
     /** The previewed theme was kept, so the next preview() starts from it. */
     keepPreview: () => PreviewSnapshot.drop(),
     /** Keep theme's decor emoji as the wallpaper whenever its colors are the active ones. */

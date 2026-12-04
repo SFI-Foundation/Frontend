@@ -12,6 +12,7 @@ function setup({ raw, blocked = false, dark = false, motion = false, page = fals
   if (blocked) Object.defineProperty(w, 'localStorage', { get() { throw new w.DOMException('Storage blocked', 'SecurityError'); } });
   w.fetch = async () => ({ ok: false, status: 401 });
   const load = file => w.eval(read(file));
+  if(page)load('assets/js/sfi/racing-themes.js');
   load('assets/js/sfi/preferences.js');
   const prefs = w.SFIPreferences;
   const update = value => prefs.update(w.JSON.parse(JSON.stringify(value)));
@@ -156,32 +157,17 @@ test('settings controls save, settings search filters categories, guest account 
     const search=doc.getElementById('settingsSearch'); search.value='Interface spacing'; search.dispatchEvent(new h.w.Event('input'));
     assert.equal(doc.getElementById('appearance').hidden,false); assert.equal(doc.getElementById('notifications').hidden,true);
     search.value='no possible setting here'; search.dispatchEvent(new h.w.Event('input')); assert.equal(doc.getElementById('settingsEmpty').hidden,false);
-    const labels=[...doc.querySelectorAll('[data-preference]')]; assert.equal(labels.length,Object.keys(h.prefs.DEFAULTS).length);
+    const labels=[...doc.querySelectorAll('[data-preference]')]; assert.equal(labels.length,Object.keys(h.prefs.DEFAULTS).length-2);
     labels.forEach(control=>assert.ok(doc.querySelector(`label[for="${control.id}"]`)));
   } finally { h.dom.window.close(); }
 });
-test('Settings persists OpenCS theme/language and Site Default retains SFI palette', async () => {
-  const h=setup({page:true}); try {
-    h.engine(); h.locale();
-    const combo=h.w.document.createElement('select'); combo.className='goog-te-combo';
-    for(const value of ['', 'es']) { const option=h.w.document.createElement('option'); option.value=value; combo.append(option); }
-    h.w.document.body.append(combo);
-    h.load('assets/js/sfi/settings.js'); await new Promise(r=>setImmediate(r));
-    const doc=h.w.document;
-    doc.querySelector('[data-theme-name="Light"]').click();
-    assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).bg,h.w.SitePreferences.PRESETS.Light.bg);
-    assert.equal(doc.documentElement.style.getPropertyValue('--pref-bg-color'),h.w.SitePreferences.PRESETS.Light.bg);
-    const language=doc.getElementById('pref-language'); language.value='es'; language.dispatchEvent(new h.w.Event('change'));
-    assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es'); assert.equal(combo.value,'es');
-    doc.getElementById('resetAppearance').click();
-    const saved=JSON.parse(h.w.localStorage.getItem('sitePreferences'));
-    assert.equal(saved.sfiSiteDefault,true); assert.equal(saved.language,'es'); assert.equal(saved.bg,undefined);
-    assert.equal(h.w.localStorage.getItem('preferencesReset'),'true');
-    assert.equal(doc.documentElement.hasAttribute('data-sfi-site-default'),true);
-    assert.equal(doc.documentElement.style.getPropertyValue('--pref-bg-color'),'');
-    h.locale(); assert.equal(doc.documentElement.dataset.translateLang,'es');
-    for(const key of ['theme','accent','language']) assert.equal(Object.hasOwn(h.prefs.get(),key),false);
-  } finally { h.dom.window.close(); }
+test('Settings offers thirteen racing themes and independent appearance modes with global language',async()=>{
+ const h=setup({page:true});try{h.engine();h.locale();h.load('assets/js/sfi/settings.js');await new Promise(r=>setImmediate(r));const d=h.w.document;
+ assert.equal(d.querySelectorAll('[data-racing-theme]').length,13);assert.equal(d.querySelectorAll('[data-appearance]').length,3);assert.equal(d.querySelectorAll('[data-theme-name]').length,0);
+ d.querySelector('[data-racing-theme="wec"]').click();d.querySelector('[data-appearance="dark"]').click();assert.equal(h.prefs.get().racingTheme,'wec');assert.equal(h.prefs.get().appearance,'dark');assert.equal(d.documentElement.dataset.sfiColorMode,'dark');
+ const language=d.getElementById('pref-language');language.value='es';language.dispatchEvent(new h.w.Event('change'));assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es');assert.equal(d.querySelector('[data-i18n="Racing Themes"]').textContent,'Temas de automovilismo');
+ d.getElementById('resetAppearance').click();assert.equal(h.prefs.get().racingTheme,'sfi-classic');assert.equal(h.prefs.get().appearance,'system');assert.equal(h.prefs.get().language,undefined);
+ }finally{h.dom.window.close();}
 });
 test('authenticated account values are rendered as text and read via credentialed no-store GET', async () => {
   const h=setup({page:true}); try {

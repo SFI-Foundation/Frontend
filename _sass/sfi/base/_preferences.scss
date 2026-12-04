@@ -13,4 +13,5 @@ $sfi-text-sizes: (
   html[data-sfi-text-size="#{$name}"] { font-size: $size; }
 }
 
-// Color themes come from the OpenCS engine; see _sass/sfi/base/_opencs-theme.scss.
+// SFI palettes use racing-themes.js and base/_racing-themes.scss. The OCS
+// bridge remains available for legacy non-racing consumers.

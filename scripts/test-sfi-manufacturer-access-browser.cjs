@@ -72,6 +72,7 @@ let stage='launch';
   assert.equal((await rpc(alice,'/manufacturer-portal','PATCH',{})).status,405);
   stage='localization themes keyboard and mobile';
   await alice.locator('#accessLanguage').selectOption('es');assert.equal(await alice.locator('#accessHeading').textContent(),'Mi fabricante');assert.equal(await alice.locator('#portalCompany h2').textContent(),payloads.alice.company.name);await alice.locator('#accessLanguage').selectOption('en');
+  for(const racingTheme of await alice.evaluate(()=>SFIRacingThemes.ids))for(const appearance of ['light','dark']){await alice.evaluate(({racingTheme,appearance})=>SFIRacingThemes.apply({...SFIPreferences.get(),racingTheme,appearance}),{racingTheme,appearance});for(const width of [1366,390]){await alice.setViewportSize({width,height:900});assert(await alice.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}assert(await alice.locator('#portalCompany').isVisible());assert.equal(await alice.locator('[data-manage]').count(),0);}
   await alice.evaluate(()=>window.SitePreferences.applyPreferences(window.SitePreferences.PRESETS.Midnight));
   for(const width of [1366,390]){await alice.setViewportSize({width,height:900});assert(await alice.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   if(await alice.locator('#navToggle').isVisible()&&await alice.locator('#navToggle').getAttribute('aria-expanded')==='false')await alice.locator('#navToggle').click();
