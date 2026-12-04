@@ -31,3 +31,9 @@ dialog.sfi-management::backdrop {background:rgb(0 0 0 / .55)}
 .sfi-management .sfi-management-status {font-size:.875rem;color:var(--sfi-text-secondary);margin:8px 0}
 .sfi-management .sfi-management-check {display:flex;align-items:center;gap:8px}
 @media(max-width:600px){.sfi-management-grid {grid-template-columns:minmax(0,1fr)}dialog.sfi-management {padding:16px}.sfi-records .sfi-management-toolbar {align-items:stretch}.sfi-records .sfi-management-toolbar label {flex-basis:100%}}
+
+.sfi-history-active > .sfi-access-heading,.sfi-history-active #manufacturerManagementHeading,.sfi-history-active #accountRequestsPanel,.sfi-history-active #managementToolbar {display:none!important}
+.sfi-records.sfi-history-active .sfi-records-heading,.sfi-records.sfi-history-active #recordsOverview,.sfi-records.sfi-history-active #recordsAsOf,.sfi-records.sfi-history-active .sfi-records-workspace,.sfi-records.sfi-history-active .sfi-records-review-bar {display:none!important}
+.sfi-management h1 {font-size:clamp(1.5rem,3vw,2rem);margin:0 0 16px}
+.sfi-records .record-context {gap:6px;margin:8px 0}
+.sfi-records .record-context button {font-size:.85rem;padding:6px 10px}

@@ -29,7 +29,7 @@ let phase='launch';
    const originalHash=await p.evaluate(async url=>{const r=await fetch(url,{credentials:'include'});return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');},base+'/imports/'+id+'/original');
    assert.equal(originalHash,crypto.createHash('sha256').update(fs.readFileSync(cfg.documents[run])).digest('hex'));
    assert.deepEqual((await catalog()).overview,(run?afterFirst:baseline).overview);
-   phase='review and saved correction';await p.locator('#importContinue').click();await step('review');assert.equal(await p.locator('[name=import-record-section][open]').count(),0);
+   phase='review and saved correction';await p.locator('#importContinue').click();await step('review');assert.equal(await p.locator('[name=import-record-section][open]').count(),1);
    if(!run){
     await section('products');const field=p.locator('textarea[data-group=products][data-field=description]').first(),original=await field.inputValue();
     await field.fill(original+'\n');await saved();await p.reload();await p.locator('#importReview:not([hidden])').waitFor();await step('review');await section('products');assert.equal(await field.inputValue(),original+'\n');
@@ -50,11 +50,11 @@ let phase='launch';
      }
     }
    }
-   phase='dates coverage and source acknowledgment';await section('tests');
-   for(const row of stage.plan.tests){await p.locator('[data-group=tests][data-key="'+row.key+'"][data-field=accept_unknown]').check();await saved();}
-   await section('associations');
+   phase='dates coverage and source acknowledgment';if(await p.locator('#importSection-tests').isVisible())await section('tests');
+   for(const row of stage.plan.tests){const field=p.locator('[data-group=tests][data-key="'+row.key+'"][data-field=accept_unknown]');if(await field.isVisible()){await field.check();await saved();}}
+   if(await p.locator('#importSection-associations').isVisible())await section('associations');
    for(const row of stage.plan.associations){await p.locator('[data-group=associations][data-key="'+row.key+'"][data-field=confirmed]').check();await saved();}
-   await p.locator('#importAcceptFlags').check();await saved();if(await p.locator('#importLinkSource').count()){await p.locator('#importLinkSource').check();await saved();}
+   if(await p.locator('#importAcceptFlags').isVisible()){await p.locator('#importAcceptFlags').check();await saved();}if(await p.locator('#importLinkSource').isVisible()){await p.locator('#importLinkSource').check();await saved();}
    stage=(await rpc('/'+id)).body;assert.equal(stage.validation.issues.length,0);assert.equal(stage.stale,false);
    phase='responsive localized resolve';await p.evaluate(()=>SitePreferences.applyPreferences({...SitePreferences.PRESETS.Midnight,language:'es'}));
    assert.match(await p.locator('#importSteps').textContent(),/Resolver problemas/);await p.setViewportSize({width:390,height:844});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

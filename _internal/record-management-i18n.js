@@ -1,6 +1,23 @@
 /* Local UI labels only. Confidential values are never sent to a translation service. */
 (() => {
   const es={
+    'Manufacturer retesting reminder':'Recordatorio de repetición de pruebas del fabricante', 'staff confirmed':'confirmado por personal', 'as stated':'según la fuente',
+    "Record details":"Detalles del registro",
+    "Product information":"Información del producto",
+    "Sources and shared reports":"Fuentes e informes compartidos",
+    "Expiration details":"Detalles de vencimiento",
+    "Coverage review":"Revisión de cobertura",
+    "No source reports for this selection.":"No hay informes de origen para esta selección.",
+    "No product selected.":"Ningún producto seleccionado.",
+    "Certification is not inferred. Unconfirmed values require review.":"No se infiere certificación. Los valores sin confirmar requieren revisión.",
+    "Coverage unconfirmed. Review source evidence before associating products.":"Cobertura sin confirmar. Revise las fuentes antes de asociar productos.",
+    "No test associations require review.":"No hay asociaciones de pruebas pendientes de revisión.",
+    "Test reports":"Informes de prueba",
+    "Associations":"Asociaciones",
+    "Classification missing":"Falta clasificación",
+    "Original test date":"Fecha original de prueba",
+    "Original expiration date":"Fecha original de vencimiento",
+
     'Manage test reports':'Gestionar informes de pruebas','Filter products by manufacturer':'Filtrar productos por fabricante','Clear filters':'Borrar filtros','Search products':'Buscar productos','Expiration status':'Estado de vencimiento','Staff user ID':'Identificador de personal','Password':'Contraseña','Sign in':'Iniciar sesión',
     'Record status':'Estado del registro','All records':'Todos los registros',
     'Reminder delivery is disabled until SFI confirms its notification policy.':'El envío de recordatorios está desactivado hasta que SFI confirme su política de notificaciones.',

@@ -15,12 +15,12 @@
   let catalog=null,epoch=0,searchTicket=0,context=null,focusReturn=null,busy=false,historyOffset=0,historyKey='',historyKind='',lastUid=null;
   const pending=new Set();
   content.insertAdjacentHTML('afterbegin',`<section id="managementToolbar" class="sfi-management-toolbar" hidden aria-label="${E(t('Administrative records'))}">${accounts?`<label>${h('Manufacturer')}<select id="managementManufacturer"></select></label>${button('Add Manufacturer','manufacturers','','create')}<button type="button" data-manage="manufacturer">${h('Manage Manufacturer')}</button><button type="button" data-manage="history">${h('Audit History')}</button>`:''}<p id="managementStatus" role="status" aria-live="polite"></p></section>`);
-  content.insertAdjacentHTML('beforeend',`<section id="recordAudit" class="sfi-management" hidden aria-labelledby="recordAuditHeading"><header><h2 id="recordAuditHeading">${h('Audit History')}</h2><button type="button" id="auditClose">${h('Close')}</button></header><p id="auditScope"></p><form id="auditFilters" class="sfi-management-grid"><label>${h('Manufacturer')}<select name="manufacturer_id" id="auditManufacturer"></select></label><label>${h('Record type')}<select name="record_type" id="auditType"><option value="">${E(t('All types'))}</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}" data-record-text="${v}">${E(t(v))}</option>`).join('')}</select></label><label>${h('Action')}<select name="action"><option value="">${E(t('All actions'))}</option>${Object.entries(actions).map(([k,v])=>`<option value="${k}" data-record-text="${v}">${E(t(v))}</option>`).join('')}</select></label><label>${h('Staff')}<select name="actor_id" id="auditStaff"></select></label><label>${h('Start date (UTC)')}<input name="start" type="date"></label><label>${h('End date (UTC)')}<input name="end" type="date"></label><label>${h('Search history')}<input name="query" type="search" maxlength="200" autocomplete="off" data-no-translate></label><button type="submit">${h('Search')}</button></form><p id="auditStatus" role="status" aria-live="polite"></p><div id="auditResults"></div><div class="sfi-management-actions"><button type="button" id="auditPrevious" disabled>${h('Previous')}</button><button type="button" id="auditNext" disabled>${h('Next')}</button></div></section>`);
+  content.insertAdjacentHTML('beforeend',`<section id="recordAudit" class="sfi-management" hidden aria-labelledby="recordAuditHeading"><header><h1 id="recordAuditHeading">${h('Audit History')}</h1><button type="button" id="auditClose">${h('Close')}</button></header><p id="auditScope"></p><form id="auditFilters" class="sfi-management-grid"><label>${h('Manufacturer')}<select name="manufacturer_id" id="auditManufacturer"></select></label><label>${h('Record type')}<select name="record_type" id="auditType"><option value="">${E(t('All types'))}</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}" data-record-text="${v}">${E(t(v))}</option>`).join('')}</select></label><label>${h('Action')}<select name="action"><option value="">${E(t('All actions'))}</option>${Object.entries(actions).map(([k,v])=>`<option value="${k}" data-record-text="${v}">${E(t(v))}</option>`).join('')}</select></label><label>${h('Staff')}<select name="actor_id" id="auditStaff"></select></label><label>${h('Start date (UTC)')}<input name="start" type="date"></label><label>${h('End date (UTC)')}<input name="end" type="date"></label><label>${h('Search history')}<input name="query" type="search" maxlength="200" autocomplete="off" data-no-translate></label><button type="submit">${h('Search')}</button></form><p id="auditStatus" role="status" aria-live="polite"></p><div id="auditResults"></div><div class="sfi-management-actions"><button type="button" id="auditPrevious" disabled>${h('Previous')}</button><button type="button" id="auditNext" disabled>${h('Next')}</button></div></section>`);
   root.insertAdjacentHTML('beforeend',`<dialog id="recordEditor" class="sfi-management" aria-labelledby="editorHeading"><header><h2 id="editorHeading"></h2><button type="button" id="editorClose">${h('Close')}</button></header><p id="editorStatus" role="alert" aria-live="assertive"></p><button type="button" id="editorReload" hidden>${h('Reload current values')}</button><div id="editorBody"></div></dialog>`);
   function localize(){root.querySelectorAll('[data-record-text]').forEach(el=>el.textContent=t(el.dataset.recordText));}
   function clear(){
     epoch++;searchTicket++;pending.forEach(c=>c.abort());pending.clear();catalog=null;context=null;
-    $('managementToolbar').hidden=true;$('recordAudit').hidden=true;$('auditResults').replaceChildren();$('auditStatus').textContent='';$('auditFilters').reset();
+    setHistoryActive(false);$('managementToolbar').hidden=true;$('recordAudit').hidden=true;$('auditResults').replaceChildren();$('auditStatus').textContent='';$('auditFilters').reset();
     $('managementManufacturer')?.replaceChildren();$('managementStatus').textContent='';$('editorBody').replaceChildren();$('editorStatus').textContent='';$('editorHeading').textContent='';$('editorReload').hidden=true;
     for(const id of ['auditManufacturer','auditStaff'])$(id).replaceChildren();$('auditScope').textContent='';historyKey='';historyKind='';historyOffset=0;
     if($('recordEditor').open)$('recordEditor').close();
@@ -46,13 +46,16 @@
   function decorate(product,data){
     if(!catalog||!data?.capabilities?.record_management)return;
     const detail=$('recordsDetail');if(detail.querySelector('.record-context'))return;
-    detail.insertAdjacentHTML('afterbegin',`<div class="sfi-management-actions record-context">${button('Edit Product','products',product.id)}${button('Manage Report Associations','products',product.id,'associations')}${button('View Change History','products',product.id,'history')}${button(product.archived?'Restore':'Archive','products',product.id,product.archived?'restore':'archive')}</div>`);
-    const reports=[...new Set(product.associations.map(a=>data.tests.find(test=>test.id===a.test_id)?.report_id).filter(Boolean))];
-    if(reports.length)detail.insertAdjacentHTML('beforeend',`<details class="record-context sfi-records-disclosure"><summary>${h('Manage test reports')} (${reports.length})</summary><ul>${reports.map(id=>`<li><span data-no-translate>${E(data.tests.find(test=>test.report_id===id)?.report_number||t('Unconfirmed'))}</span><div class="sfi-management-actions">${button('Edit Test Report','reports',id)}${button('View Change History','reports',id,'history')}</div></li>`).join('')}</ul></details>`);
+    detail.insertAdjacentHTML('beforeend',`<div class="sfi-management-actions record-context">${button('Edit Product','products',product.id)}${button('Test reports','products',product.id,'reports')}${button('Associations','products',product.id,'associations')}${button('View Change History','products',product.id,'history')}</div>`);
+    const seen=new Set();
+    for(const row of detail.querySelectorAll('[data-report-id]')){
+      const id=Number(row.dataset.reportId);if(!id||seen.has(id))continue;seen.add(id);
+      row.lastElementChild.insertAdjacentHTML('beforeend',`<div class="sfi-management-actions record-context">${button('Edit','reports',id)}</div>`);
+    }
   }
   window.SFIRecordManagement={decorate,includeArchived:()=>false,t};
   function showDialog(title){
-    $('recordAudit').hidden=true;
+    setHistoryActive(false);window.SFIRecordDetails?.close();
     $('editorHeading').textContent=t(title);$('editorStatus').textContent='';$('editorReload').hidden=true;
     if(!$('recordEditor').open){focusReturn=document.activeElement;$('recordEditor').showModal();}
     $('editorClose').focus();
@@ -141,10 +144,21 @@
     const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>!['identity','key','record_type','manufacturer_id','effectively_archived'].includes(k)&&JSON.stringify(before[k])!==JSON.stringify(after[k]));
     return `<div class="sfi-management-table" role="region" tabindex="0" aria-label="${E(t('Record history'))}"><table><thead><tr><th>${h('Field')}</th><th>${h('Before')}</th><th>${h('After')}</th></tr></thead><tbody>${keys.map(k=>`<tr><th>${E(t(labels[k]||k))}</th><td><pre data-no-translate>${E(readable(before[k]))}</pre></td><td><pre data-no-translate>${E(readable(after[k]))}</pre></td></tr>`).join('')}</tbody></table></div>`;
   }
+  function setHistoryActive(active){
+    (accounts?document.getElementById('manufacturerAccess'):root)?.classList.toggle('sfi-history-active',active);
+    $('recordAudit').hidden=!active;
+    if(!active&&location.hash==='#history')window.history.replaceState(null,'',location.pathname+location.search);
+  }
+  function reportsPanel(key){
+    const product=catalog.products.find(p=>String(p.id)===key);if(!product)return;
+    showDialog('Test reports');context={kind:'report-list',manufacturer_id:product.manufacturer_id};
+    const ids=new Set(catalog.associations.filter(a=>a.product_id===product.id&&!a.effectively_archived).map(a=>catalog.tests.find(t=>t.id===a.test_id&&!t.effectively_archived)?.report_id));
+    $('editorBody').innerHTML=`<h3 data-no-translate>${E(product.name)}</h3>${button('Add Test Report','reports','','create')}<ul class="sfi-management-list">${catalog.reports.filter(r=>ids.has(r.id)&&!r.effectively_archived).map(r=>`<li><strong data-no-translate>${E(r.number||t('Unconfirmed'))}</strong><div class="sfi-management-actions">${button('Edit Test Report','reports',r.id)}${button('View Change History','reports',r.id,'history')}</div></li>`).join('')||`<li>${E(t('No records available.'))}</li>`}</ul>`;
+  }
   async function history(kind='',key=''){
-    close();historyKind=kind;historyKey=key;historyOffset=0;$('auditFilters').reset();fillOptions();$('auditType').value=kind;
+    close();window.SFIRecordDetails?.close();setHistoryActive(true);window.history.replaceState(null,'',location.pathname+location.search+'#history');historyKind=kind;historyKey=key;historyOffset=0;$('auditFilters').reset();fillOptions();$('auditType').value=kind;
     $('auditScope').textContent=key?t('Record history')+' · '+t(kinds[kind])+' #'+key:'';$('recordAudit').hidden=false;
-    await searchHistory();$('recordAuditHeading').setAttribute('tabindex','-1');$('recordAuditHeading').focus();$('recordAudit').scrollIntoView({block:'start'});
+    await searchHistory();if($('recordAudit').hidden)return;$('recordAuditHeading').setAttribute('tabindex','-1');$('recordAuditHeading').focus();$('recordAudit').scrollIntoView({block:'start'});
   }
   async function searchHistory(){
     const ticket=++searchTicket;$('auditStatus').textContent=t('Loading…');$('auditPrevious').disabled=true;$('auditNext').disabled=true;
@@ -161,6 +175,7 @@
     const {manage:action,kind,key}=b.dataset;
     if(action==='close')close();
     else if(action==='manufacturer')manufacturerPanel().catch(fail);
+    else if(action==='reports')reportsPanel(key);
     else if(action==='history')history(kind||'',key||'').catch(fail);
     else if(action==='associations'){
       const p=catalog.products.find(r=>String(r.id)===key);if(!p)return;
@@ -177,8 +192,8 @@
   $('auditFilters').addEventListener('submit',e=>{e.preventDefault();historyOffset=0;searchHistory();});
   $('auditType').addEventListener('change',()=>{historyKey='';$('auditScope').textContent='';});
   $('auditPrevious').addEventListener('click',()=>{historyOffset=Math.max(0,historyOffset-25);searchHistory();});$('auditNext').addEventListener('click',()=>{historyOffset+=25;searchHistory();});
-  $('auditClose').addEventListener('click',()=>{$('recordAudit').hidden=true;$('auditResults').replaceChildren();$('auditFilters').reset();});
-  const loadCatalog=()=>refreshCatalog().catch(error=>{if(!error.stale){$('managementToolbar').hidden=false;$('managementStatus').textContent=t('Records unavailable. Refresh to retry.');}});
+  $('auditClose').addEventListener('click',()=>{searchTicket++;setHistoryActive(false);$('auditResults').replaceChildren();$('auditFilters').reset();$('managementToolbar').querySelector('button')?.focus();});
+  const loadCatalog=()=>refreshCatalog().then(()=>{if(location.hash==='#history')return history();}).catch(error=>{if(!error.stale){$('managementToolbar').hidden=false;$('managementStatus').textContent=t('Records unavailable. Refresh to retry.');}});
   if(accounts){
     window.addEventListener('sfi-manufacturer-staff-ready',loadCatalog);
     window.addEventListener('sfi-record-access-denied',clear);

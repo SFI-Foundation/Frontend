@@ -8,7 +8,7 @@
   const doc = root.document;
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   const ZOOMS = [100, 125, 150, 200];
-  let dialog, canvas, pdf = null, page = 1, zoom = 100, request = 0, library = null;
+  let dialog, canvas, pdf = null, page = 1, zoom = 100, request = 0, library = null, renderRequest = 0, renderTask = null;
 
   function loadLibrary() {
     if (root.pdfjsLib) return Promise.resolve(root.pdfjsLib);
@@ -56,7 +56,7 @@
     part('zoom-in').addEventListener('click', () => setZoom(1));
     part('zoom-out').addEventListener('click', () => setZoom(-1));
     part('close').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => { request++; pdf?.destroy(); pdf = null; });
+    dialog.addEventListener('close', () => { request++; releaseDocument(); });
     dialog.addEventListener('keydown', event => {
       if (event.target.closest('a, input')) return;
       if (event.key === 'ArrowLeft') show(page - 1);
@@ -85,26 +85,52 @@
     show(page);
   }
 
+  function releaseDocument() {
+    renderRequest++;
+    renderTask?.cancel();
+    const previous = pdf;
+    pdf = null;
+    // PDF.js destruction is asynchronous and can reject when a render is cancelled.
+    if (previous) Promise.resolve(previous.destroy()).catch(() => {});
+  }
+  function unavailable(original = part('original').hidden ? '' : part('original').href) {
+    message(original
+      ? 'This specification could not be shown here. Use “Open original” to view it on sfifoundation.com.'
+      : 'This specification could not be shown here.');
+    controls();
+  }
   async function show(number) {
     if (!pdf) return;
-    page = Math.max(1, Math.min(pdf.numPages, number));
+    const document = pdf, ticket = request, revision = ++renderRequest;
+    page = Math.max(1, Math.min(document.numPages, number));
     controls();
-    const ticket = request;
-    const current = await pdf.getPage(page);
-    if (ticket !== request) return;
-    // The bitmap matches the displayed width (Sass sets width per data-zoom) at device resolution.
-    const width = part('body').clientWidth * (zoom / 100);
-    const base = current.getViewport({ scale: 1 });
-    const viewport = current.getViewport({ scale: (width / base.width) * (root.devicePixelRatio || 1) });
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    await current.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const currentRequest = () => ticket === request && revision === renderRequest && pdf === document;
+    try {
+      const current = await document.getPage(page);
+      if (!currentRequest()) return;
+      // Never let two PDF.js tasks write to the same canvas. A newer request
+      // cancels and settles the previous drawing before resizing its bitmap.
+      const previous = renderTask;
+      if (previous) { previous.cancel(); await previous.promise.catch(() => {}); }
+      if (!currentRequest()) return;
+      const width = part('body').clientWidth * (zoom / 100);
+      const base = current.getViewport({ scale: 1 });
+      const viewport = current.getViewport({ scale: (width / base.width) * (root.devicePixelRatio || 1) });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const task = current.render({ canvasContext: canvas.getContext('2d'), viewport });
+      renderTask = task;
+      try { await task.promise; }
+      finally { if (renderTask === task) renderTask = null; }
+    } catch (error) {
+      if (currentRequest() && error?.name !== 'RenderingCancelledException') unavailable();
+    }
   }
 
   async function open({ id, title, original }) {
     if (!dialog) build();
     const ticket = ++request;
-    pdf?.destroy(); pdf = null; page = 1; zoom = 100;
+    releaseDocument(); page = 1; zoom = 100;
     part('body').dataset.zoom = '100';
     part('title').textContent = title || 'SFI specification';
     const link = part('original');
@@ -121,16 +147,13 @@
       if (!response.ok) throw new Error('PDF unavailable');
       const data = new Uint8Array(await response.arrayBuffer());
       const loaded = await lib.getDocument({ data, isEvalSupported: false }).promise;
-      if (ticket !== request) { loaded.destroy(); return; }
+      if (ticket !== request) { Promise.resolve(loaded.destroy()).catch(() => {}); return; }
       pdf = loaded;
       message('');
       await show(1);
     } catch {
       if (ticket !== request) return;
-      message(original
-        ? 'This specification could not be shown here. Use “Open original” to view it on sfifoundation.com.'
-        : 'This specification could not be shown here.');
-      controls();
+      unavailable(original);
     }
   }
 

@@ -12,11 +12,6 @@ permalink: /
     <p class="sfi-eyebrow">Setting the standard since 1978</p>
     <h1>Safety Standards That Drive <span>Motorsports Forward</span></h1>
     <p>Explore the specifications, certification programs, and resources that help keep motorsports safe.</p>
-    <nav class="sfi-home-quick-links" aria-label="Explore SFI" data-i18n-label="Explore SFI">
-      {% for item in site.data.sfi_home_navigation limit:3 %}
-      <a href="{{ item.url | relative_url }}" data-i18n="{{ item.title | escape }}">{{ item.title | escape }}</a>
-      {% endfor %}
-    </nav>
   </div>
 </header>
 <section class="sfi-home-explore" aria-labelledby="explore-sfi">

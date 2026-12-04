@@ -32,10 +32,23 @@ sfi_confidential: true
       </section>
       <section class="sfi-records-details" id="recordsDetail" aria-label="Selected product details"></section>
     </div>
-    <details class="sfi-records-disclosure"><summary><span data-record-text="Associations needing review">Associations needing review</span> <span id="recordsUnlinkedCount"></span></summary><div id="recordsUnlinked"></div></details>
-    <details class="sfi-records-disclosure"><summary data-record-text="About these dates and records">About these dates and records</summary><p data-record-text="Reminder delivery is disabled until SFI confirms its notification policy.">Reminder delivery is disabled until SFI confirms its notification policy.</p><p>Report presence does not establish a passed test, certification, or complete required testing. Product identifiers, program enrollment, test requirements, two-digit years, and material-only coverage await confirmation. Manufacturer retesting is separate from a racer's item recertification.</p><p>Reminder dates use two calendar months (clamped at month end), 14 calendar days, and the expiration date. Each shared report lists its affected models.</p></details>
+    <div class="sfi-records-review-bar"><button type="button" id="recordsReviewAssociations" class="sfi-btn sfi-btn-outline" data-inspect="associations" hidden><span data-record-text="Review associations">Review associations</span> <span id="recordsUnlinkedCount"></span></button><span class="sfi-records-summary" data-record-text="Certification is not inferred. Unconfirmed values require review.">Certification is not inferred. Unconfirmed values require review.</span></div>
   </div>
+<dialog id="recordsInspector" class="sfi-records-inspector" aria-labelledby="recordsInspectorHeading">
+  <header><h2 id="recordsInspectorHeading" data-record-text="Record details">Record details</h2><button id="recordsInspectorClose" type="button" class="sfi-btn sfi-btn-outline" data-record-text="Close">Close</button></header>
+  <div id="recordsInspectorTabs" class="sfi-records-detail-tabs" role="tablist" aria-label="Record details">
+    <button type="button" id="recordTab-product" data-detail-tab="product" role="tab" aria-controls="recordPane-product" aria-selected="true" data-record-text="Product information">Product information</button>
+    <button type="button" id="recordTab-sources" data-detail-tab="sources" role="tab" aria-controls="recordPane-sources" aria-selected="false" tabindex="-1" data-record-text="Sources and shared reports">Sources and shared reports</button>
+    <button type="button" id="recordTab-reminders" data-detail-tab="reminders" role="tab" aria-controls="recordPane-reminders" aria-selected="false" tabindex="-1" data-record-text="Expiration details">Expiration details</button>
+    <button type="button" id="recordTab-associations" data-detail-tab="associations" role="tab" aria-controls="recordPane-associations" aria-selected="false" tabindex="-1" data-record-text="Coverage review">Coverage review</button>
+  </div>
+  <section id="recordPane-product" role="tabpanel" aria-labelledby="recordTab-product"></section>
+  <section id="recordPane-sources" role="tabpanel" aria-labelledby="recordTab-sources" hidden></section>
+  <section id="recordPane-reminders" role="tabpanel" aria-labelledby="recordTab-reminders" hidden></section>
+  <section id="recordPane-associations" role="tabpanel" aria-labelledby="recordTab-associations" hidden><div id="recordsUnlinked"></div></section>
+</dialog>
 </div>
+
 <script src="{{ '/_internal/manufacturer-records.js' | relative_url }}" defer></script>
 {% if site.sfi_record_management == true %}
 <link rel="stylesheet" href="{{ '/_internal/record-management.css' | relative_url }}">

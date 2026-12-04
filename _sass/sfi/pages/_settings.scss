@@ -40,7 +40,7 @@ html[data-sfi-content-width="reading"] & {
   .sfi-content-grid, .sfi-two-grid, .sfi-editorial, .sfi-news-feature { grid-template-columns: minmax(0, 1fr); }
 }
 html[data-sfi-reduced-distractions="true"] & {
-  .sfi-image-banner > .sfi-photograph, .sfi-feature-card > .sfi-photograph, .sfi-spec-intro > .sfi-photograph { visibility: hidden; }
+  .sfi-image-banner > .sfi-photograph, .sfi-hub-banner > .sfi-photograph, .sfi-feature-card > .sfi-photograph, .sfi-spec-intro > .sfi-photograph { visibility: hidden; }
 }
 html[data-sfi-no-transitions="true"] & *, html[data-sfi-motion="reduced"] & * {
   &, &::before, &::after { transition: none !important; scroll-behavior: auto !important; }

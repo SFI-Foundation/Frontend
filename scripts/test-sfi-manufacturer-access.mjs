@@ -39,7 +39,7 @@ test('applicants see only their request and no manufacturer choices or staff lin
  const h=await view();try{
   assert.equal(h.d.querySelector('#accessContent').hidden,false);assert.match(h.d.querySelector('#accessStatus').textContent,/Pending/);
   assert.equal(h.d.querySelector('#accessRequestForm').elements.company_name.value,'Synthetic Company');
-  assert.equal(h.d.querySelector('#accountManufacturerAccounts').hidden,true);assert.equal(h.d.querySelector('#accountManufacturerAccess').hidden,false);
+  assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,true);assert.equal(h.d.querySelector('#accountManufacturerAccess').hidden,false);
   assert.equal(h.calls.some(c=>c.url.includes('/organizations')),false);assert.equal(h.w.localStorage.length,0);
  }finally{h.close();}
 });
@@ -53,7 +53,7 @@ test('empty requests prefill self-reported profile fields without assigning an o
 test('staff account management has empty states and authorized organization choices',async()=>{
  const h=await view('staff',{grant:{...permissions,staff:true}});try{
   assert.equal(h.d.querySelector('#accessContent').hidden,false);assert.equal(h.d.querySelector('#accessEmpty').hidden,false);
-  assert.equal(h.d.querySelector('#accountManufacturerAccounts').hidden,false);assert.equal(h.d.querySelector('#accountImports').hidden,false);assert.equal(h.d.querySelector('#accountMyManufacturer').hidden,true);
+  assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,false);assert.equal(h.d.querySelector('#accountImports'),null);assert.equal(h.d.querySelector('#accountMyManufacturer').hidden,true);
   assert.equal(h.d.querySelector('#accessPrevious').disabled,true);assert.equal(h.d.querySelector('#accessNext').disabled,true);
   assert.equal(h.d.querySelector('#accessEmpty').textContent,'No manufacturer access requests yet');assert.equal(h.d.querySelector('#accessDetail').hidden,true);
   assert.equal(h.d.querySelector('#manufacturerAccess').dataset.accessState,'authorized');assert.equal(h.d.querySelector('#accessMessage').textContent,'');
@@ -104,7 +104,7 @@ test('a slow old search cannot replace newer filter results or restart its loadi
 test('manufacturer portal renders only the returned safe projection and read-only controls',async()=>{
  const h=await view('portal',{grant:{...permissions,status:'approved',can_view:true}});try{
   assert.equal(h.d.querySelector('#accessContent').hidden,false);assert.match(h.d.querySelector('#portalCompany').textContent,/Synthetic Alpha/);assert.match(h.d.querySelector('#portalProducts').textContent,/Shared report/);
-  assert.equal(h.d.querySelector('#accountMyProducts').hidden,false);assert.equal(h.d.querySelector('#accountManufacturerAccounts').hidden,true);
+  assert.equal(h.d.querySelector('#accountMyProducts').hidden,false);assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,true);
   assert.equal(h.d.querySelectorAll('[data-action=approve],[data-action=import],input[name=manufacturer_id]').length,0);assert.equal(h.w.localStorage.length,0);
  }finally{h.close();}
 });
@@ -140,24 +140,25 @@ test('private account artifacts remain absent from supplied production output',(
  assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'sfi-profile/index.html'),'utf8'),/profileManufacturerAccess/);
 });
 
-test('homepage manufacturer card and single account-menu entry require verified staff',async()=>{
+test('homepage manufacturer card and main header entry require verified staff',async()=>{
  const staff=await view('staff',{grant:{...permissions,staff:true}});try{
   assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,false);
-  assert.equal(staff.d.querySelectorAll('#accountMenu #accountManufacturerDashboard').length,1);
-  assert.equal(staff.d.querySelector('#accountManufacturerDashboard').textContent,'Manufacturer Dashboard');
-  assert.match(staff.d.querySelector('#accountManufacturerDashboard').getAttribute('href'),/sfi-manufacturer-management/);
+  assert.equal(staff.d.querySelectorAll('#navManufacturerRecords').length,1);
+  assert.equal(staff.d.querySelector('#navManufacturerRecords').textContent,'Manufacturer Records');
+  assert.match(staff.d.querySelector('#navManufacturerRecords').getAttribute('href'),/sfi-manufacturer-management/);
+  for(const id of ['accountImports','accountManufacturerDashboard','accountManufacturerAccounts','accountImportHistory'])assert.equal(staff.d.getElementById(id),null);
   staff.session('guest');await tick();assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,true);
  }finally{staff.close();}
  for(const status of ['none','pending','approved','rejected','revoked']){
   const h=await view('request',{grant:{staff:false,can_view:status==='approved',status}});try{
    assert.equal(h.d.querySelector('#staffManufacturerCard').hidden,true,status);
-   assert.equal(h.d.querySelector('#accountManufacturerDashboard').hidden,true,status);
+   assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,true,status);
   }finally{h.close();}
  }
 });
-test('homepage hero keeps quick links and the staff card is absent from production',()=>{
+test('homepage hero removes duplicate quick links and the staff card is absent from production',()=>{
  assert.doesNotMatch(read('index.md'),/sfi-home-hero-actions/);
- assert.match(read('index.md'),/sfi-home-quick-links/);
+ assert.doesNotMatch(read('index.md'),/sfi-home-quick-links/);
  assert.match(read('_includes/sfi/feature-grid.html'),/sfi_record_management == true/);
  if(process.env.SFI_BUILT_SITE)assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'index.html'),'utf8'),/staffManufacturerCard|sfi-manufacturer-management/);
 });

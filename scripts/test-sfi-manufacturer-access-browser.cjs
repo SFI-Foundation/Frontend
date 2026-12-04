@@ -27,7 +27,7 @@ let stage='launch';
   const p=sessions[name].page;await p.goto(frontend+'/sfi-manufacturer-access/');await p.locator('#accessContent:not([hidden])').waitFor();
   const form=p.locator('#accessRequestForm');await form.locator('[name=company_name]').fill('Isolated account verification '+name);await form.locator('[name=business_email]').fill(name+'@company.example');await form.locator('[name=position]').fill('Compliance reviewer');await form.locator('[name=verification]').fill('Isolated automated verification; no live account approval');
   await form.locator('button').click();await p.waitForFunction(()=>document.querySelector('#accessStatus').textContent.includes('Pending'));
-  assert.equal((await rpc(p,'/manufacturer-portal')).status,403);assert.equal(await p.locator('#accountManufacturerAccounts').isVisible(),false);
+  assert.equal((await rpc(p,'/manufacturer-portal')).status,403);assert.equal(await p.locator('#navManufacturerRecords').isVisible(),false);
  }
  async function decision(name,action,maker){
   const p=sessions.staff.page;await p.goto(frontend+'/sfi-manufacturer-accounts/');await p.locator('#accessContent:not([hidden])').waitFor();
@@ -55,13 +55,13 @@ let stage='launch';
   for(const name of ['bob','carol','dave']){await pageFor(name,true);await requestFor(name);}
   stage='staff accounts and administration';await staff.goto(frontend+'/admin/');await staff.locator('#adminManufacturerAccounts:not([hidden])').waitFor();assert.equal(await staff.locator('#admMain').evaluate(e=>e.classList.contains('adm-hidden')),false);
   for(const name of ['alice','bob'])await decision(name,'Approve',configuration.manufacturers[0]);await decision('carol','Approve',configuration.manufacturers[1]);
-  stage='approved manufacturer homepage access';await alice.goto(frontend+'/');await alice.waitForFunction(()=>window.SFIAuth?.snapshot().user?.manufacturer_access?.can_view===true);assert.equal(await alice.locator('#staffManufacturerCard').isVisible(),false);assert.equal(await alice.locator('#accountManufacturerDashboard').isVisible(),false);
+  stage='approved manufacturer homepage access';await alice.goto(frontend+'/');await alice.waitForFunction(()=>window.SFIAuth?.snapshot().user?.manufacturer_access?.can_view===true);assert.equal(await alice.locator('#staffManufacturerCard').isVisible(),false);assert.equal(await alice.locator('#navManufacturerRecords').isVisible(),false);
   stage='account search and filtering';await checkFilters(3);
   stage='manufacturer portal and isolation';const payloads={};
   for(const name of ['alice','bob','carol']){
    const p=sessions[name].page;await p.goto(frontend+'/sfi-my-manufacturer/');await p.locator('#accessContent:not([hidden])').waitFor();
    payloads[name]=(await rpc(p,'/manufacturer-portal')).body;assert.equal(payloads[name].company.id,configuration.manufacturers[name==='carol'?1:0]);
-   assert.equal(await p.locator('#accountManufacturerAccounts').isVisible(),false);await p.locator('#accountToggle').click();assert(await p.locator('#accountMyProducts').isVisible());await p.locator('#accountToggle').click();
+   assert.equal(await p.locator('#navManufacturerRecords').isVisible(),false);await p.locator('#accountToggle').click();assert(await p.locator('#accountMyProducts').isVisible());await p.locator('#accountToggle').click();
    assert.equal((await rpc(p,'/imports/capabilities')).status,403);assert.equal((await rpc(p,'/manufacturers')).status,403);
   }
   assert.deepEqual(payloads.alice.products,payloads.bob.products);

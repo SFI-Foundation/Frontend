@@ -5,7 +5,7 @@
   if (!$('manufacturerRecords')) return;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const value = v => v ? escape(v) : `<span class="sfi-records-review">${escape(t('Missing / unconfirmed'))}</span>`;
-  let data = null, selected = null, requestId = 0;
+  let data = null, selected = null, requestId = 0, inspectorTab='product', inspectorReturn=null;
   const api = () => window.SFI_API_BASE;
   const t = key => window.SFIRecordText?.t(key) || key;
   const recordState = (kind,key) => data?.record_states?.find(s=>s.record_type===kind&&s.record_key===String(key));
@@ -19,7 +19,8 @@
   }
   const filters = ['recordsManufacturer','recordsSpec','recordsSearch','recordsStatus'];
   function clearPrivate(message, loading=false) {
-    data = null; selected = null;
+    closeInspector();data = null; selected = null;
+    for(const id of ['recordPane-product','recordPane-sources','recordPane-reminders'])$(id)?.replaceChildren();
     for (const id of ['recordsOverview','recordsModels','recordsDetail','recordsUnlinked']) $(id).replaceChildren();
     $('recordsManufacturer').innerHTML = `<option value="" data-record-text="All manufacturers">${escape(t('All manufacturers'))}</option>`;
     $('recordsSpec').innerHTML = `<option value="" data-record-text="All programs">${escape(t('All programs'))}</option>`;
@@ -39,21 +40,35 @@
   function testTable(tests) {
     if (!tests.length) return `<p>${escape(t('No confirmed test association. Required testing needs review.'))}</p>`;
     const headers=['Test type','Report','Current test','Expiration','Date status','Outcome'];
-    return `<div class="sfi-records-table" role="region" aria-label="${escape(t('Test reports'))}" tabindex="0"><table class="sfi-records-tests"><caption>${escape(t('Test reports'))}</caption><thead><tr>${headers.map(label=>`<th scope="col">${escape(t(label))}</th>`).join('')}</tr></thead><tbody>${tests.map(test => `<tr><th scope="row">${value(test.test_type)}${test.association?.state==='needs_review'?`<small class="sfi-records-review">${escape(t('Coverage unconfirmed'))}</small>`:''}</th><td>${value(test.report_number)}${test.shared?`<details><summary>${escape(t('Shared report'))}</summary><ul>${(test.shared_models||test.affected_models).map(p=>`<li>${escape(p.name)}</li>`).join('')}</ul></details>`:''}</td><td>${value((test.date_state==='confirmed'||recordState('tests',test.id)?.details?.dates_reviewed)?test.current_date:test.current_date_raw)}</td><td>${value((test.date_state==='confirmed'||recordState('tests',test.id)?.details?.dates_reviewed)?test.expiration_date:test.expiration_raw)}</td><td>${badge(test.status)}${!['source_stated','confirmed'].includes(test.date_state)?`<small class="sfi-records-review">${escape(t('Dates need review'))}</small>`:''}</td><td>${escape(t(({passed:'Passed',failed:'Failed',inconclusive:'Inconclusive'})[test.result]||'Unconfirmed'))}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="sfi-records-table" role="region" aria-label="${escape(t('Test reports'))}" tabindex="0"><table class="sfi-records-tests"><caption>${escape(t('Test reports'))}</caption><thead><tr>${headers.map(label=>`<th scope="col">${escape(t(label))}</th>`).join('')}</tr></thead><tbody>${tests.map(test => `<tr data-report-id="${test.report_id}"><th scope="row">${value(test.test_type)}${test.association?.state==='needs_review'?`<small class="sfi-records-review">${escape(t('Coverage unconfirmed'))}</small>`:''}</th><td>${value(test.report_number)}${test.shared?`<small>${escape(t('Shared report'))}</small>`:''}</td><td>${value((test.date_state==='confirmed'||recordState('tests',test.id)?.details?.dates_reviewed)?test.current_date:test.current_date_raw)}</td><td>${value((test.date_state==='confirmed'||recordState('tests',test.id)?.details?.dates_reviewed)?test.expiration_date:test.expiration_raw)}</td><td>${badge(test.status)}${!['source_stated','confirmed'].includes(test.date_state)?`<small class="sfi-records-review">${escape(t('Dates need review'))}</small>`:''}</td><td>${escape(t(({passed:'Passed',failed:'Failed',inconclusive:'Inconclusive'})[test.result]||'Unconfirmed'))}</td></tr>`).join('')}</tbody></table></div>`;
   }
   function renderDetail(product) {
-    const detail = $('recordsDetail');
-    if (!product) { detail.innerHTML = data.products.length ? `<p>${escape(t('No product selected.'))}</p>` : `<h2>${escape(t('Manufacturer records'))}</h2><p>No product models have been imported. Upload a Word document from Import Records to begin.</p>`; return; }
-    const tests = links(product), confirmed = tests.filter(t => t.association.state === 'source_stated');
-    const uniqueReminders = new Map();
-    for (const test of confirmed) if (test.expiration_date) {
-      const key = `${test.report_id}:${test.expiration_date}`;
-      if (!uniqueReminders.has(key)) uniqueReminders.set(key, test);
-    }
-    detail.innerHTML = `<h2 id="recordsProductHeading">${escape(product.name)}</h2><p class="sfi-records-spec">${escape(manufacturer(product.manufacturer_id))} · SFI ${escape(product.specification)} · ${product.classifications.length ? product.classifications.map(escape).join(' / ') : t('Classification missing')}</p><p class="sfi-records-review">${escape(t(product.identity_status==='confirmed'?'Model identifier confirmed':'Model identifier unconfirmed'))} · ${escape(t('Program status'))}: ${escape(t(({unconfirmed:'Unconfirmed',participating:'Participating',inactive:'Inactive'})[product.enrollment_status]||'Unconfirmed'))}</p><details class="sfi-records-disclosure"><summary>${escape(t('Product description & variations'))}</summary><p class="sfi-records-source">${escape(product.description)}</p>${product.variations.length ? `<ul>${product.variations.map(v => `<li>${escape(v)}</li>`).join('')}</ul>` : '<p>Materials and variations missing / unconfirmed.</p>'}<p class="sfi-records-summary">Imported ${escape(product.imported_at)} · Modified ${escape(product.modified_at)}</p></details>${testTable(tests)}
-      <details class="sfi-records-reminders sfi-records-disclosure"><summary>${escape(t('Expiration reminder previews'))}</summary>${uniqueReminders.size ? [...uniqueReminders.values()].map(test => `<details class="sfi-records-disclosure"><summary>${escape(test.report_number || 'Report number missing')} · ${escape(test.expiration_date)}${test.shared ? ' · Shared report' : ''}</summary><p class="sfi-records-review">Delivery disabled · Dates ${escape(t(test.date_state==='confirmed'?'staff confirmed':test.date_state==='source_stated'?'as stated':'require confirmation'))}</p>${test.reminders.map(r => `<details><summary>${escape(r.label)} · <time datetime="${escape(r.date)}">${escape(r.date)}</time></summary><p>Manufacturer retesting reminder for report ${escape(test.report_number || '(missing)')}, expiration ${escape(test.expiration_date)}.</p><p>Affected product models: ${test.affected_models.map(p => escape(p.name)).join('; ')}.</p></details>`).join('')}</details>`).join('') : '<p>No confirmed expiration date with confirmed product coverage.</p>'}</details>
-      <details class="sfi-records-disclosure"><summary>${escape(t('Source references & interpretation review'))}</summary>${tests.map(t => `<h3>${escape(t.report_number || 'Report number missing')}</h3><p class="sfi-records-source">${escape(t.description)}</p><ul>${t.review.map(w => `<li>${escape(w)}</li>`).join('')}</ul><p>${t.sources.map(s => `${escape(s.reference)} · table ${s.table}, row ${s.row}`).join('<br>')}</p>`).join('')}<p>${escape(t('Only explicitly recorded outcomes and enrollments are confirmed. Required-test completeness is not inferred.'))}</p></details>`;
+    const detail=$('recordsDetail');
+    if(!product){detail.innerHTML=`<p>${escape(t(data.products.length?'No product selected.':'No product models have been imported. Upload a Word document from Import Records to begin.'))}</p>`;return;}
+    detail.innerHTML=`<div class="sfi-records-selected-heading"><div><h2 id="recordsProductHeading">${escape(product.name)}</h2><p class="sfi-records-spec">${escape(manufacturer(product.manufacturer_id))} · SFI ${escape(product.specification)}</p></div><button id="recordsMore" type="button" class="sfi-btn sfi-btn-outline" data-inspect="product">${escape(t('Record details'))}</button></div>
+      <p class="sfi-records-review">${escape(t(product.identity_status==='confirmed'?'Model identifier confirmed':'Model identifier unconfirmed'))} · ${escape(t('Program status'))}: ${escape(t(({unconfirmed:'Unconfirmed',participating:'Participating',inactive:'Inactive'})[product.enrollment_status]||'Unconfirmed'))}</p>
+      <p class="sfi-records-classification">${escape(product.classifications.join(' · ')||t('Classification missing'))}</p><p class="sfi-records-description">${escape(product.description.length>180?product.description.slice(0,177)+'…':product.description)}</p>${testTable(links(product))}`;
   }
+  function closeInspector(){
+    if($('recordsInspector')?.open)$('recordsInspector').close();
+    if(inspectorReturn?.isConnected)inspectorReturn.focus();
+  }
+  function selectDetail(tab,focus=false){
+    inspectorTab=tab;
+    for(const b of $('recordsInspectorTabs').querySelectorAll('[data-detail-tab]')){
+      const active=b.dataset.detailTab===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$('recordPane-'+b.dataset.detailTab).hidden=!active;
+      if(active&&focus)b.focus();
+    }
+  }
+  function showInspector(tab='product'){
+    if(!data)return;const product=data.products.find(p=>p.id===selected),tests=product?links(product):[];
+    $('recordPane-product').innerHTML=product?`<h3>${escape(product.name)}</h3><p>${escape(product.description)}</p><h4>${escape(t('Materials and variations'))}</h4><ul>${(product.variations||[]).map(v=>`<li>${escape(v)}</li>`).join('')||`<li>${escape(t('Missing / unconfirmed'))}</li>`}</ul><h4>${escape(t('Classifications'))}</h4><p>${escape(product.classifications.join(' · ')||t('Missing / unconfirmed'))}</p><p class="sfi-records-summary">${escape(t('Imported'))}: ${escape(product.imported_at)} · ${escape(t('Updated'))}: ${escape(product.modified_at)}</p>`:`<p>${escape(t('No product selected.'))}</p>`;
+    $('recordPane-sources').innerHTML=tests.map(test=>`<article><h3>${value(test.report_number)}</h3><p>${value(test.description)}</p><p>${escape(t('Original test date'))}: ${value(test.current_date_raw)} · ${escape(t('Original expiration date'))}: ${value(test.expiration_raw)}</p>${test.shared?`<p><strong>${escape(t('Shared report'))}</strong>: ${(test.shared_models||test.affected_models).map(p=>escape(p.name)).join('; ')}</p>`:''}<ul>${test.review.map(flag=>`<li>${escape(flag)}</li>`).join('')}</ul><p class="sfi-records-source">${test.sources.map(source=>`${escape(source.reference)} · ${escape(t('Table'))} ${source.table}, ${escape(t('Row'))} ${source.row}`).join('<br>')}</p></article>`).join('')||`<p>${escape(t('No source reports for this selection.'))}</p>`;
+    const reminders=new Map();for(const test of tests)if(test.association.state==='source_stated'&&test.expiration_date)reminders.set(test.report_id+':'+test.expiration_date,test);
+    $('recordPane-reminders').innerHTML=`<p class="sfi-records-review">${escape(t('Reminder delivery is disabled until SFI confirms its notification policy.'))}</p>`+([...reminders.values()].map(test=>`<article><h3>${value(test.report_number)}</h3><p>${badge(test.status)} · ${escape(test.expiration_date)} · ${escape(t(test.date_state==='confirmed'?'staff confirmed':test.date_state==='source_stated'?'as stated':'Dates need review'))}</p><p>${escape(t('Manufacturer retesting reminder'))}: ${value(test.report_number)} · ${escape(test.expiration_date)}</p><ul>${test.reminders.map(reminder=>`<li>${escape(reminder.label)} · <time datetime="${escape(reminder.date)}">${escape(reminder.date)}</time></li>`).join('')}</ul><p>${escape(t('Affected products'))}: ${test.affected_models.map(p=>escape(p.name)).join('; ')}</p></article>`).join('')||`<p>${escape(t('No confirmed expiration date with confirmed product coverage.'))}</p>`);
+    selectDetail(tab);if(!$('recordsInspector').open){inspectorReturn=document.activeElement;$('recordsInspector').showModal();}$('recordsInspectorClose').focus();
+  }
+  window.SFIRecordDetails={close:closeInspector};
   function render() {
     if (!data) return;
     const [m,s,q,status] = filters.map(id => $(id).value.trim());
@@ -69,8 +84,9 @@
     const chosen=products.find(p=>p.id===selected);
     if(chosen)window.SFIRecordManagement?.decorate({...chosen,archived:!!recordState('products',chosen.id)?.archived},data);
     const unlinked = data.tests.filter(t => data.unassociated_tests.includes(t.id) && (!m || String(t.manufacturer_id) === m));
-    $('recordsUnlinkedCount').textContent = `(${unlinked.length})`;
-    $('recordsUnlinked').innerHTML = unlinked.length ? '<p>These source tests have no confirmed model coverage. Matching materials are review candidates only.</p>'+testTable(unlinked)+unlinked.map(t => `<details><summary>${escape(t.report_number || 'Missing report number')}</summary><p class="sfi-records-source">${escape(t.description)}</p><ul>${t.review.map(w => `<li>${escape(w)}</li>`).join('')}</ul></details>`).join('') : '<p>No test associations require review.</p>';
+    $('recordsUnlinkedCount').textContent = `(${unlinked.length})`;$('recordsReviewAssociations').hidden=!unlinked.length;
+    $('recordsUnlinked').innerHTML=unlinked.length?`<p>${escape(t('Coverage unconfirmed. Review source evidence before associating products.'))}</p>`+testTable(unlinked)+unlinked.map(test=>`<article><h3>${value(test.report_number)}</h3><p>${value(test.description)}</p><ul>${test.review.map(flag=>`<li>${escape(flag)}</li>`).join('')}</ul>${data.capabilities?.record_management?`<button type="button" data-manage="edit" data-kind="tests" data-key="${test.id}">${escape(t('Edit Test Entry'))}</button>`:''}</article>`).join(''):`<p>${escape(t('No test associations require review.'))}</p>`;
+    if($('recordsInspector').open)showInspector(inspectorTab);
   }
   async function load() {
     const ticket = ++requestId;
@@ -102,6 +118,10 @@
       if (ticket === requestId) clearPrivate('Records unavailable. Refresh to retry.');
     }
   }
+  $('manufacturerRecords').addEventListener('click',event=>{const action=event.target.closest('[data-inspect]');if(action)showInspector(action.dataset.inspect);});
+  $('recordsInspectorClose').addEventListener('click',closeInspector);
+  $('recordsInspectorTabs').addEventListener('click',e=>{const b=e.target.closest('[data-detail-tab]');if(b)selectDetail(b.dataset.detailTab,true);});
+  $('recordsInspectorTabs').addEventListener('keydown',e=>{const tabs=[...$('recordsInspectorTabs').querySelectorAll('[data-detail-tab]')],index=tabs.indexOf(e.target);if(index<0)return;let next;if(e.key==='ArrowRight')next=(index+1)%tabs.length;if(e.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectDetail(tabs[next].dataset.detailTab,true);}});
   $('recordsModels').addEventListener('click', e => {
     const button = e.target.closest('[data-product-id]');
     if (button) { selected = Number(button.dataset.productId); render(); $('recordsModels').querySelector(`[data-product-id="${selected}"]`)?.focus(); }

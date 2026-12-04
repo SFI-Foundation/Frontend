@@ -15,7 +15,7 @@ sfi_manufacturer_access: true
     <div id="manufacturerManagementContent"></div>
   </section>
   {% endif %}
-  <section aria-labelledby="accessRequestsHeading"><h2 id="accessRequestsHeading" data-access-text="Account Access Requests">Account Access Requests</h2>
+  <section id="accountRequestsPanel" aria-labelledby="accessRequestsHeading"><h2 id="accessRequestsHeading" data-access-text="Account Access Requests">Account Access Requests</h2>
   <p id="accessMessage" role="status" aria-live="polite" data-access-text="Checking access…">Checking access…</p>
   <div id="accessGate" hidden><p data-access-text="Authorized SFI staff access is required.">Authorized SFI staff access is required.</p><a class="sfi-btn sfi-btn-primary" href="{{ '/login/' | relative_url }}" data-access-text="Sign In">Sign In</a></div>
   <button id="accessRetry" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Refresh">Refresh</button>

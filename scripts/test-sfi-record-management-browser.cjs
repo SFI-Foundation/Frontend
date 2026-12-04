@@ -57,7 +57,7 @@ let stage='launch';
   const history=(await rpc('/history','POST',{manufacturer_id:maker.id})).body;assert(history.items.some(e=>e.action==='disassociate'));assert(history.items.every(e=>e.actor_id&&e.at&&e.reason&&e.before&&e.after));
   stage='Spanish themes mobile keyboard';await p.evaluate(()=>SitePreferences.applyLanguage('es'));assert.equal(await p.locator('#recordAuditHeading').textContent(),'Historial de auditoría');await p.evaluate(()=>SitePreferences.applyPreferences({...SitePreferences.PRESETS.Midnight,language:'es'}));
   for(const width of [1366,390]){await p.setViewportSize({width,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
-  await p.locator('[data-manage=create][data-kind=manufacturers]').click();assert.equal(await p.locator('#editorHeading').textContent(),'Añadir fabricante');await p.keyboard.press('Escape');assert.equal(await p.locator('#recordEditor').isVisible(),false);
+  await p.locator('#auditClose').click();await p.locator('[data-manage=create][data-kind=manufacturers]').click();assert.equal(await p.locator('#editorHeading').textContent(),'Añadir fabricante');await p.keyboard.press('Escape');assert.equal(await p.locator('#recordEditor').isVisible(),false);
   stage='read-only manufacturer sees reviewed dates and outcomes';
   const viewerContext=await b.newContext({viewport:{width:1366,height:900}});
   await viewerContext.route('http://localhost:8605/**',r=>r.continue({url:r.request().url().replace('localhost:8605','localhost:8615')}));

@@ -16,21 +16,21 @@ const origin='http://localhost:4500';let stage='launch';
    if(r.url().includes('/api/sfi/private/')&&!['GET','HEAD','OPTIONS'].includes(r.method())&&!/\/(search|history)$/.test(r.url()))mutations.push(r.method());
   });
   stage='guest homepage';await p.goto(origin+'/');await p.waitForFunction(()=>window.SFIAuth?.snapshot().state==='guest');
-  assert.equal(await p.locator('.sfi-home-hero-actions').count(),0);assert.equal(await p.locator('.sfi-home-quick-links a').count(),3);
-  assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#staffManufacturerCard').isVisible(),false);
+  assert.equal(await p.locator('.sfi-home-hero-actions').count(),0);assert.equal(await p.locator('.sfi-home-quick-links a').count(),0);
+  assert.equal(await p.locator('.sfi-feature-card:visible').count(),5);assert.equal(await p.locator('#staffManufacturerCard').isVisible(),false);
   stage='guest importer denial';await p.goto(origin+'/sfi-import-records/');await p.locator('#importLogin:not([hidden])').waitFor();assert.equal(await p.locator('#importWorkspace').isVisible(),false);
   stage='staff sign-in';await p.goto(origin+'/login/');await p.locator('#loginUid').fill(staff.uid);await p.locator('#loginPass').fill(staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
   stage='staff homepage card';await p.goto(origin+'/');await p.locator('#staffManufacturerCard:not([hidden])').waitFor();
-  assert.equal(await p.locator('.sfi-feature-card:visible').count(),7);assert.equal(await p.locator('#staffManufacturerCard h3').textContent(),'Manufacturer Dashboard');
+  assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#staffManufacturerCard h3').textContent(),'Manufacturer Dashboard');
   const sizes=await p.locator('.sfi-feature-card:visible').evaluateAll(cards=>cards.map(card=>({width:card.getBoundingClientRect().width,height:card.getBoundingClientRect().height})));
   if(process.env.SFI_LAYOUT_DEBUG)console.log(JSON.stringify({sizes}));
   assert(sizes.every(size=>Math.abs(size.width-sizes[0].width)<1));assert(sizes.every(size=>Math.abs(size.height-sizes[0].height)<1));
   await p.locator('#staffManufacturerCard').click();await p.waitForURL('**/sfi-manufacturer-management/');await p.locator('.sfi-manufacturer-hub').waitFor();
-  stage='single OCS account entry';await p.locator('#accountToggle').click();await p.locator('#accountMenu:not([hidden])').waitFor();
-  assert.equal(await p.locator('#accountMenu #accountManufacturerDashboard').count(),1);assert.equal(await p.locator('#accountManufacturerDashboard').textContent(),'Manufacturer Dashboard');
-  await p.locator('#accountManufacturerDashboard').click();await p.waitForURL('**/sfi-manufacturer-management/');
+  stage='staff header and clean account menu';await p.locator('#accountToggle').click();await p.locator('#accountMenu:not([hidden])').waitFor();
+  for(const id of ['accountManufacturerDashboard','accountManufacturerAccounts','accountImports','accountImportHistory'])assert.equal(await p.locator('#'+id).count(),0);
+  assert.equal(await p.locator('#navManufacturerRecords').textContent(),'Manufacturer Records');await p.locator('#accountToggle').click();await p.locator('#navManufacturerRecords').click();await p.waitForURL('**/sfi-manufacturer-management/');
   stage='compact empty upload';trackDetails=true;await p.goto(origin+'/sfi-import-records/');await p.locator('#importWorkspace:not([hidden])').waitFor();
-  assert.equal(await p.locator('#sfiImports').getAttribute('data-step'),'upload');assert.equal(await p.locator('#importMain').isVisible(),false);assert.equal(await p.locator('#importQueue [data-open]').count(),0);assert(await p.locator('#importQueueEmpty').isVisible());
+  assert.equal(await p.locator('#sfiImports').getAttribute('data-step'),'upload');assert.equal(await p.locator('#importMain').isVisible(),false);assert.equal(await p.locator('#importQueue [data-open]').count(),0);assert.equal(await p.locator('#importPending').isVisible(),false);
   assert.equal(await p.locator('#importSteps [data-step]').count(),4);assert.deepEqual(details,[]);trackDetails=false;
   await p.locator('#importSteps [aria-current=step]').focus();await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'importChoose');
   stage='clean import history';await p.goto(origin+'/sfi-import-history/');await p.locator('#importWorkspace:not([hidden])').waitFor();await p.locator('#importHistoryEmpty:not([hidden])').waitFor();assert.equal(await p.locator('#importHistoryRows tr').count(),0);assert(await p.locator('#importHistoryPrevious').isDisabled());assert(await p.locator('#importHistoryNext').isDisabled());
@@ -48,7 +48,7 @@ const origin='http://localhost:4500';let stage='launch';
    }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(mutations,[]);
-  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',pageErrors:0,liveMutations:0,initialDetailFetches:details.length,checks:['guest denial','hero actions removed','quick links and six public cards retained','staff-only matching homepage card','single OCS menu entry to hub','compact initial upload','empty import history','global English/Spanish','desktop/mobile light/dark','keyboard focus']}));
+  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',pageErrors:0,liveMutations:0,initialDetailFetches:details.length,checks:['guest denial','hero actions removed','quick links removed and six staff cards','staff-only matching homepage card','staff header to hub and clean account menu','compact initial upload','empty import history','global English/Spanish','desktop/mobile light/dark','keyboard focus']}));
  }catch(e){console.log(JSON.stringify({pass:false,stage,type:e.name}));process.exitCode=1;}
  finally{await browser.close();}
 })();

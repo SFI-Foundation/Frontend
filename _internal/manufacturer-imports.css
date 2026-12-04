@@ -89,3 +89,17 @@
   .sfi-site .sfi-import-actions .sfi-btn { flex:1 1 auto; }
   .sfi-site .sfi-import-main { padding:12px; }
 }
+
+/* Intentional source inspection; the ordinary workflow stays focused on records. */
+.sfi-site .sfi-import-source-dialog { width:min(780px, calc(100vw - 32px)); max-height:85vh; padding:20px; border:1px solid var(--sfi-border); border-radius:12px; color:var(--sfi-text); background:var(--sfi-surface); }
+.sfi-site .sfi-import-source-dialog::backdrop { background:rgba(0,0,0,.65); }
+.sfi-site .sfi-import-source-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sfi-site .sfi-import-source-dialog h2 { margin:0; font-size:1.3rem; }
+.sfi-site .sfi-import-source-row { padding:12px 0; border-bottom:1px solid var(--sfi-border); }
+.sfi-site .sfi-import-source-row h3 { font-size:1rem; margin:0 0 8px; }
+.sfi-site .sfi-import-source-row p { margin:4px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.sfi-site .sfi-import-comparison { margin:8px 0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px; }
+.sfi-site .sfi-import-comparison dd { margin:0; overflow-wrap:anywhere; }
+.sfi-site .sfi-import-editor small { font-size:.8rem; line-height:1.4; }
+.sfi-site .sfi-import[data-step=resolve] #importSection-source { display:none; }
+.sfi-site .sfi-import #importPending { margin-top:16px; }

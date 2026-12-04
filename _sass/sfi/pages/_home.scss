@@ -44,36 +44,7 @@
   }
 }
 
-.sfi-home-quick-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  max-width: min(100%, 48rem);
-  width: fit-content;
-  margin-top: 1.25rem;
-  padding: 0.125rem 0.75rem;
-  background: rgba($charcoal, 0.6);
-  border-radius: var(--sfi-radius-sm);
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    &:hover,
-    &:focus-visible {
-      text-decoration-color: var(--sfi-gold);
-      text-decoration-thickness: 2px;
-    }
-    &:active {
-      opacity: 0.8;
-    }
-  }
-}
+
 .sfi-home-divider {
   display: grid;
   place-items: center;

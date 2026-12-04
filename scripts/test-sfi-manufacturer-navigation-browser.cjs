@@ -17,14 +17,13 @@ let stage='launch';
   stage='staff sign-in';await page.goto(origin+'/login/');await page.locator('#loginUid').fill(staff.uid);await page.locator('#loginPass').fill(staff.password);await page.locator('#loginBtn').click();await page.locator('#profileCard:not(.sfi__hidden)').waitFor();
   stage='lazy hub';trackHub=true;await page.goto(hub);await page.locator('.sfi-manufacturer-hub').waitFor();await page.waitForTimeout(700);trackHub=false;
   assert.deepEqual(hubRequests,[]);assert.equal(await page.locator('#manufacturerRecords,#manufacturerAccess,#sfiImports,#recordEditor').count(),0);
-  assert.equal(await page.locator('.sfi-manufacturer-nav .ocs__btn.accent.fill').count(),4);
-  const visibleButtons=()=>page.locator('.sfi-manufacturer-nav .ocs__btn.accent.fill').evaluateAll(buttons=>buttons.every(el=>{const c=getComputedStyle(el);return c.backgroundColor!=='rgba(0, 0, 0, 0)'&&c.color!==c.backgroundColor&&el.getBoundingClientRect().height>=44;}));
+  assert.equal(await page.locator('.sfi-hub-card .ocs__btn.accent.fill').count(),4);
+  const visibleButtons=()=>page.locator('.sfi-hub-card .ocs__btn.accent.fill').evaluateAll(buttons=>buttons.every(el=>{const c=getComputedStyle(el);return c.backgroundColor!=='rgba(0, 0, 0, 0)'&&c.color!==c.backgroundColor&&el.getBoundingClientRect().height>=44;}));
   assert(await visibleButtons(),'OCS buttons must have a visible fill and readable text in the default theme');
   const routes=[['Manufacturer Dashboard','/sfi-manufacturer-records/','#recordsContent:not([hidden])'],['Manufacturer Accounts','/sfi-manufacturer-accounts/','#managementToolbar:not([hidden])'],['Import Records','/sfi-import-records/','#importWorkspace:not([hidden])'],['Import History','/sfi-import-history/','#importWorkspace:not([hidden])']];
   for(const [name,path,ready] of routes){
-   stage=name+' navigation';await page.locator('.sfi-manufacturer-nav').getByRole('link',{name,exact:true}).click();await page.waitForURL(origin+path);await page.locator(ready).waitFor();
-   assert.equal(await page.locator('.sfi-manufacturer-nav a[href="/sfi-import-records/"]').count(),1);
-   assert.equal(await page.locator('.sfi-manufacturer-nav [aria-current=page]').getAttribute('href'),path);
+   stage=name+' navigation';await page.locator('.sfi-hub-card').filter({has:page.getByRole('heading',{name,exact:true})}).click();await page.waitForURL(origin+path);await page.locator(ready).waitFor();
+   assert.equal(await page.locator('.sfi-manufacturer-nav a').count(),1);assert.equal(await page.locator('.sfi-manufacturer-nav a').getAttribute('href'),'/sfi-manufacturer-management/');
    await page.locator('.sfi-manufacturer-nav').getByRole('link',{name:'Back',exact:true}).click();await page.waitForURL(hub);
    await page.goBack();await page.waitForURL(origin+path);await page.locator(ready).waitFor();
    await page.goForward();await page.waitForURL(hub);
@@ -41,23 +40,23 @@ let stage='launch';
   assert.equal(await page.locator('#managementManufacturer,#managementLanguage,#managementArchived,#recordsImportLink').count(),0);
   assert.equal(await page.locator('[data-kind=manufacturers]').count(),0);
   await page.locator('#recordsDetail [data-manage=edit][data-kind=products]').click();await page.locator('#recordEditForm').waitFor();assert(await page.locator('[name=reason]').isVisible());await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.sfi-records-reminders').getAttribute('open'),null);
+  assert.equal(await page.locator('#recordsDetail details').count(),0);await page.locator('#recordsMore').click();await page.locator('#recordsInspector[open]').waitFor();await page.locator('#recordTab-sources').click();assert(await page.locator('#recordPane-sources').isVisible());await page.keyboard.press('Escape');
   stage='global language and theme preferences';await page.goto(origin+'/settings/');await page.locator('#pref-language').selectOption('es');
   await page.goto(hub);assert.equal(await page.locator('#managementHeading').textContent(),'Gestión de fabricantes');
-  await page.locator('.sfi-manufacturer-nav .ocs__btn').first().focus();await page.keyboard.press('Tab');assert.equal(await page.locator('.sfi-manufacturer-nav .ocs__btn').nth(1).evaluate(el=>el===document.activeElement),true);
+  await page.locator('.sfi-hub-card').first().focus();await page.keyboard.press('Tab');assert.equal(await page.locator('.sfi-hub-card').nth(1).evaluate(el=>el===document.activeElement),true);
   for(const theme of ['Light','Midnight']){await page.evaluate(theme=>SitePreferences.applyPreferences({...SitePreferences.PRESETS[theme],language:'es'}),theme);for(const width of [1366,390]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await visibleButtons());}}
   for(const [name,path,ready] of routes){
    await page.goto(origin+path);await page.locator(ready).waitFor();
-   assert.equal(await page.locator('.sfi-manufacturer-nav a[href="/sfi-manufacturer-records/"]').textContent(),'Panel de fabricantes');
+   assert.equal(await page.locator('.sfi-manufacturer-nav a').textContent(),'Volver');
    for(const theme of ['Light','Midnight']){
     await page.evaluate(theme=>SitePreferences.applyPreferences({...SitePreferences.PRESETS[theme],language:'es'}),theme);
-    for(const width of [1366,390]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await visibleButtons());}
+    for(const width of [1366,390]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.locator('.sfi-manufacturer-nav a').isVisible());}
    }
   }
   stage='live language changes remain local';await page.goto(origin+'/sfi-manufacturer-accounts/');await page.locator('#managementToolbar:not([hidden])').waitFor();await page.evaluate(()=>SitePreferences.applyLanguage('en'));assert.equal(await page.locator('#accessHeading').textContent(),'Manufacturer Accounts');assert.equal(await page.locator('#accessLanguage').count(),0);
   assert.equal(await page.locator('#google-translate-script').count(),0);
   assert.deepEqual(mutations,[]);assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',hubViewRequests:hubRequests.length,liveMutations:mutations.length,pageErrors:errors.length,checks:['lazy hub','four OCS buttons','direct URLs and Back/Forward','independent manufacturer controls','compact archived filter','staff audit','contextual product editor','global English/Spanish preferences','all views desktop/mobile light/dark','keyboard dialog and Escape']}));
+  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',hubViewRequests:hubRequests.length,liveMutations:mutations.length,pageErrors:errors.length,checks:['lazy hub','four OCS workspace cards','direct URLs and Back/Forward','independent manufacturer controls','compact archived filter','staff audit','contextual product editor','global English/Spanish preferences','all views desktop/mobile light/dark','keyboard dialog and Escape']}));
  }catch(error){console.log(JSON.stringify({pass:false,stage,type:error.constructor.name}));process.exitCode=1;}
  finally{await browser.close();}
 })();

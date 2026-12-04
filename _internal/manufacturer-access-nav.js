@@ -10,7 +10,8 @@
     const p=authenticated?user?.manufacturer_access:null;
     const card=document.getElementById('staffManufacturerCard');if(card)card.hidden=!p?.staff;
     const show=(id,label)=>{const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=UI.t(label);}};
-    if(p?.staff){for(const [id,label] of [['accountManufacturerDashboard','Manufacturer Dashboard'],['accountManufacturerAccounts','Manufacturer Accounts'],['accountImports','Import Records'],['accountImportHistory','Import History']])show(id,label);}
+    const header=document.getElementById('navManufacturerRecords');if(header)header.hidden=!p?.staff;
+    if(p?.staff){}
     else if(p?.can_view){for(const [id,label] of [['accountMyManufacturer','My Manufacturer'],['accountMyProducts','My Products and Test Records'],['accountMyExpirations','Upcoming Expirations']])show(id,label);}
     else if(p){show('accountManufacturerAccess','Manufacturer Access Request');show('accountManufacturerStatus','Request Status');}
     for(const id of ['profileManufacturerAccess','adminManufacturerAccounts']){const el=document.getElementById(id);if(el)el.hidden=!p||(id==='adminManufacturerAccounts'&&!p.staff);}

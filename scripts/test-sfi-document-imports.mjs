@@ -7,6 +7,7 @@ const original=JSON.parse(read('scripts/fixtures/fictional-import-review.json'))
 const tick=ms=>new Promise(r=>setTimeout(r,ms));
 async function view({guest=false,history=false,ready=false,pending=false,open=true,payload=original}={}){
  const dom=new JSDOM(read('_internal/'+(history?'manufacturer-import-history.md':'manufacturer-imports.md')),{url:'http://localhost:4500/'+(history?'sfi-import-history/':'sfi-import-records/'),runScripts:'outside-only'}),w=dom.window;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  w.CSS={escape:s=>s.replace(/[^a-zA-Z0-9_-]/g,'\\$&')};w.confirm=()=>true;w.SFI_API_BASE='http://localhost:8605';
  const messages=[],requests=[];w.BroadcastChannel=class{postMessage(value){messages.push(value);}};
  w.SFIAuth={snapshot:()=>({state:guest?'guest':'authenticated'}),refresh:async()=>({uid:'fictional'})};
@@ -52,7 +53,7 @@ test('editable tables show source references, shared-report decisions and valida
   h.d.querySelector('[data-issue-group="document"]').click();assert.equal(h.d.activeElement.id,'importAcceptFlags');
   assert.equal(h.d.querySelectorAll('[data-group="associations"][data-field="confirmed"]').length,3);
   assert.match(h.d.getElementById('importPanel-tests').textContent,/2 products.*2 tests/s);
-  assert.ok(h.d.querySelector('[data-field="source_refs"]'));assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
+  h.d.querySelector('[data-view-source]').click();assert.equal(h.d.querySelector('#importSourceReview').open,true);assert.match(h.d.querySelector('#importPanel-source').textContent,/Download original document/);assert.doesNotMatch(h.d.querySelector('#importPanel-source').textContent,/Original extracted proposal|Recent review changes/);h.d.querySelector('#importSourceClose').click();assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
   for(const r of h.requests){assert.equal(r.options.credentials,'include');assert.equal(r.options.cache,'no-store');}
  }finally{h.close();}
 });
@@ -115,7 +116,7 @@ test('initial upload shows only pending items and does not fetch a full review u
   h.d.querySelector('#importQueue [data-open]').click();await tick(20);
   assert.equal(h.d.querySelector('#importMain').hidden,false);
   assert.equal(h.d.querySelector('#importReviewSections').hidden,true);
-  assert.equal(h.d.querySelector('#importContinue').textContent,'Review extracted information');
+  assert.equal(h.d.querySelector('#importContinue').textContent,'Review records');
  }finally{h.close();}
 });
 test('unresolved validation blocks the confirmation stage and opens the issues section',async()=>{
@@ -128,4 +129,19 @@ test('unresolved validation blocks the confirmation stage and opens the issues s
   assert.equal(h.d.getElementById('importConfirm').hidden,true);
   assert.equal(h.requests.some(r=>r.url.endsWith('/confirm')),false);
  }finally{h.close();}
+});
+
+
+test('Resolve Issues hides completed record groups and Back restores their editable values',async()=>{
+ const payload=JSON.parse(JSON.stringify(original));payload.validation.issues=[{group:'document',key:'source',message:'Review source flags.'}];
+ const h=await view({payload});try{const before=h.d.querySelector('[data-group=products][data-field=name]').value;h.d.getElementById('importContinue').click();await tick(20);
+  for(const id of ['importIdentity','importSection-products','importSection-tests','importSection-associations'])assert.equal(h.d.getElementById(id).hidden,true,id);
+  assert.equal(h.d.getElementById('importAcknowledgements').hidden,false);h.d.getElementById('importBack').click();await tick(20);assert.equal(h.d.getElementById('importSection-products').hidden,false);assert.equal(h.d.querySelector('[data-group=products][data-field=name]').value,before);
+ }finally{h.close();}
+});
+
+
+test('source review keeps human-readable previous values, corrected values, staff and timestamps',async()=>{
+ const payload=JSON.parse(JSON.stringify(original));payload.events=[{action:'review_saved',staff_id:7,at:'2026-12-03T01:02:03Z',changes:{changes:[{group:'products',key:payload.plan.products[0].key,field:'description',before:'Synthetic original description',after:'Synthetic correction'},{group:'products',key:payload.plan.products[0].key,field:'resolution',before:{action:'new'},after:{action:'correct',note:'Synthetic reviewed reason'}}]}}];
+ const h=await view({payload});try{h.d.querySelector('[data-view-source]').click();const text=h.d.getElementById('importPanel-source').textContent;for(const value of ['Synthetic original description','Synthetic correction','Synthetic reviewed reason','Staff #7','2026-12-03T01:02:03Z','Before','After'])assert(text.includes(value),value);assert.doesNotMatch(text,/Original extracted proposal|Recent review changes|target_id|keep_existing/);}finally{h.close();}
 });
