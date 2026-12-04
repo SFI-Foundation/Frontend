@@ -36,6 +36,7 @@ sfi_api_base: ""
 # Confidential administrative output requires development mode and explicit opt-in.
 sfi_private_manufacturers: false
 sfi_document_imports: false
+sfi_manufacturer_accounts: false
 
 
 # Exclude private sources, automated fixtures and development tools from publication.

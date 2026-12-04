@@ -52,3 +52,12 @@ raise 'Public sources unexpectedly exposed' unless watcher.ignores({'sfi_private
 ENV['JEKYLL_ENV'] = 'production'
 raise 'Production watcher enabled private input' unless watcher.ignores({'sfi_private_manufacturers' => true}).any? { |p| p.match?('_internal/manufacturer-imports.js') }
 puts 'PASS: private source watching is opt-in and independent of retired demonstrations'
+
+ENV['JEKYLL_ENV'] = 'development'
+[nil, 'true', 1].each { |value| reject.call(config.merge('sfi_manufacturer_accounts' => value)) }
+reject.call({'sfi_manufacturer_accounts' => true})
+ENV['JEKYLL_ENV'] = 'production'; reject.call(config.merge('sfi_manufacturer_accounts' => true))
+ENV['JEKYLL_ENV'] = 'development'
+accounts = site.call(config.merge('sfi_manufacturer_accounts' => true)); gate.generate(accounts)
+raise 'Private account pages missing' unless accounts.pages.length == 6 && accounts.static_files.length == 8
+puts 'PASS: manufacturer account scaffolds/controllers are strictly gated and production opt-in is rejected'

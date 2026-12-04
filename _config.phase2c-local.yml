@@ -1,0 +1,5 @@
+# Explicit localhost development only; production opt-in is rejected.
+sfi_private_manufacturers: true
+sfi_document_imports: true
+sfi_manufacturer_accounts: true
+sfi_api_base: "http://localhost:8605"

@@ -295,3 +295,6 @@ fixture protocol or use it as a production service.
 
 Phase 2B local Word upload, staged review, history and verification instructions:
 [Administrative document imports](docs/sfi-phase2b-document-imports.md).
+
+Phase 2C local manufacturer accounts, approval permissions and organization-scoped portal:
+[Manufacturer account access](docs/sfi-phase2c-manufacturer-access.md).

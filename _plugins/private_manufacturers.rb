@@ -20,6 +20,13 @@ module SFI
         raise Jekyll::Errors::FatalException, 'sfi_private_manufacturers must be boolean'
       end
       imports = site.config.fetch('sfi_document_imports', false)
+      accounts = site.config.fetch('sfi_manufacturer_accounts', false)
+      unless [true, false].include?(accounts)
+        raise Jekyll::Errors::FatalException, 'sfi_manufacturer_accounts must be boolean'
+      end
+      if accounts && !enabled
+        raise Jekyll::Errors::FatalException, 'Manufacturer accounts require the private development configuration'
+      end
       unless [true, false].include?(imports)
         raise Jekyll::Errors::FatalException, 'sfi_document_imports must be boolean'
       end
@@ -38,6 +45,16 @@ module SFI
       page.data['sitemap'] = false
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
+      if accounts
+        ['manufacturer-access.md', 'manufacturer-accounts.md', 'manufacturer-portal.md'].each do |name|
+          page = Jekyll::Page.new(site, site.source, '_internal', name)
+          page.data['sitemap'] = false
+          site.pages << page
+        end
+        ['manufacturer-access.js', 'manufacturer-access-nav.js', 'manufacturer-access-i18n.js', 'manufacturer-access.css'].each do |name|
+          site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
+        end
+      end
       if imports
         ['manufacturer-imports.md', 'manufacturer-import-history.md'].each do |name|
           page = Jekyll::Page.new(site, site.source, '_internal', name)
