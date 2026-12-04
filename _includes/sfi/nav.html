@@ -38,7 +38,7 @@
           <a id="accountAdmin" href="{{ '/admin/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="Admin Dashboard" hidden>Admin Dashboard</a>
           {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_document_imports == true %}<a id="accountImports" href="{{ '/sfi-import-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import Records</a>{% endif %}
           {% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
-          <a id="accountManufacturerDashboard" href="{{ '/sfi-manufacturer-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Dashboard</a>
+          <a id="accountManufacturerDashboard" href="{% if site.sfi_record_management == true %}{{ '/sfi-manufacturer-management/' | relative_url }}{% else %}{{ '/sfi-manufacturer-records/' | relative_url }}{% endif %}" role="menuitem" tabindex="-1" hidden>Manufacturer Dashboard</a>
           <a id="accountManufacturerAccounts" href="{{ '/sfi-manufacturer-accounts/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Accounts</a>
           <a id="accountImportHistory" href="{{ '/sfi-import-history/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import History</a>
           <a id="accountMyManufacturer" href="{{ '/sfi-my-manufacturer/' | relative_url }}" role="menuitem" tabindex="-1" hidden>My Manufacturer</a>

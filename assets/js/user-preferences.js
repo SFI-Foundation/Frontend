@@ -728,6 +728,9 @@
      * @param {string} langCode – ISO language code, e.g. 'es', 'fr', ''
      */
     static apply(langCode) {
+      if (typeof window.CustomEvent === 'function') {
+        window.dispatchEvent(new window.CustomEvent('sfi-language-preference', { detail: { language: langCode || 'en' } }));
+      }
       // Confidential local records must never enter the external translation service.
       if (document.documentElement.dataset.sfiConfidential === 'true') return;
       document.documentElement.setAttribute('data-translate-lang', langCode);

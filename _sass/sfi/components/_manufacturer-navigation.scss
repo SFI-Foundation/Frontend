@@ -1,0 +1,28 @@
+// Reuse the OCS button API and filled-button mixin without the classroom bundle.
+.sfi-manufacturer-nav {
+  @import "open-coding/mixins/container", "open-coding/mixins/buttons";
+  @import "open-coding/elements/buttons/api";
+  --pref-bg-color: var(--sfi-surface);
+  --pref-text-color: var(--sfi-text);
+  --pref-font-family: var(--sfi-font, inherit);
+  --pref-font-size: 1rem;
+  --pref-accent-color: var(--sfi-accent, var(--sfi-blue));
+  --ui-border: var(--sfi-border);
+  --panel-mid: var(--sfi-surface2);
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  .ocs__btn.accent.fill {
+    @include emphasized-icon-button;
+    width: auto;
+    margin-left: 0;
+  }
+  .ocs__btn { box-sizing: border-box; height: auto; min-height: 44px; padding: 8px 12px; font-weight: 600; }
+  [aria-current=page] { outline: 2px solid var(--sfi-text); outline-offset: 3px; }
+  @media (max-width: 600px) {
+    .ocs__links { display: grid; width: 100%; }
+    width: 100%;
+  }
+}
+.sfi-manufacturer-hub { max-width: 760px; margin: 1rem auto; }

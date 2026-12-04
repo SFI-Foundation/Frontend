@@ -13,10 +13,13 @@ receipt; this report is included in those commits.
 
 ## Resulting behavior
 
-The existing compact Manufacturer Dashboard now supports company/contact editing,
-program enrollment management, product/model/material/variation/classification
-editing, report/laboratory/test/date/outcome management, shared report associations,
-explicit superseding references, archive/restore and record-specific change history.
+The Manufacturer Management navigation hub opens the four existing workspaces on
+demand. Manufacturer Accounts now owns company/contact editing, program enrollment
+management and general Audit History, independently of account requests. The compact
+Manufacturer Dashboard retains product/test overviews and contextual editing.
+Product/model/material/variation/classification editing, report/laboratory/test/date/
+outcome management, shared associations, superseding references, archive/restore
+and record-specific history remain available.
 The staff Audit History panel provides manufacturer/type/action/staff/UTC-date
 filters, private-body search, pagination and expandable before/after comparisons.
 
@@ -44,12 +47,12 @@ and cannot see internal history or use any staff management operation.
 
 | Check | Result |
 | --- | --- |
-| Full backend discovery | 153 passed; no failures or skips |
+| Full backend discovery | 155 passed; no failures or skips |
 | Final focused management/import discovery | 19 passed; includes two additional lifecycle/legacy-CLI cases |
 | Included MySQL 8.4 checks | 5 passed: existing catalog/access checks plus new administrative migration/Unicode/FK/audit rollback |
 | Backend configuration/PDF ingestion | 17 passed; discovery intentionally skips the separate profile runner |
 | Direct isolated profile/preferences/auth runner | 22 passed |
-| Frontend Node discovery against fresh production output | 190 passed; no failures/skips |
+| Frontend Node discovery against fresh production output | 193 passed; no failures/skips |
 | Frontend Python conversion/notebook tests | 6 passed |
 | Rendered frontend → real Flask bridges | 7 + 1 passed, live HTTP over Unix sockets |
 | Fresh production build and publication gates | Passed; default-off and forced production opt-in rejection |
@@ -60,7 +63,7 @@ and cannot see internal history or use any staff management operation.
 | Existing Phase 2C browser workflow | Passed with management enabled; registration, self-reported-role denial, staff decisions, multi-user organizations, scoped IDs, read-only enforcement and active revocation |
 | Existing importer browser workflow | Passed; actual read-only staff review/original bytes and isolated Word extraction/edit/link/atomic confirmation/idempotency/history |
 | Actual 4500/8605 Linux Chromium and Windows Edge | Passed; existing five products, editing/source UI, empty audit, bilingual labels, dark theme, mobile keyboard dialogs and pending import; zero record mutations |
-| Public search and official PDF viewer | Passed; actual PDF bytes, canvas rendering, zoom and close |
+| Public search and official PDF viewer | Search passed; current official PDF fetch times out and the proxy returns 502. Automated PDF tests pass; live canvas recheck is blocked by the external source. |
 | Actual isolated API restart | Passed; corrected records, archive/restore history, audit rows and approved/revoked/pending grants persist |
 | Source watching and reload | Passed using reversible source edits; original bytes restored |
 
@@ -136,6 +139,11 @@ empty state is intentional; no historical staff actions were invented.
 - Notification delivery remains disabled. Legacy Word converter compatibility and
   existing catalog comparison size limits remain; DOCX is the fallback for formats
   the bounded legacy converter cannot parse.
+- The current official PDF source request times out and the local proxy returns
+  502; live PDF rendering cannot be reconfirmed during this handoff. No PDF or
+  backend code changed in the navigation follow-up. Existing automated PDF checks pass.
+- Existing unrelated Jekyll duplicate-post destinations and Sass/SQLAlchemy
+  deprecation warnings remain.
 - Human website review is pending. No Phase 2D publication or deployment is authorized.
 
 ## Changed files
@@ -183,3 +191,88 @@ scripts/test-sfi-import-gates.rb
 scripts/test-sfi-record-management-browser.cjs
 scripts/test-sfi-record-management.mjs
 ```
+
+
+## Navigation follow-up verification
+
+The local interface reorganization changes frontend code only. Both branches
+remain `phase2/administrative-record-management`; the backend remains at
+`02765905d033cb965fa909ef13740fb1ec73ff9f`. Schema, API behavior, private data,
+source provenance and permissions are unchanged by this follow-up.
+
+Review starts at <http://localhost:4500/sfi-manufacturer-management/>. The hub
+has four OCS buttons and loads no workspace controllers or workspace data.
+Manufacturer Accounts has independent Manufacturer Management and Account Access
+Requests sections. Its selector, creation, management and Audit History remain
+usable when the request search is empty. The dashboard keeps product filters and
+contextual editing; manufacturer management, the duplicate import action, local
+language selector and archived-products checkbox are removed. Archived records
+are available through the compact status filter inside Manage Manufacturer.
+Secondary program/product/report lists and reminders use disclosure controls.
+
+Linux Chromium and Windows Edge both verified the real 4500/8605 pair: lazy hub,
+four correctly styled buttons, direct URLs, Back and browser Back/Forward,
+relocated controls, staff audit access, global English/Spanish preferences,
+default/light/dark themes, desktop/mobile layouts and keyboard dialogs/navigation.
+Both recorded zero workspace requests on the hub, zero live data mutations and
+zero page exceptions. Button backgrounds/text and minimum target height are
+checked as well as interaction. The OCS API and button/container mixins are
+imported narrowly under `.sfi-manufacturer-nav`; no classroom bundle is loaded.
+
+The existing isolated account-access browser suite and administrative mutation
+browser suite passed with the reorganized interface. The latter covers shared
+reports, superseding reports, stale reloads, archive/restore, association changes,
+audit comparisons and read-only manufacturer outcomes. The importer passed actual
+read-only review/original-download checks and disposable-copy upload, extraction,
+edit, duplicate-link, atomic-confirmation, idempotency and history checks. General
+regression results above reflect this follow-up: 155 backend, five included MySQL,
+193 frontend Node, six frontend Python, 17 configuration plus an intentional
+profile-discovery skip, 22 separate profile and 7 + 1 rendered Flask bridge cases.
+Production/default gates, actual compiled Sass, styles, redesign and paths pass.
+
+A new fingerprint baseline verified all 31 live tables and the uploaded document.
+The original 29-table Phase 2C/source-document baseline also remains unchanged.
+Pending imports, permissions, original source bytes and zero live audit/state
+mutations are preserved, and the live database contains no fictional accounts or
+records. Outgoing commits, working files and the production/development builds
+were scanned for actual confidential values, credentials and private artifacts;
+no findings. Build output, credentials, databases and QA evidence remain outside
+Git. The launcher and GNUmakefile adapter select the Phase 2D worktrees with
+`_config.yml,_config.phase2d-local.yml`, the existing private SQLite database and
+ports 4500/8605. A reversible hub-source edit regenerated and restored correctly.
+
+### Files changed in the navigation follow-up
+
+```text
+_includes/sfi/manufacturer-navigation.html
+_includes/sfi/nav.html
+_internal/manufacturer-access-i18n.js
+_internal/manufacturer-access-nav.js
+_internal/manufacturer-access.js
+_internal/manufacturer-accounts.md
+_internal/manufacturer-import-history.md
+_internal/manufacturer-imports.md
+_internal/manufacturer-management.md
+_internal/manufacturer-records.js
+_internal/manufacturer-records.md
+_internal/record-management-i18n.js
+_internal/record-management.css
+_internal/record-management.js
+_plugins/private_manufacturers.rb
+_sass/sfi/_main.scss
+_sass/sfi/components/_manufacturer-navigation.scss
+assets/js/user-preferences.js
+docs/sfi-phase2d-record-management.md
+docs/sfi-phase2d-verification.md
+scripts/test-sfi-administration.mjs
+scripts/test-sfi-gear-sass.mjs
+scripts/test-sfi-import-gates.rb
+scripts/test-sfi-manufacturer-access-browser.cjs
+scripts/test-sfi-manufacturer-navigation-browser.cjs
+scripts/test-sfi-manufacturer-records.mjs
+scripts/test-sfi-record-management-browser.cjs
+scripts/test-sfi-record-management.mjs
+scripts/test-sfi-sass.rb
+```
+
+Backend files changed in this follow-up: none. No push, PR, merge or deployment was performed.

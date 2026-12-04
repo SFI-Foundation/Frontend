@@ -4,8 +4,9 @@ import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const tick=()=>new Promise(r=>setTimeout(r,20));
-async function setup(){
- const dom=new JSDOM(read('_internal/manufacturer-records.md'),{url:'http://localhost:4500/sfi-manufacturer-records/',runScripts:'outside-only'}),w=dom.window,d=w.document;
+async function setup({dashboard=false,ready=true}={}){
+ const dom=new JSDOM(read('_internal/'+(dashboard?'manufacturer-records':'manufacturer-accounts')+'.md'),{url:'http://localhost:4500/sfi-manufacturer-records/',runScripts:'outside-only'}),w=dom.window,d=w.document;
+ if(!dashboard)d.querySelector('#manufacturerManagement').insertAdjacentHTML('beforeend','<div id=recordsDetail></div>');
  w.SFI_API_BASE='http://localhost:8605';w.HTMLElement.prototype.scrollIntoView=()=>{};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  let lang='en';w.SFIManufacturerUI={language:()=>lang,setLanguage:v=>{lang=v;w.dispatchEvent(new w.Event('sfi-manufacturer-language'));}};
@@ -23,7 +24,7 @@ async function setup(){
   return {ok:status===200,status,json:async()=>data};
  };
  for(const file of ['record-management-i18n.js','record-management.js'])w.eval(read('_internal/'+file));
- w.dispatchEvent(new w.CustomEvent('sfi-records-loaded',{detail:{capabilities:{record_management:true}}}));await tick();
+ if(ready)w.dispatchEvent(new w.CustomEvent(dashboard?'sfi-records-loaded':'sfi-manufacturer-staff-ready',{detail:{capabilities:{record_management:true}}}));await tick();
  return {w,d,calls,catalog,fail:()=>fail=true,close:()=>w.close()};
 }
 test('management is capability gated and clears forms/history on logout without storage',async()=>{
@@ -77,5 +78,45 @@ test('audit filters stay in POST bodies, show empty state and disable unavailabl
 });
 test('default and production output excludes all administrative editing assets',()=>{
  assert.match(read('_config.yml'),/sfi_record_management: false/);
+ if(process.env.SFI_BUILT_SITE)assert.equal(existsSync(process.env.SFI_BUILT_SITE+'/sfi-manufacturer-management'),false);
  if(process.env.SFI_BUILT_SITE)for(const name of ['record-management.js','record-management-i18n.js','record-management.css'])assert.equal(existsSync(process.env.SFI_BUILT_SITE+'/_internal/'+name),false);
+});
+
+test('accounts management waits for verified staff and works without access requests',async()=>{
+ const h=await setup({ready:false});try{
+  assert.equal(h.calls.length,0);assert.equal(h.d.querySelector('#managementToolbar').hidden,true);
+  h.w.dispatchEvent(new h.w.Event('sfi-manufacturer-staff-ready'));await tick();
+  assert.equal(h.d.querySelector('#managementToolbar').hidden,false);
+  assert.equal(h.d.querySelector('#accessContent').hidden,true);
+  h.d.querySelector('[data-manage=manufacturer]').click();await tick();
+  assert.match(h.d.querySelector('#editorBody').textContent,/Synthetic private maker/);
+  assert.equal(h.d.querySelector('#managementRecordFilter').value,'active');
+  h.w.dispatchEvent(new h.w.Event('sfi-record-access-denied'));
+  assert.equal(h.d.querySelector('#recordEditor').open,false);
+ }finally{h.close();}
+});
+test('dashboard keeps contextual editing without manufacturer controls or local preference selectors',async()=>{
+ const h=await setup({dashboard:true});try{
+  assert.equal(h.d.querySelector('#managementManufacturer'),null);
+  assert.equal(h.d.querySelector('[data-kind=manufacturers]'),null);
+  assert.equal(h.d.querySelector('#managementArchived'),null);
+  assert.equal(h.d.querySelector('#managementLanguage'),null);
+  assert.equal(h.d.querySelector('#recordsImportLink'),null);
+  h.w.SFIRecordManagement.decorate({id:2,associations:[]},{capabilities:{record_management:true}});
+  assert(h.d.querySelector('#recordsDetail [data-manage=edit][data-kind=products]'));
+ }finally{h.close();}
+});
+test('dashboard waits for the editing catalog and creates test entries in the report organization',async()=>{
+ const h=await setup({dashboard:true,ready:false});try{
+  const product={id:2,associations:[]},data={capabilities:{record_management:true}};
+  h.w.SFIRecordManagement.decorate(product,data);
+  assert.equal(h.d.querySelector('#recordsDetail [data-manage]'),null);
+  h.catalog.reports[0].manufacturer_id=2;
+  h.catalog.manufacturers.push({id:2,name:'Synthetic second organization'});
+  h.w.dispatchEvent(new h.w.CustomEvent('sfi-records-loaded',{detail:data}));await tick();
+  h.d.querySelector('#recordsDetail').innerHTML='<button data-manage="edit" data-kind="reports" data-key="1">Edit</button>';
+  h.d.querySelector('#recordsDetail button').click();await tick();
+  h.d.querySelector('[data-kind=tests][data-manage=create]').click();await tick();
+  assert.equal(h.d.querySelector('[name=report_id]').value,'1');
+ }finally{h.close();}
 });

@@ -9,7 +9,7 @@
     const authenticated=window.SFIAuth?.snapshot().state==='authenticated';
     const p=authenticated?user?.manufacturer_access:null;
     const show=(id,label)=>{const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=UI.t(label);}};
-    if(p?.staff){for(const [id,label] of [['accountManufacturerDashboard','Manufacturer Dashboard'],['accountManufacturerAccounts','Manufacturer Accounts'],['accountImports','Import Records'],['accountImportHistory','Import History']])show(id,label);}
+    if(p?.staff){for(const [id,label] of [['accountManufacturerDashboard','Manufacturer Management'],['accountManufacturerAccounts','Manufacturer Accounts'],['accountImports','Import Records'],['accountImportHistory','Import History']])show(id,label);}
     else if(p?.can_view){for(const [id,label] of [['accountMyManufacturer','My Manufacturer'],['accountMyProducts','My Products and Test Records'],['accountMyExpirations','Upcoming Expirations']])show(id,label);}
     else if(p){show('accountManufacturerAccess','Manufacturer Access Request');show('accountManufacturerStatus','Request Status');}
     for(const id of ['profileManufacturerAccess','adminManufacturerAccounts']){const el=document.getElementById(id);if(el)el.hidden=!p||(id==='adminManufacturerAccounts'&&!p.staff);}

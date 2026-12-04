@@ -15,7 +15,7 @@ const result = sass.compileString(source, { loadPaths: [path.join(root, '_sass')
 assert.ok(result.loadedUrls.some(url => url.pathname.endsWith('/pages/_gear.scss')));
 assert.ok(result.loadedUrls.some(url => url.pathname.endsWith('/pages/_admin.scss')));
 assert.ok(result.loadedUrls.every(url => !url.pathname.includes('/legacy/')));
-for (const line of result.css.split('\n')) {
+for (const line of result.css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
   if (!line.trim().endsWith('{')) continue;
   const selector = line.trim().slice(0, -1).trim();
   if (selector.startsWith('@') || /^(?:from|to|[\d.]+%)(?:,\s*(?:from|to|[\d.]+%))*$/.test(selector)) continue;

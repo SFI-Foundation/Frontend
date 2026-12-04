@@ -8,7 +8,8 @@ sfi_confidential: true
 sfi_document_imports: true
 ---
 <section id="sfiImports" class="sfi-import" data-mode="history" aria-labelledby="importHeading">
-  <header class="sfi-import-heading"><div><a class="sfi-import-back" href="{{ '/sfi-manufacturer-records/' | relative_url }}">← Manufacturer dashboard</a><h1 id="importHeading">Import history</h1><p>Your private document imports, saved reviews and results.</p></div><a class="sfi-btn sfi-btn-primary" href="{{ '/sfi-import-records/' | relative_url }}">Import records</a></header>
+  {% if site.sfi_record_management == true %}{% include sfi/manufacturer-navigation.html %}{% endif %}
+  <header class="sfi-import-heading"><div><h1 id="importHeading" data-access-text="Import History">Import History</h1><p data-access-text="Your private document imports, saved reviews and results.">Your private document imports, saved reviews and results.</p></div></header>
   <p id="importMessage" role="status" aria-live="polite">Checking staff access…</p>
   <form id="importLogin" class="sfi-import-login" hidden><label>Staff user ID<input name="uid" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="sfi-btn sfi-btn-primary" type="submit">Sign in</button></form>
   <div id="importWorkspace" hidden>

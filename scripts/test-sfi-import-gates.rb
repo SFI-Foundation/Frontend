@@ -69,5 +69,5 @@ management_config = config.merge('sfi_manufacturer_accounts' => true, 'sfi_recor
 ENV['JEKYLL_ENV'] = 'production'; reject.call(management_config)
 ENV['JEKYLL_ENV'] = 'development'
 management = site.call(management_config); gate.generate(management)
-raise 'Record management assets missing' unless management.pages.length == 6 && management.static_files.length == 11
+raise 'Record management assets missing' unless management.pages.length == 7 && management.static_files.length == 11
 puts 'PASS: record management requires private account/import flags and is never published in production'

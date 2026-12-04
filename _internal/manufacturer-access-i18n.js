@@ -1,6 +1,10 @@
 /* Local interface translations only. Confidential values never leave the browser. */
 (() => {
   const es = {
+    'Manufacturer Management':'Gestión de fabricantes','Account Access Requests':'Solicitudes de acceso a cuentas','Back':'Volver',
+    'Choose a workspace to continue.':'Elija un espacio de trabajo para continuar.',
+    'Review Word documents before adding or correcting records. Nothing is imported until you confirm.':'Revise los documentos de Word antes de añadir o corregir registros. Nada se importa hasta que lo confirme.',
+    'Your private document imports, saved reviews and results.':'Sus importaciones privadas, revisiones guardadas y resultados.',
     'Manufacturer Access Request':'Solicitud de acceso de fabricante','Manufacturer Accounts':'Cuentas de fabricantes',
     'Manufacturer Dashboard':'Panel de fabricantes','Import Records':'Importar registros','Import History':'Historial de importaciones',
     'My Manufacturer':'Mi fabricante','My Products and Test Records':'Mis productos y registros de pruebas',
@@ -69,7 +73,10 @@
     node.querySelectorAll('[data-access-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.accessAria)));
     if(document.documentElement.dataset.sfiConfidential==='true')document.querySelectorAll('#accountMenu [data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
   };
-  function setLanguage(value){language=value==='es'?'es':'en';translate();if(document.getElementById('manufacturerAccess'))document.documentElement.lang=language;window.dispatchEvent(new CustomEvent('sfi-manufacturer-language'));}
+  function setLanguage(value){language=value==='es'?'es':'en';translate();if(document.documentElement.dataset.sfiConfidential==='true')document.documentElement.lang=language;window.dispatchEvent(new CustomEvent('sfi-manufacturer-language'));}
+  window.addEventListener('sfi-language-preference',e=>setLanguage(e.detail.language));
+  window.addEventListener('storage',e=>{if(e.key==='sitePreferences'){try{setLanguage(JSON.parse(e.newValue)?.language);}catch{setLanguage('en');}}});
+  window.addEventListener('pageshow',()=>{try{setLanguage(JSON.parse(localStorage.getItem('sitePreferences'))?.language);}catch{setLanguage('en');}});
   const links=p=>p?.staff?[
     ['Manufacturer Dashboard','/sfi-manufacturer-records/'],['Manufacturer Accounts','/sfi-manufacturer-accounts/'],
     ['Import Records','/sfi-import-records/'],['Import History','/sfi-import-history/']

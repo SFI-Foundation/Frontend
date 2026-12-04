@@ -1,0 +1,9 @@
+<nav class="sfi-manufacturer-nav" aria-label="Manufacturer Management" data-access-aria="Manufacturer Management">
+  {% unless include.hub %}<a class="ocs__btn" href="{{ '/sfi-manufacturer-management/' | relative_url }}" data-access-text="Back">Back</a>{% endunless %}
+  <div class="ocs__links">
+    <a class="ocs__btn accent fill" href="{{ '/sfi-manufacturer-records/' | relative_url }}" {% if page.url == '/sfi-manufacturer-records/' %}aria-current="page"{% endif %} data-access-text="Manufacturer Dashboard">Manufacturer Dashboard</a>
+    <a class="ocs__btn accent fill" href="{{ '/sfi-manufacturer-accounts/' | relative_url }}" {% if page.url == '/sfi-manufacturer-accounts/' %}aria-current="page"{% endif %} data-access-text="Manufacturer Accounts">Manufacturer Accounts</a>
+    <a class="ocs__btn accent fill" href="{{ '/sfi-import-records/' | relative_url }}" {% if page.url == '/sfi-import-records/' %}aria-current="page"{% endif %} data-access-text="Import Records">Import Records</a>
+    <a class="ocs__btn accent fill" href="{{ '/sfi-import-history/' | relative_url }}" {% if page.url == '/sfi-import-history/' %}aria-current="page"{% endif %} data-access-text="Import History">Import History</a>
+  </div>
+</nav>

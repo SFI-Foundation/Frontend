@@ -53,6 +53,7 @@ module SFI
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
       if management
+        site.pages << Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-management.md')
         ['record-management.js', 'record-management-i18n.js', 'record-management.css'].each do |name|
           site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
         end

@@ -21,8 +21,8 @@
   function clearPrivate(message, loading=false) {
     data = null; selected = null;
     for (const id of ['recordsOverview','recordsModels','recordsDetail','recordsUnlinked']) $(id).replaceChildren();
-    $('recordsManufacturer').innerHTML = '<option value="">All manufacturers</option>';
-    $('recordsSpec').innerHTML = '<option value="">All programs</option>';
+    $('recordsManufacturer').innerHTML = `<option value="" data-record-text="All manufacturers">${escape(t('All manufacturers'))}</option>`;
+    $('recordsSpec').innerHTML = `<option value="" data-record-text="All programs">${escape(t('All programs'))}</option>`;
     if(!loading)for(const id of ['recordsSearch','recordsStatus'])$(id).value='';
     for(const id of ['recordsCount','recordsUnlinkedCount','recordsAsOf'])$(id).textContent='';
     $('recordsContent').hidden = true;
@@ -51,7 +51,7 @@
       if (!uniqueReminders.has(key)) uniqueReminders.set(key, test);
     }
     detail.innerHTML = `<h2 id="recordsProductHeading">${escape(product.name)}</h2><p class="sfi-records-spec">${escape(manufacturer(product.manufacturer_id))} · SFI ${escape(product.specification)} · ${product.classifications.length ? product.classifications.map(escape).join(' / ') : t('Classification missing')}</p><p class="sfi-records-review">${escape(t(product.identity_status==='confirmed'?'Model identifier confirmed':'Model identifier unconfirmed'))} · ${escape(t('Program status'))}: ${escape(t(({unconfirmed:'Unconfirmed',participating:'Participating',inactive:'Inactive'})[product.enrollment_status]||'Unconfirmed'))}</p><details class="sfi-records-disclosure"><summary>${escape(t('Product description & variations'))}</summary><p class="sfi-records-source">${escape(product.description)}</p>${product.variations.length ? `<ul>${product.variations.map(v => `<li>${escape(v)}</li>`).join('')}</ul>` : '<p>Materials and variations missing / unconfirmed.</p>'}<p class="sfi-records-summary">Imported ${escape(product.imported_at)} · Modified ${escape(product.modified_at)}</p></details>${testTable(tests)}
-      <section class="sfi-records-reminders"><h3>${escape(t('Expiration reminder previews'))}</h3>${uniqueReminders.size ? [...uniqueReminders.values()].map(test => `<details class="sfi-records-disclosure"><summary>${escape(test.report_number || 'Report number missing')} · ${escape(test.expiration_date)}${test.shared ? ' · Shared report' : ''}</summary><p class="sfi-records-review">Delivery disabled · Dates ${escape(t(test.date_state==='confirmed'?'staff confirmed':test.date_state==='source_stated'?'as stated':'require confirmation'))}</p>${test.reminders.map(r => `<details><summary>${escape(r.label)} · <time datetime="${escape(r.date)}">${escape(r.date)}</time></summary><p>Manufacturer retesting reminder for report ${escape(test.report_number || '(missing)')}, expiration ${escape(test.expiration_date)}.</p><p>Affected product models: ${test.affected_models.map(p => escape(p.name)).join('; ')}.</p></details>`).join('')}</details>`).join('') : '<p>No confirmed expiration date with confirmed product coverage.</p>'}</section>
+      <details class="sfi-records-reminders sfi-records-disclosure"><summary>${escape(t('Expiration reminder previews'))}</summary>${uniqueReminders.size ? [...uniqueReminders.values()].map(test => `<details class="sfi-records-disclosure"><summary>${escape(test.report_number || 'Report number missing')} · ${escape(test.expiration_date)}${test.shared ? ' · Shared report' : ''}</summary><p class="sfi-records-review">Delivery disabled · Dates ${escape(t(test.date_state==='confirmed'?'staff confirmed':test.date_state==='source_stated'?'as stated':'require confirmation'))}</p>${test.reminders.map(r => `<details><summary>${escape(r.label)} · <time datetime="${escape(r.date)}">${escape(r.date)}</time></summary><p>Manufacturer retesting reminder for report ${escape(test.report_number || '(missing)')}, expiration ${escape(test.expiration_date)}.</p><p>Affected product models: ${test.affected_models.map(p => escape(p.name)).join('; ')}.</p></details>`).join('')}</details>`).join('') : '<p>No confirmed expiration date with confirmed product coverage.</p>'}</details>
       <details class="sfi-records-disclosure"><summary>${escape(t('Source references & interpretation review'))}</summary>${tests.map(t => `<h3>${escape(t.report_number || 'Report number missing')}</h3><p class="sfi-records-source">${escape(t.description)}</p><ul>${t.review.map(w => `<li>${escape(w)}</li>`).join('')}</ul><p>${t.sources.map(s => `${escape(s.reference)} · table ${s.table}, row ${s.row}`).join('<br>')}</p>`).join('')}<p>${escape(t('Only explicitly recorded outcomes and enrollments are confirmed. Required-test completeness is not inferred.'))}</p></details>`;
   }
   function render() {
@@ -91,10 +91,10 @@
       $('recordsLogin').hidden = true; $('recordsContent').hidden = false;
       $('recordsMessage').textContent = '';
       const labels = {manufacturers:'Manufacturers',models:'Product models',reports:'Test reports',expiring_soon:'Expiring soon',elapsed:'Elapsed dates'};
-      $('recordsOverview').innerHTML = Object.entries(labels).map(([k,label]) => `<div><dt>${label}</dt><dd>${data.overview[k]}</dd></div>`).join('');
+      $('recordsOverview').innerHTML = Object.entries(labels).map(([k,label]) => `<div><dt data-record-text="${label}">${escape(t(label))}</dt><dd>${data.overview[k]}</dd></div>`).join('');
       $('recordsAsOf').textContent = `As of ${data.as_of}${data.timezone ? ` (${data.timezone})` : ""}. ${data.date_note}`;
-      $('recordsManufacturer').innerHTML = '<option value="">All manufacturers</option>'+data.manufacturers.map(m => `<option value="${m.id}">${escape(m.name)}</option>`).join('');
-      $('recordsSpec').innerHTML = '<option value="">All programs</option>'+[...new Set(data.products.map(p => p.specification))].map(s => `<option>${escape(s)}</option>`).join('');
+      $('recordsManufacturer').innerHTML = `<option value="" data-record-text="All manufacturers">${escape(t('All manufacturers'))}</option>`+data.manufacturers.map(m => `<option value="${m.id}">${escape(m.name)}</option>`).join('');
+      $('recordsSpec').innerHTML = `<option value="" data-record-text="All programs">${escape(t('All programs'))}</option>`+[...new Set(data.products.map(p => p.specification))].map(s => `<option>${escape(s)}</option>`).join('');
       if(previous){selected=previous.selected;filters.forEach((id,i)=>$(id).value=previous.filters[i]);}
       render();
       window.dispatchEvent(new CustomEvent('sfi-records-loaded',{detail:data}));

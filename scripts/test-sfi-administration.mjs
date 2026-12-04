@@ -24,7 +24,7 @@ test('an empty authorized dashboard stays empty and provides administrative next
  const data={as_of:'2026-12-03',timezone:'America/Los_Angeles',date_note:'Dates only',overview:{manufacturers:0,models:0,reports:0,expiring_soon:0,elapsed:0},manufacturers:[],products:[],tests:[],unassociated_tests:[],capabilities:{document_imports:true}};
  w.SFI_API_BASE='http://localhost:8605';w.fetch=async()=>({ok:true,status:200,json:async()=>data});
  try{w.eval(read('_internal/manufacturer-records.js'));await tick();const d=w.document;
-  assert.equal(d.querySelectorAll('#recordsModels button').length,0);assert.match(d.querySelector('#recordsModels').textContent,/No product models have been imported/);assert.match(d.querySelector('#recordsDetail').textContent,/Upload a Word document/);assert.match(d.querySelector('#recordsUnlinked').textContent,/No test associations require review/);assert.equal(d.querySelector('#recordsImportLink').hidden,false);assert.equal(w.localStorage.length,0);
+  assert.equal(d.querySelectorAll('#recordsModels button').length,0);assert.match(d.querySelector('#recordsModels').textContent,/No product models have been imported/);assert.match(d.querySelector('#recordsDetail').textContent,/Upload a Word document/);assert.match(d.querySelector('#recordsUnlinked').textContent,/No test associations require review/);assert.equal(d.querySelector('#recordsImportLink'),null);assert.match(read('_includes/sfi/manufacturer-navigation.html'),/sfi-import-records/);assert.equal(w.localStorage.length,0);
  }finally{w.close();}
 });
 test('empty import queue and history do not inject sample files or records',async()=>{

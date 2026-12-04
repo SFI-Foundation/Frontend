@@ -146,13 +146,26 @@ by server event ID. Search values stay in POST bodies, outside URLs.
 
 ## Local interface and verification
 
-Open <http://localhost:4500/sfi-manufacturer-records/> and sign in with the existing
-private staff credentials. The compact product/detail layout is retained. Use
-Add Manufacturer or Manage Manufacturer for company/program/product/report work;
-product details provide Edit Product, association management and change history.
-Report details provide test editing, superseding references and shared-impact
-confirmation. Audit History stays on this page, with filters and expandable
-before/after comparisons. No additional standalone administration page is needed.
+Open <http://localhost:4500/sfi-manufacturer-management/> and sign in with the
+existing private staff credentials. This compact hub contains four OCS buttons
+and does not load view controllers or fetch manufacturers, account requests,
+imports or record history. Each workspace keeps its existing direct URL and has
+a Back button to the hub; native browser Back/Forward navigation is preserved.
+
+Manufacturer Accounts separates Manufacturer Management from Account Access
+Requests. The manufacturer selector, Add Manufacturer, Manage Manufacturer and
+Audit History work independently of request results. Manage Manufacturer uses
+one modal with collapsed program/product/report lists and a compact
+Active/Archived/All record filter. Record editors replace that modal's content.
+
+The dashboard retains compact statistics, product filters, models, selected
+product details and the test table. Editing and history actions remain contextual;
+report management, expiration reminders and source information are expandable.
+The duplicate import action, management toolbar, local language selector and
+archived-products checkbox are removed. Global website language preferences
+drive local English/Spanish interface labels without external translation of
+confidential values. Record-specific history remains available on the dashboard;
+the general Audit History entry is in Manufacturer Accounts.
 
 The interface uses local English/Spanish labels and existing theme/accent tokens,
 native modal keyboard behavior, visible focus, responsive layouts and explicit
@@ -175,5 +188,13 @@ exercise synthetic records/files in disposable databases only. The existing
 on 8615. Pass its `browser-config.json` through `SFI_ACCESS_TEST_CONFIGURATION` to
 the frontend's `scripts/test-sfi-record-management-browser.cjs`; it refuses other
 API targets. Never run mutation verification against the review database.
+
+The read-only navigation browser runner is
+`scripts/test-sfi-manufacturer-navigation-browser.cjs`. Set
+`SFI_NAV_STAFF_CONFIGURATION` to the private staff-credentials JSON,
+`PLAYWRIGHT_MODULE` to the installed Playwright package and `CHROME_PATH` to
+Chromium or Windows Edge. It checks lazy loading, direct routes, button styling,
+Back/Forward, relocated management/audit controls, global language preferences,
+themes, mobile layouts and keyboard access, and asserts zero live mutations.
 
 Final results and changed-file inventory: [Phase 2D verification](sfi-phase2d-verification.md). No push, PR, merge or deployment is authorized before localhost review.

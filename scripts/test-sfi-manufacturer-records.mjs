@@ -59,7 +59,8 @@ test('confidential language guard blocks external translation and public transla
   const dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url:'http://localhost:4500/',runScripts:'outside-only'}),w=dom.window;
   w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
   if(confidential)w.document.documentElement.dataset.sfiConfidential='true';
-  w.eval(engine);w.SitePreferences.applyLanguage('es');
+  let language;w.addEventListener('sfi-language-preference',e=>language=e.detail.language);
+  w.eval(engine);w.SitePreferences.applyLanguage('es');assert.equal(language,'es');
   assert.equal(Boolean(w.document.querySelector('#google-translate-script')),!confidential);
   w.SitePreferences.applyPreferences({...w.SitePreferences.PRESETS.Midnight,language:'es'});
   assert.equal(w.document.documentElement.style.getPropertyValue('--pref-bg-color'),w.SitePreferences.PRESETS.Midnight.bg);

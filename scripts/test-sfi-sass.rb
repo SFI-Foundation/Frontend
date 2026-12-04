@@ -25,7 +25,12 @@ if missing.include?(optional)
   missing -= [optional]
 end
 abort "FAIL: Unused SFI partials: #{missing.join(', ')}" unless missing.empty?
-unexpected = loaded - partials - [entry]
+# Only the canonical OCS button API and its two mixins are shared with SFI.
+# Their emitted selectors must still pass the scope checks below.
+shared_buttons = %w[mixins/_container.scss mixins/_buttons.scss elements/buttons/_api.scss].map do |file|
+  root.join("_sass/open-coding", file).realpath
+end
+unexpected = loaded - partials - shared_buttons - [entry]
 abort "FAIL: Non-SFI imports: #{unexpected.join(', ')}" unless unexpected.empty?
 
 # Jekyll appends a source-map comment; it must otherwise ship this exact CSS.
@@ -44,7 +49,7 @@ end
 
 # Every expanded rule must remain scoped. At-rules and keyframe steps are
 # exempt; selector lines within media queries retain the .sfi-site prefix.
-result.css.each_line do |line|
+result.css.gsub(%r{/\*.*?\*/}m, "").each_line do |line|
   next unless line.include?("{")
   selector = line.strip.sub(/\s*\{\s*$/, "")
   next if selector.start_with?("@") || selector.match?(/\A(?:from|to|\d+(?:\.\d+)?%)(?:,\s*\d+(?:\.\d+)?%)*\z/)

@@ -1,6 +1,9 @@
 /* Local UI labels only. Confidential values are never sent to a translation service. */
 (() => {
   const es={
+    'Manage test reports':'Gestionar informes de pruebas','Filter products by manufacturer':'Filtrar productos por fabricante','Clear filters':'Borrar filtros','Search products':'Buscar productos','Expiration status':'Estado de vencimiento','Staff user ID':'Identificador de personal','Password':'Contraseña','Sign in':'Iniciar sesión',
+    'Record status':'Estado del registro','All records':'Todos los registros',
+    'Reminder delivery is disabled until SFI confirms its notification policy.':'El envío de recordatorios está desactivado hasta que SFI confirme su política de notificaciones.',
     'Administrative records':'Registros administrativos','Manufacturer Dashboard':'Panel de fabricantes',
     'Language':'Idioma','Add Manufacturer':'Añadir fabricante','Edit Manufacturer':'Editar fabricante','Manage Manufacturer':'Gestionar fabricante',
     'Add Product':'Añadir producto','Edit Product':'Editar producto','Add Test Report':'Añadir informe de prueba','Edit Test Report':'Editar informe de prueba',

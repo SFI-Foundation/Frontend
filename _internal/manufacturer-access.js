@@ -36,12 +36,12 @@
   }
   function error(e){
     if(e.stale)return;
-    if(e.status===401||e.status===403){clear();state('unauthorized',e.message);}
+    if(e.status===401||e.status===403){window.dispatchEvent(new Event('sfi-record-access-denied'));clear();state('unauthorized',e.message);}
     else if(e.status===400||e.status===409)state('authorized',e.message);
     else {clear();$('accessGate').hidden=true;state('error',e.status?e.message:'The service could not be reached. Try again.');}
   }
   function sidebar(){
-    const nav=$('accessSidebar');nav.replaceChildren();
+    const nav=$('accessSidebar');if(!nav)return;nav.replaceChildren();
     for(const [text,url] of [...UI.links(permissions),['My Profile','/sfi-profile/'],['Preferences','/settings/']]){const a=document.createElement('a');a.href=url;a.textContent=t(text);nav.append(a);}
   }
   function history(events){return events?.length?'<ol>'+events.map(e=>`<li>${E(label(e.action))} · <time>${E(e.at)}</time>${e.actor?' · '+E(e.actor):''}${e.reason?'<p>'+E(e.reason)+'</p>':''}</li>`).join('')+'</ol>':`<p>${E(t('No history yet.'))}</p>`;}
@@ -107,19 +107,21 @@
     if(loading){reloadPending=true;return;}loading=true;const ticket=generation;
     try{
       state('loading','Checking access…');$('accessGate').hidden=true;const data=await request('/manufacturer-access');if(ticket!==generation)return;
-      permissions=data.permissions;own=data.access;
+      permissions=data.permissions;own=data.access;root.dataset.staffReady=String(!!permissions.staff);
+      if(view==='staff'&&!permissions.staff)window.dispatchEvent(new Event('sfi-record-access-denied'));
       if((view==='staff'&&!permissions.staff)||(view==='portal'&&!permissions.can_view)){clear();state('unauthorized',view==='staff'?'Authorized SFI staff access is required.':'Approved manufacturer access is required.');return;}
       if(view==='request'){
         if(!own){const profile=window.SFIAuth?.snapshot().user?.preferences;for(const [field,value] of [['company_name',profile?.organization_name],['position',profile?.job_title]])if(value)$('accessRequestForm').elements[field].value=value;}
         renderRequest(!!own);
       }else if(view==='staff'){
+        window.dispatchEvent(new CustomEvent('sfi-manufacturer-staff-ready'));
         organizations=(await request('/manufacturer-accounts/organizations')).items;await searchAccounts();renderDetail();
       }else{portal=await request('/manufacturer-portal');renderPortal();}
       if(ticket!==generation)return;sidebar();$('accessContent').hidden=false;$('accessGate').hidden=true;state('authorized','');UI.translate(root);
     }catch(e){error(e);}finally{loading=false;if(reloadPending){reloadPending=false;load();}}
   }
-  $('accessLanguage').value=UI.language();UI.translate(root);
-  $('accessLanguage').addEventListener('change',e=>UI.setLanguage(e.target.value));
+  if($('accessLanguage'))$('accessLanguage').value=UI.language();UI.translate(root);
+  $('accessLanguage')?.addEventListener('change',e=>UI.setLanguage(e.target.value));
   window.addEventListener('sfi-manufacturer-language',()=>{sidebar();if(view==='request')renderRequest();if(view==='staff'){renderResults();renderDetail(true);}if(view==='portal')renderPortal();});
   $('accessRetry').addEventListener('click',()=>{clear();load();});
   $('accessRequestForm')?.addEventListener('submit',async e=>{
