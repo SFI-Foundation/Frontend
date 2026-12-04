@@ -37,16 +37,25 @@ let stage='launch';
   const response=p.waitForResponse(r=>r.url().includes('/decision')&&r.request().method()==='POST');
   await p.getByRole('button',{name:action,exact:true}).click();const r=await response;assert.equal(r.status(),200);await p.waitForFunction(()=>document.querySelector('#accessMessage').textContent==='Decision saved.');return r.json();
  }
+ async function checkFilters(expectedApproved){
+  const p=sessions.staff.page;await p.goto(frontend+'/sfi-manufacturer-accounts/');await p.locator('#accessContent:not([hidden])').waitFor();
+  await p.locator('#accessQuery').fill('no-accounts-with-this-filter');await p.locator('#accessSearch button').click();await p.waitForFunction(()=>document.querySelector('#accessEmpty').textContent==='No accounts match your filters'&&!document.querySelector('#accessEmpty').hidden);
+  assert.equal(await p.locator('#accessDetail').isVisible(),false);assert(await p.locator('#accessPrevious').isDisabled());assert(await p.locator('#accessNext').isDisabled());assert.equal(await p.locator('#accessMessage').textContent(),'');
+  await p.locator('#accessQuery').fill('');await p.locator('#accessFilter').selectOption('approved');await p.waitForFunction(count=>document.querySelectorAll('#accessResults button').length===count&&document.querySelector('#manufacturerAccess').dataset.accessState==='authorized',expectedApproved);
+ }
  try{
   stage='guest';const guest=await browser.newPage();await guest.goto(frontend+'/sfi-manufacturer-access/');await guest.locator('#accessGate:not([hidden])').waitFor();assert.equal(await guest.locator('#accessContent').isVisible(),false);await guest.close();
+  stage='authorized empty accounts';const staff=await pageFor('staff');await staff.goto(frontend+'/sfi-manufacturer-accounts/');await staff.locator('#accessContent:not([hidden])').waitFor();assert.equal(await staff.locator('#accessMessage').textContent(),'');assert.equal(await staff.locator('#accessEmpty').textContent(),'No manufacturer access requests yet');assert.equal(await staff.locator('#accessDetail').isVisible(),false);assert(await staff.locator('#accessPrevious').isDisabled());assert(await staff.locator('#accessNext').isDisabled());
+  await staff.evaluate(()=>window.SFIAuth.refresh(true));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.locator('#accessLanguage').selectOption('es');assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.locator('#accessLanguage').selectOption('en');
   stage='registration and onboarding';const alice=await pageFor('alice',true);await alice.goto(frontend+'/sfi-profile/');await alice.locator('#profileContent:not([hidden])').waitFor();
   await alice.locator('#onboardingQuiz > summary').click();await alice.locator('input[name=involvement][value=manufacturer]').check();await alice.locator('input[name=involvement][value=sfi_staff]').check();await alice.locator('#pref-organization_name').fill('Unverified profile claim');await alice.locator('#pref-job_title').fill('Unverified title');await alice.locator('#preferencesSave').click();
   await alice.waitForFunction(()=>document.querySelector('#preferencesStatus').textContent.includes('saved'));
   assert.equal((await rpc(alice,'/manufacturer-portal')).status,403);assert.equal((await rpc(alice,'/manufacturer-accounts/organizations')).status,403);
   stage='pending requests';await requestFor('alice');
   for(const name of ['bob','carol','dave']){await pageFor(name,true);await requestFor(name);}
-  stage='staff accounts and administration';const staff=await pageFor('staff');await staff.goto(frontend+'/admin/');await staff.locator('#adminManufacturerAccounts:not([hidden])').waitFor();assert.equal(await staff.locator('#admMain').evaluate(e=>e.classList.contains('adm-hidden')),false);
+  stage='staff accounts and administration';await staff.goto(frontend+'/admin/');await staff.locator('#adminManufacturerAccounts:not([hidden])').waitFor();assert.equal(await staff.locator('#admMain').evaluate(e=>e.classList.contains('adm-hidden')),false);
   for(const name of ['alice','bob'])await decision(name,'Approve',configuration.manufacturers[0]);await decision('carol','Approve',configuration.manufacturers[1]);
+  stage='account search and filtering';await checkFilters(3);
   stage='manufacturer portal and isolation';const payloads={};
   for(const name of ['alice','bob','carol']){
    const p=sessions[name].page;await p.goto(frontend+'/sfi-my-manufacturer/');await p.locator('#accessContent:not([hidden])').waitFor();
@@ -66,12 +75,12 @@ let stage='launch';
   for(const width of [1366,390]){await alice.setViewportSize({width,height:900});assert(await alice.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   if(await alice.locator('#navToggle').isVisible()&&await alice.locator('#navToggle').getAttribute('aria-expanded')==='false')await alice.locator('#navToggle').click();
   await alice.locator('#accountToggle').focus();await alice.keyboard.press('ArrowDown');await alice.locator('#accountMenu').waitFor();await alice.keyboard.press('Escape');assert.equal(await alice.locator('#accountToggle').getAttribute('aria-expanded'),'false');
-  stage='active-session revocation';await decision('alice','Revoke');await alice.bringToFront();assert.equal((await rpc(alice,'/manufacturer-portal')).status,403);await alice.locator('#accessContent').waitFor({state:'hidden',timeout:15000});assert.equal(await alice.locator('#portalProducts').textContent(),'');
+  stage='active-session revocation';await decision('alice','Revoke');await alice.bringToFront();assert.equal((await rpc(alice,'/manufacturer-portal')).status,403);await alice.locator('#accessContent').waitFor({state:'hidden',timeout:15000});assert.equal(await alice.locator('#portalProducts').textContent(),'');await checkFilters(2);
   stage='rejection and resubmission';await decision('dave','Reject');const dave=sessions.dave.page;await dave.reload();await dave.waitForFunction(()=>document.querySelector('#accessStatus').textContent.includes('Rejected'));await requestFor('dave');
   stage='persistence';await sessions.bob.page.reload();await sessions.bob.page.locator('#accessContent:not([hidden])').waitFor();assert.equal((await rpc(sessions.bob.page,'/manufacturer-portal')).status,200);
   stage='logout';await sessions.carol.page.evaluate(()=>window.SFIAuth.signOut());await sessions.carol.page.locator('#accessContent').waitFor({state:'hidden'});assert.equal(await sessions.carol.page.locator('#portalCompany').textContent(),'');
   assert.equal(errors.length,0);
-  const result={pass:true,privateScreenshots:0,pageErrors:errors.length,checks:['normal registration','self-reported preferences cannot grant access','pending requests','staff administration link','staff approval/rejection','multiple users in one manufacturer','two-manufacturer identifier and API isolation','read-only records','local Spanish/English labels','dark theme','keyboard and mobile navigation','revocation during active session','resubmission','persistence','private DOM clearing on logout']};
+  const result={pass:true,privateScreenshots:0,pageErrors:errors.length,checks:['authorized empty state remains stable after session refresh and translation','empty filter states and pagination','account searching and status filtering','normal registration','self-reported preferences cannot grant access','pending requests','staff administration link','staff approval/rejection','multiple users in one manufacturer','two-manufacturer identifier and API isolation','read-only records','local Spanish/English labels','dark theme','keyboard and mobile navigation','revocation during active session','resubmission','persistence','private DOM clearing on logout']};
   fs.writeFileSync(configuration.directory+'/access-browser-result.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }catch(error){fs.writeFileSync(configuration.directory+'/browser-failure.txt',stage+'\n'+error.stack);console.log(JSON.stringify({pass:false,stage,type:error.constructor.name}));process.exitCode=1;}
  finally{await browser.close();}

@@ -7,28 +7,39 @@
   const label=s=>t(({pending:'Pending',approved:'Approved',rejected:'Rejected',revoked:'Revoked',requested:'Requested',updated:'Updated',resubmitted:'Resubmitted',approve:'Approve',reject:'Reject',revoke:'Revoke'})[s]||'No request');
   const headers={'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'};
   const base=()=>window.SFI_API_BASE+'/api/sfi/private';
-  const view=root.dataset.view;let generation=0,userId=null,permissions=null,own=null,selected=null,rows=[],organizations=[],portal=null,offset=0,total=0,loading=false,reloadPending=false;
+  const view=root.dataset.view;let generation=0,searchTicket=0,userId=null,permissions=null,own=null,selected=null,rows=[],organizations=[],portal=null,offset=0,total=0,unfilteredTotal=0,loading=false,reloadPending=false;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('sfi-manufacturer-access'):null;
   const fields=['company_name','business_email','position','verification'];
-  function message(key){$('accessMessage').textContent=t(key);}
+  function message(key){const el=$('accessMessage');el.dataset.accessText=key;el.textContent=t(key);}
+  function state(value,key){root.dataset.accessState=value;root.setAttribute('aria-busy',String(value==='loading'));message(key);}
   function clear(){
-    generation++;permissions=null;own=null;selected=null;rows=[];organizations=[];portal=null;
+    generation++;searchTicket++;permissions=null;own=null;selected=null;rows=[];organizations=[];portal=null;total=0;unfilteredTotal=0;
     $('accessContent').hidden=true;$('accessGate').hidden=false;
     for(const id of ['accessStatus','accessHistory','accessResults','accessDetail','portalCompany','portalProducts','portalExpirations','accessSidebar','accessCount'])$(id)?.replaceChildren();
     $('accessRequestForm')?.reset();if($('accessQuery'))$('accessQuery').value='';if($('portalQuery'))$('portalQuery').value='';
+    for(const id of ['accessPrevious','accessNext'])if($(id))$(id).disabled=true;
+    if($('accessEmpty'))$('accessEmpty').hidden=true;if($('accessDetail'))$('accessDetail').hidden=true;
+    state('unauthorized','Sign in with your registered account to continue.');
   }
   async function request(path,method='GET',body){
-    const ticket=generation;
-    const response=await fetch(base()+path,{method,credentials:'include',cache:'no-store',headers:method==='GET'?undefined:headers,body:body===undefined?undefined:JSON.stringify(body)});
-    const data=await response.json();if(ticket!==generation)throw Object.assign(Error('stale'),{stale:true});
-    if(!response.ok){
-      if(response.status===401||response.status===403){clear();message('Access changed. Refresh or sign in again.');}
-      const key=data.code==='self_review'?'Another staff account must review your request.':data.code==='organization'?'Select an existing manufacturer before approving.':response.status===409?'The request changed. Refresh before trying again.':response.status===400?'Check the form fields.':'Unable to load access information.';
-      throw Object.assign(Error(key),{status:response.status});
-    }
-    return data;
+    const ticket=generation,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(base()+path,{method,credentials:'include',cache:'no-store',signal:controller.signal,headers:method==='GET'?undefined:headers,body:body===undefined?undefined:JSON.stringify(body)});
+      let data;try{data=await response.json();}catch(e){if(response.ok)throw e;data={};}
+      if(ticket!==generation)throw Object.assign(Error('stale'),{stale:true});
+      if(!response.ok){
+        const key=response.status===401?'Sign in with your registered account to continue.':response.status===403?(view==='staff'?'Authorized SFI staff access is required.':'Approved manufacturer access is required.'):data.code==='self_review'?'Another staff account must review your request.':data.code==='organization'?'Select an existing manufacturer before approving.':response.status===409?'The request changed. Refresh before trying again.':response.status===400?'Check the form fields.':'Unable to load access information.';
+        throw Object.assign(Error(key),{status:response.status});
+      }
+      return data;
+    }catch(e){if(ticket!==generation)throw Object.assign(Error('stale'),{stale:true});throw e;}finally{clearTimeout(timeout);}
   }
-  function error(e){if(!e.stale)message(e.status?e.message:'The service could not be reached. Try again.');}
+  function error(e){
+    if(e.stale)return;
+    if(e.status===401||e.status===403){clear();state('unauthorized',e.message);}
+    else if(e.status===400||e.status===409)state('authorized',e.message);
+    else {clear();$('accessGate').hidden=true;state('error',e.status?e.message:'The service could not be reached. Try again.');}
+  }
   function sidebar(){
     const nav=$('accessSidebar');nav.replaceChildren();
     for(const [text,url] of [...UI.links(permissions),['My Profile','/sfi-profile/'],['Preferences','/settings/']]){const a=document.createElement('a');a.href=url;a.textContent=t(text);nav.append(a);}
@@ -45,10 +56,15 @@
   function renderResults(){
     $('accessCount').textContent=`${t('Account results')}: ${total}`;
     $('accessEmpty').hidden=rows.length!==0;
+    $('accessEmpty').dataset.accessText=unfilteredTotal===0?'No manufacturer access requests yet':'No accounts match your filters';
+    $('accessEmpty').textContent=t($('accessEmpty').dataset.accessText);
+    $('accessColumns').classList.toggle('is-empty',rows.length===0);
     $('accessResults').innerHTML=rows.map(r=>`<li><button type="button" data-account="${r.id}" aria-pressed="${selected?.id===r.id}"><strong>${E(r.company_name)}</strong><span>${E(r.user.name)} · ${E(r.business_email)}</span><span>${E(label(r.status))}</span></button></li>`).join('');
-    $('accessPrevious').disabled=offset===0;$('accessNext').disabled=offset+rows.length>=total;
+    $('accessPrevious').disabled=total===0||offset===0;$('accessNext').disabled=offset+rows.length>=total;
   }
   function renderDetail(preserve=false){
+    $('accessDetail').hidden=rows.length===0;
+    if(!rows.length){$('accessDetail').replaceChildren();return;}
     if(!selected){$('accessDetail').innerHTML=`<p>${E(t('Select an account to review.'))}</p>`;return;}
     const oldOrg=preserve?$('accessOrganization')?.value:null,oldReason=preserve?$('accessReason')?.value:null;
     const r=selected;
@@ -69,8 +85,15 @@
     });
   }
   async function searchAccounts(){
-    const data=await request('/manufacturer-accounts/search','POST',{query:$('accessQuery').value,status:$('accessFilter').value,offset});
-    rows=data.items;total=data.total;renderResults();
+    const ticket=++searchTicket;state('loading','Checking access…');
+    $('accessPrevious').disabled=true;$('accessNext').disabled=true;
+    try{
+      const data=await request('/manufacturer-accounts/search','POST',{query:$('accessQuery').value,status:$('accessFilter').value,offset});
+      if(ticket!==searchTicket)throw Object.assign(Error('stale'),{stale:true});
+      rows=data.items;total=data.total;unfilteredTotal=data.unfiltered_total??data.total;
+      if(!rows.some(row=>row.id===selected?.id))selected=null;
+      renderResults();renderDetail();state('authorized','');
+    }catch(e){if(ticket!==searchTicket)throw Object.assign(Error('stale'),{stale:true});throw e;}
   }
   const empty=key=>`<p>${E(t(key))}</p>`;
   function testTable(tests){return tests.length?`<div class="sfi-access-table" role="region" tabindex="0" aria-label="${E(t('Test records'))}"><table><caption>${E(t('Test records'))}</caption><thead><tr>${['Test type','Report','Current test','Expiration','Date status'].map(h=>'<th scope="col">'+E(t(h))+'</th>').join('')}</tr></thead><tbody>${tests.map(r=>`<tr><th scope="row">${E(r.test_type||t('Not recorded'))}</th><td>${E(r.report_number||t('Not recorded'))}${r.shared?`<details><summary>${E(t('Shared report'))}</summary><ul>${r.shared_models.map(m=>'<li>'+E(m.name)+'</li>').join('')}</ul></details>`:''}</td><td>${E(r.current_date_raw||t('Unknown date'))}</td><td>${E(r.expiration_raw||t('Unknown date'))}</td><td>${E(t(r.status))}</td></tr>`).join('')}</tbody></table></div>`:empty('No confirmed test associations.');}
@@ -83,17 +106,17 @@
   async function load(){
     if(loading){reloadPending=true;return;}loading=true;const ticket=generation;
     try{
-      message('Checking access…');const data=await request('/manufacturer-access');if(ticket!==generation)return;
+      state('loading','Checking access…');$('accessGate').hidden=true;const data=await request('/manufacturer-access');if(ticket!==generation)return;
       permissions=data.permissions;own=data.access;
-      if((view==='staff'&&!permissions.staff)||(view==='portal'&&!permissions.can_view)){clear();message(view==='staff'?'Authorized SFI staff access is required.':'Approved manufacturer access is required.');return;}
+      if((view==='staff'&&!permissions.staff)||(view==='portal'&&!permissions.can_view)){clear();state('unauthorized',view==='staff'?'Authorized SFI staff access is required.':'Approved manufacturer access is required.');return;}
       if(view==='request'){
         if(!own){const profile=window.SFIAuth?.snapshot().user?.preferences;for(const [field,value] of [['company_name',profile?.organization_name],['position',profile?.job_title]])if(value)$('accessRequestForm').elements[field].value=value;}
         renderRequest(!!own);
       }else if(view==='staff'){
         organizations=(await request('/manufacturer-accounts/organizations')).items;await searchAccounts();renderDetail();
       }else{portal=await request('/manufacturer-portal');renderPortal();}
-      if(ticket!==generation)return;sidebar();$('accessContent').hidden=false;$('accessGate').hidden=true;message('');UI.translate(root);
-    }catch(e){if(!e.stale){clear();error(e);}}finally{loading=false;if(reloadPending){reloadPending=false;load();}}
+      if(ticket!==generation)return;sidebar();$('accessContent').hidden=false;$('accessGate').hidden=true;state('authorized','');UI.translate(root);
+    }catch(e){error(e);}finally{loading=false;if(reloadPending){reloadPending=false;load();}}
   }
   $('accessLanguage').value=UI.language();UI.translate(root);
   $('accessLanguage').addEventListener('change',e=>UI.setLanguage(e.target.value));
@@ -111,7 +134,7 @@
   for(const [id,delta] of [['accessPrevious',-25],['accessNext',25]])$(id)?.addEventListener('click',()=>{offset=Math.max(0,offset+delta);selected=null;renderDetail();searchAccounts().catch(error);});
   $('portalSearch')?.addEventListener('submit',async e=>{e.preventDefault();try{portal=await request('/manufacturer-portal/search','POST',{query:$('portalQuery').value});renderPortal();}catch(failure){error(failure);}});
   window.addEventListener('sfi-session',e=>{
-    if(e.detail.state!=='authenticated'){if(['guest','loading','unavailable'].includes(e.detail.state)){userId=null;clear();message('Sign in with your registered account to continue.');}return;}
+    if(e.detail.state!=='authenticated'){if(['guest','loading','unavailable'].includes(e.detail.state)){userId=null;clear();if(e.detail.state==='loading'){$('accessGate').hidden=true;state('loading','Checking access…');}else if(e.detail.state==='unavailable'){$('accessGate').hidden=true;state('error','The service could not be reached. Try again.');}}return;}
     if(userId!==e.detail.user?.uid){userId=e.detail.user?.uid;clear();load();}
     else if(view==='portal'&&e.detail.user?.manufacturer_access?.can_view===false){clear();message('Approved manufacturer access is required.');}
   });

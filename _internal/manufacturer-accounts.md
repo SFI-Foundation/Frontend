@@ -17,8 +17,8 @@ sfi_manufacturer_access: true
       <label><span data-access-text="Status">Status</span><select id="accessFilter"><option value="" data-access-text="All statuses">All statuses</option><option value="pending" data-access-text="Pending">Pending</option><option value="approved" data-access-text="Approved">Approved</option><option value="rejected" data-access-text="Rejected">Rejected</option><option value="revoked" data-access-text="Revoked">Revoked</option></select></label>
       <button class="sfi-btn sfi-btn-primary" type="submit" data-access-text="Search">Search</button></form>
     <p id="accessCount" role="status"></p>
-    <div class="sfi-access-columns"><section aria-label="Manufacturer account results" data-access-aria="Manufacturer account results"><ul id="accessResults" class="sfi-access-list"></ul><p id="accessEmpty" hidden data-access-text="No accounts match these filters.">No accounts match these filters.</p>
-      <div class="sfi-access-actions"><button id="accessPrevious" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Previous">Previous</button><button id="accessNext" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Next">Next</button></div></section>
-      <section id="accessDetail" class="sfi-access-card" aria-label="Account review" data-access-aria="Account review" tabindex="-1"><p data-access-text="Select an account to review.">Select an account to review.</p></section></div>
+    <div id="accessColumns" class="sfi-access-columns"><section aria-label="Manufacturer account results" data-access-aria="Manufacturer account results"><ul id="accessResults" class="sfi-access-list"></ul><p id="accessEmpty" hidden data-access-text="No manufacturer access requests yet">No manufacturer access requests yet</p>
+      <div class="sfi-access-actions"><button id="accessPrevious" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Previous" disabled>Previous</button><button id="accessNext" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Next" disabled>Next</button></div></section>
+      <section id="accessDetail" class="sfi-access-card" aria-label="Account review" data-access-aria="Account review" tabindex="-1" hidden></section></div>
   </div>
 </section>

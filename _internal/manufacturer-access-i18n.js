@@ -18,6 +18,8 @@
     'Status':'Estado','All statuses':'Todos los estados','Pending':'Pendiente','Approved':'Aprobado','Rejected':'Rechazado',
     'Revoked':'Revocado','No request':'Sin solicitud','Search':'Buscar','Previous':'Anterior','Next':'Siguiente',
     'No accounts match these filters.':'Ninguna cuenta coincide con estos filtros.','Select an account to review.':'Seleccione una cuenta para revisar.',
+    'No manufacturer access requests yet':'Todavía no hay solicitudes de acceso de fabricantes',
+    'No accounts match your filters':'Ninguna cuenta coincide con sus filtros',
     'Certification records are read-only. Report presence does not establish certification or complete testing.':'Los registros de certificación son de solo lectura. Un informe no acredita certificación ni pruebas completas.',
     'Search products':'Buscar productos','Reminder delivery is disabled until SFI confirms its notification policy.':'El envío de recordatorios está desactivado hasta que SFI confirme su política de notificaciones.',
     'No manufacturer access has been requested.':'No se ha solicitado acceso de fabricante.',
