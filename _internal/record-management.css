@@ -1,0 +1,26 @@
+.sfi-records .sfi-management-toolbar,.sfi-records .sfi-management-actions,.sfi-management .sfi-management-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
+.sfi-records .sfi-management-toolbar label {flex:1 1 220px}
+.sfi-records .sfi-management-toolbar button,.sfi-records [data-manage],.sfi-management button {font:inherit;padding:8px 12px;border:1px solid var(--sfi-border);border-radius:4px;background:var(--sfi-surface2);color:var(--sfi-text);min-height:44px;cursor:pointer}
+.sfi-records button:disabled,.sfi-management button:disabled {opacity:.6;cursor:default}
+.sfi-management {color:var(--sfi-text);background:var(--sfi-surface);border:1px solid var(--sfi-border);border-radius:8px;padding:20px;overflow-wrap:anywhere;min-width:0}
+dialog.sfi-management {width:min(760px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow-y:auto}
+dialog.sfi-management::backdrop {background:rgb(0 0 0 / .55)}
+.sfi-management header {display:flex;align-items:start;justify-content:space-between;gap:12px}
+.sfi-management h2 {font-size:1.25rem;margin:0 0 12px}.sfi-management h3 {font-size:1rem;margin:12px 0}
+.sfi-management label {display:grid;gap:5px;font-size:.875rem;font-weight:600;min-width:0}
+.sfi-management input,.sfi-management select,.sfi-management textarea {box-sizing:border-box;width:100%;max-width:100%;font:inherit;border:1px solid var(--sfi-border);background:var(--sfi-surface2);color:var(--sfi-text);border-radius:4px;padding:9px;min-height:44px}
+.sfi-management input[type=checkbox] {width:22px;min-height:22px;justify-self:start}
+.sfi-management-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sfi-management-grid .is-wide {grid-column:1/-1}
+.sfi-management [role=alert] {padding:8px 0;color:var(--sfi-text);white-space:pre-wrap}
+.sfi-management :focus-visible {outline:3px solid var(--sfi-blue);outline-offset:3px}
+.sfi-management .sfi-management-impact {border-left:3px solid var(--sfi-blue);padding:10px 14px;margin:12px 0;background:var(--sfi-surface2)}
+.sfi-management details {border-bottom:1px solid var(--sfi-border);padding:10px 0}.sfi-management summary {cursor:pointer;min-height:44px}
+.sfi-management pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8125rem;max-width:100%;margin:0}
+.sfi-management table {width:100%;border-collapse:collapse;font-size:.8125rem}.sfi-management th,.sfi-management td {text-align:left;vertical-align:top;border-bottom:1px solid var(--sfi-border);padding:8px;overflow-wrap:anywhere}
+.sfi-management .sfi-management-table {overflow-x:auto;max-width:100%}
+.sfi-management .sfi-management-table table {min-width:440px;table-layout:fixed}
+.sfi-management .sfi-management-table th:first-child {width:25%}
+.sfi-management .sfi-management-status {font-size:.875rem;color:var(--sfi-text-secondary);margin:8px 0}
+.sfi-management .sfi-management-check {display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.sfi-management-grid {grid-template-columns:minmax(0,1fr)}dialog.sfi-management {padding:16px}.sfi-records .sfi-management-toolbar {align-items:stretch}.sfi-records .sfi-management-toolbar label {flex-basis:100%}}

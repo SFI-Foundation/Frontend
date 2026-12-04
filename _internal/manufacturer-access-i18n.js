@@ -43,6 +43,7 @@
     'Classifications':'Clasificaciones','Materials and variations':'Materiales y variantes',
     'Test records':'Registros de pruebas','Test type':'Tipo de prueba','Report':'Informe','Current test':'Prueba actual',
     'Expiration':'Vencimiento','Date status':'Estado de la fecha','Shared report':'Informe compartido',
+    'Outcome':'Resultado','Passed':'Superada','Failed':'No superada','Inconclusive':'No concluyente',
     'Unknown date':'Fecha desconocida','Expires today':'Vence hoy','Future date':'Fecha futura',
     'Unconfirmed':'Sin confirmar','Not recorded':'No registrado','Read-only':'Solo lectura',
     'Access changed. Refresh or sign in again.':'El acceso cambió. Actualice o inicie sesión de nuevo.',

@@ -61,3 +61,13 @@ ENV['JEKYLL_ENV'] = 'development'
 accounts = site.call(config.merge('sfi_manufacturer_accounts' => true)); gate.generate(accounts)
 raise 'Private account pages missing' unless accounts.pages.length == 6 && accounts.static_files.length == 8
 puts 'PASS: manufacturer account scaffolds/controllers are strictly gated and production opt-in is rejected'
+
+ENV['JEKYLL_ENV'] = 'development'
+[nil, 'true', 1].each { |value| reject.call(config.merge('sfi_record_management' => value)) }
+reject.call(config.merge('sfi_record_management' => true))
+management_config = config.merge('sfi_manufacturer_accounts' => true, 'sfi_record_management' => true)
+ENV['JEKYLL_ENV'] = 'production'; reject.call(management_config)
+ENV['JEKYLL_ENV'] = 'development'
+management = site.call(management_config); gate.generate(management)
+raise 'Record management assets missing' unless management.pages.length == 6 && management.static_files.length == 11
+puts 'PASS: record management requires private account/import flags and is never published in production'
