@@ -1,7 +1,7 @@
 /* Actual localhost UI. No live mutations, private screenshots, traces or private values logged. */
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const staff=JSON.parse(fs.readFileSync(process.env.SFI_NAV_STAFF_CONFIGURATION));let stage='launch';
+const staff=require('./sfi-browser-credentials.cjs')();let stage='launch';
  async function contrast(page){return page.evaluate(()=>{
   const hex=rgb=>{const n=rgb.match(/[\d.]+/g),factor=rgb.startsWith('color(')?255:1;return n&&n.length>=3?'#'+n.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(Number(v)*factor))).toString(16).padStart(2,'0')).join(''):null;};
   const failures=[];for(const el of document.querySelectorAll('main a,main button,main input,main select,main label,.opencs-nav__link')){

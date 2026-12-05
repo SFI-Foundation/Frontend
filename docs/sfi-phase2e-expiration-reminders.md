@@ -94,3 +94,24 @@ Policy is provisional: SFI/Jennifer must approve timezone, recipients, intervals
 message wording/contacts, send time/cadence, catch-up/retry and delivery policy
 before any future external delivery implementation. No production deployment,
 external mail scheduling, push or PR is part of this phase.
+
+## Existing administrator verification
+
+The private preview must explicitly select the existing administrator in its
+backend staff allowlist. Administrator permission alone does not grant access to
+confidential manufacturer or expiration records. The backend's private disabled
+login list also rejects retired identities' existing tokens and sessions; account
+rows remain available for historical audit references.
+
+`scripts/test-sfi-admin-access-browser.cjs` signs in through `/login/` and checks
+the Admin Dashboard, manufacturer hub/dashboard/accounts, importer/history, audit,
+expiration workspace and reminder tabs, including refresh persistence. It performs
+no business writes and captures no private screenshots or DOM output.
+
+For explicit local verification, set `SFI_ADMIN_ENV_FILE` to the existing private
+administrator environment file. The browser helper reads the configured identity
+in memory using Node's environment-file parser, without copying credentials into
+test files, reports, process arguments or generated assets. The existing explicit
+`SFI_NAV_STAFF_CONFIGURATION` input remains available for disposable test fixtures.
+The expiration browser suite accepts the same inputs. Use the native Windows Node
+runtime and Edge executable for Windows checks, and Linux Chromium for Linux.
