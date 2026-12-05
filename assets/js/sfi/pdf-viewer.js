@@ -107,7 +107,10 @@
    const old=renderTask;if(old){old.cancel();await old.promise.catch(()=>{});}if(!current())return;
    const base=sheet.getViewport({scale:1,rotation});const availableWidth=Math.max(100,part('body').clientWidth-32),availableHeight=Math.max(100,part('body').clientHeight-32);
    if(fit)scale=fit==='page'?Math.min(availableWidth/base.width,availableHeight/base.height):availableWidth/base.width;
-   scale=Math.max(.25,Math.min(4,scale));const ratio=Math.min(root.devicePixelRatio||1,2),viewport=sheet.getViewport({scale,rotation});
+   // Fit modes must fit narrow mobile viewports, including rotated pages with
+   // the sidebar open. Manual zoom also permits small scales so Zoom Out
+   // cannot enlarge a page that was fitted below 25%.
+   scale=fit?Math.min(4,scale):Math.max(.01,Math.min(4,scale));const ratio=Math.min(root.devicePixelRatio||1,2),viewport=sheet.getViewport({scale,rotation});
    const pixels=viewport.width*viewport.height*ratio*ratio;const outputScale=pixels>16000000?Math.sqrt(16000000/(viewport.width*viewport.height)):ratio;
    canvas.width=Math.floor(viewport.width*outputScale);canvas.height=Math.floor(viewport.height*outputScale);part('sheet').style.setProperty('--pdf-width',viewport.width+'px');part('sheet').style.setProperty('--pdf-height',viewport.height+'px');
    const task=sheet.render({canvasContext:canvas.getContext('2d'),viewport,transform:outputScale===1?null:[outputScale,0,0,outputScale,0,0]});renderTask=task;
@@ -197,7 +200,7 @@
  }
  async function fullscreen(){await checkApproval();try{if(doc.fullscreenElement){await doc.exitFullscreen();ownsFullscreen=false;}else{await doc.documentElement.requestFullscreen();ownsFullscreen=true;}}catch{status('Fullscreen is unavailable in this browser.');}}
  function action(name){
-  const actions={prev:()=>show(page-1),next:()=>show(page+1),'zoom-in':()=>{fit='';scale=Math.min(4,scale+.25);return show(page);},'zoom-out':()=>{fit='';scale=Math.max(.25,scale-.25);return show(page);},'fit-width':()=>{fit='width';return show(page);},'fit-page':()=>{fit='page';return show(page);},rotate:()=>{rotation=(rotation+90)%360;return show(page);},search:()=>togglePane('search'),thumbnails:()=>togglePane('thumbnails'),'close-pane':()=>togglePane(activePane),'previous-match':()=>jumpMatch(matchIndex-1),'next-match':()=>jumpMatch(matchIndex+1),find:search,fullscreen,download:()=>exportDocument(),print:()=>exportDocument(true),close:()=>dialog.close()};
+  const actions={prev:()=>show(page-1),next:()=>show(page+1),'zoom-in':()=>{fit='';scale=Math.min(4,scale+.25);return show(page);},'zoom-out':()=>{fit='';scale=Math.max(.01,scale-.25);return show(page);},'fit-width':()=>{fit='width';return show(page);},'fit-page':()=>{fit='page';return show(page);},rotate:()=>{rotation=(rotation+90)%360;return show(page);},search:()=>togglePane('search'),thumbnails:()=>togglePane('thumbnails'),'close-pane':()=>togglePane(activePane),'previous-match':()=>jumpMatch(matchIndex-1),'next-match':()=>jumpMatch(matchIndex+1),find:search,fullscreen,download:()=>exportDocument(),print:()=>exportDocument(true),close:()=>dialog.close()};
   if(actions[name])Promise.resolve(actions[name]()).catch(error=>{if(!error.cancelled&&!error.reported)status('Document action unavailable. Reload the specification.');});
  }
  function keyboard(event){

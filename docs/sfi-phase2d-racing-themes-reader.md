@@ -200,6 +200,41 @@ contains 26 guest-homepage PNGs, `index.html` and `theme-overview.png`.
 
 ## Complete changed-file list
 
+### Follow-up review, December 4, 2026
+
+The existing racing-theme and reader implementation was reviewed again on the
+same Phase 2D branches. A small reader correction allows Fit Width/Fit Page
+below 25% on short mobile screens; Zoom Out can no longer enlarge a page fitted
+below that scale. Automated Chromium and Windows Edge checks now also exercise
+rapid navigation, zoom, rotation, closing/reopening, and a rotated page fitted
+inside a 390 × 320 viewport. Both browsers passed without page errors.
+
+The backend administrative migration now explicitly registers its import-stage
+foreign-key model, so its MySQL verification works independently of full test
+discovery. All five MySQL checks passed using fresh disposable schemas.
+
+Repeat checks confirmed all 63 approved PDF byte/approval actions, the unchanged
+111/63/48 catalog baseline, all 26 light/dark theme combinations in both
+browsers, system mode, guest/account persistence, Spanish, keyboard and mobile
+layouts, the navigation simplification, and preservation of all 30 business
+tables. The separate guest and account preference stores remain intact. No
+publication, delivery, real-record mutation or Phase 2E work was performed.
+
+Final follow-up regression: 211 frontend Node tests with no failures/skips,
+six frontend Python checks, 165 backend checks plus all five independent MySQL
+checks, 23 isolated profile/settings checks, 17 configuration checks, seven
+profile integration checks and one gear integration check passed. The single
+configuration-discovery skip is the profile runner executed separately.
+The fresh production build, Sass/import gates, account permissions, importer,
+confidentiality scans and live data-preservation audit passed. The 26 public
+theme screenshots remain in the existing private review gallery outside Git.
+
+The frontend follow-up also changes `scripts/test-sfi-pdf-viewer.mjs` and
+`scripts/test-sfi-pdf-reader-browser.cjs`. Backend follow-up changes are documented
+in its existing `docs/sfi-phase2d-racing-reader-api.md` report.
+
+### Original extension files
+
 - `_layouts/sfi.html`
 - `_sass/open-coding/mixins/_viewer.scss`
 - `_sass/sfi/_main.scss`

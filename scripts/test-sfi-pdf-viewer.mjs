@@ -34,3 +34,20 @@ test('PDF print restrictions and publication export policy disable their actions
 test('editable page numbers clamp safely and rotation, fit, shortcuts retain a usable reader',async()=>{
  const h=view({auto:true});try{await h.w.SFIPdfViewer.open({id:1});const page=h.d.querySelector('[data-pdf=page-input]');page.value='999';page.dispatchEvent(new h.w.Event('change'));await tick();assert.equal(page.value,'3');h.d.querySelector('[data-pdf=rotate]').click();await tick();h.d.querySelector('[data-pdf=fit-page]').click();await tick();assert.equal(h.d.querySelector('[data-pdf=fit-page]').getAttribute('aria-pressed'),'true');h.d.querySelector('dialog').dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'f',ctrlKey:true,bubbles:true,cancelable:true}));await tick();assert.equal(h.d.activeElement,h.d.querySelector('[data-pdf=query]'));}finally{h.close();}
 });
+test('fit page and width shrink below 25% on narrow screens without reversing zoom out',async()=>{
+ const h=view({auto:true});try{
+  await h.w.SFIPdfViewer.open({id:1});
+  const body=h.d.querySelector('[data-pdf=body]');
+  Object.defineProperties(body,{clientWidth:{value:132},clientHeight:{value:132}});
+  // Simulate an oversized landscape page. It must fit the available 100px.
+  h.w.pdfjsLib.getDocument=()=>({promise:Promise.resolve({numPages:1,async destroy(){},async getPermissions(){return null;},async getPage(){return {getViewport:({scale})=>({width:800*scale,height:600*scale}),render(){return {promise:Promise.resolve(),cancel(){}};}};}})});
+  await h.w.SFIPdfViewer.open({id:2});
+  assert.equal(h.d.querySelector('[data-pdf=canvas]').width,100);
+  assert.equal(h.d.querySelector('[data-pdf=zoom]').textContent,'13%');
+  h.d.querySelector('[data-pdf=fit-page]').click();await tick();
+  assert.equal(h.d.querySelector('[data-pdf=canvas]').width,100);
+  assert.equal(h.d.querySelector('[data-pdf=canvas]').height,75);
+  h.d.querySelector('[data-pdf=zoom-out]').click();await tick();
+  assert.equal(h.d.querySelector('[data-pdf=zoom]').textContent,'1%');
+ }finally{h.close();}
+});
