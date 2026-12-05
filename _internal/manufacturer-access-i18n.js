@@ -270,6 +270,7 @@
     'Account navigation':'Navegación de la cuenta','Company information':'Información de la empresa',
     'Account review':'Revisión de la cuenta','Manufacturer account results':'Resultados de cuentas de fabricantes'
   };
+  es['Expiration Management']='Gestión de vencimientos';es['Review report dates and reminder plans.']='Revise las fechas de informes y los planes de avisos.';
   let language='en';
   try { if(JSON.parse(localStorage.getItem('sitePreferences'))?.language==='es')language='es'; } catch {}
   const t=key=>language==='es'?(es[key]||key):key;

@@ -17,7 +17,7 @@ let stage='launch';
   stage='staff sign-in';await page.goto(origin+'/login/');await page.locator('#loginUid').fill(staff.uid);await page.locator('#loginPass').fill(staff.password);await page.locator('#loginBtn').click();await page.locator('#profileCard:not(.sfi__hidden)').waitFor();
   stage='lazy hub';trackHub=true;await page.goto(hub);await page.locator('.sfi-manufacturer-hub').waitFor();await page.waitForTimeout(700);trackHub=false;
   assert.deepEqual(hubRequests,[]);assert.equal(await page.locator('#manufacturerRecords,#manufacturerAccess,#sfiImports,#recordEditor').count(),0);
-  assert.equal(await page.locator('.sfi-hub-card .ocs__btn.accent.fill').count(),4);
+  assert.equal(await page.locator('.sfi-hub-card .ocs__btn.accent.fill').count(),await page.locator('.sfi-hub-card[href="/sfi-expiration-management/"]').count()?5:4);
   const visibleButtons=()=>page.locator('.sfi-hub-card .ocs__btn.accent.fill').evaluateAll(buttons=>buttons.every(el=>{const c=getComputedStyle(el);return c.backgroundColor!=='rgba(0, 0, 0, 0)'&&c.color!==c.backgroundColor&&el.getBoundingClientRect().height>=44;}));
   assert(await visibleButtons(),'OCS buttons must have a visible fill and readable text in the default theme');
   const routes=[['Manufacturer Dashboard','/sfi-manufacturer-records/','#recordsContent:not([hidden])'],['Manufacturer Accounts','/sfi-manufacturer-accounts/','#managementToolbar:not([hidden])'],['Import Records','/sfi-import-records/','#importWorkspace:not([hidden])'],['Import History','/sfi-import-history/','#importWorkspace:not([hidden])']];

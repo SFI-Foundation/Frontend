@@ -27,5 +27,11 @@ sfi_confidential: true
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg>
       <h2 id="workspace-history" data-access-text="Import History">Import History</h2><p data-access-text="View completed and pending imports.">View completed and pending imports.</p><span class="ocs__btn accent fill" data-access-text="Open workspace">Open workspace</span>
     </a>
+    {% if site.sfi_expiration_reminders == true %}
+    <a class="sfi-hub-card" href="{{ '/sfi-expiration-management/' | relative_url }}" aria-labelledby="workspace-expiration">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-9 8h3m4 0h3"/></svg>
+      <h2 id="workspace-expiration" data-access-text="Expiration Management">Expiration Management</h2><p data-access-text="Review report dates and reminder plans.">Review report dates and reminder plans.</p><span class="ocs__btn accent fill" data-access-text="Open workspace">Open workspace</span>
+    </a>
+    {% endif %}
   </div>
 </section>

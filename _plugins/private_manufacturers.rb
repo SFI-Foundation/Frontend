@@ -40,6 +40,13 @@ module SFI
       if imports && !enabled
         raise Jekyll::Errors::FatalException, 'Document imports require the private manufacturer development configuration'
       end
+      reminders = site.config.fetch('sfi_expiration_reminders', false)
+      unless [true, false].include?(reminders)
+        raise Jekyll::Errors::FatalException, 'sfi_expiration_reminders must be boolean'
+      end
+      if reminders && !management
+        raise Jekyll::Errors::FatalException, 'Expiration reminders require private record management'
+      end
       return unless enabled
       unless Jekyll.env == 'development' && site.config['sfi_api_base'] == 'http://localhost:8605'
         raise Jekyll::Errors::FatalException, 'Private manufacturer view requires explicit localhost development configuration'
@@ -52,6 +59,12 @@ module SFI
       page.data['sitemap'] = false
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
+      if reminders
+        site.pages << Jekyll::Page.new(site, site.source, '_internal', 'expiration-management.md')
+        ['expiration-management.js', 'expiration-i18n.js', 'expiration-management.css'].each do |name|
+          site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
+        end
+      end
       if management
         site.pages << Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-management.md')
         ['record-management.js', 'record-management-i18n.js', 'record-management.css'].each do |name|
