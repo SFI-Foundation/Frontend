@@ -1,8 +1,240 @@
 # Phase 2D racing themes and approved-document reader
 
-## Final team-theme and compact UI refinement — December 4, 2026
+## Final twelve-theme selector refinement — December 4, 2026
 
-This is the current UI; it supersedes the earlier series-card selector and
+This section supersedes the team-selector and series-card iterations below.
+The starting commits are frontend `cd94b4c682c3550fde9ac8d5caaf3b7ddba4db6b`
+and backend `5e18466e909fea8e04e731b65a14e915b99c1ba5`, on the existing
+`phase2/administrative-record-management` branches. Work is local only.
+
+### Current themes and compact interface
+
+| ID / theme | Original palette |
+| --- | --- |
+| `sfi-classic` — SFI Classic (default) | Navy, white, silver |
+| `nascar` — NASCAR | Yellow, red, blue, charcoal |
+| `indycar` — IndyCar | Blue, red, silver |
+| `imsa` — IMSA | Red, white, graphite |
+| `nhra` — NHRA Drag Racing | Crimson, black, white |
+| `ihra` — IHRA Drag Racing | Orange, navy, silver |
+| `arca` — ARCA | Red, blue, white |
+| `rally-racing` — Rally Racing | Blue, orange, graphite |
+| `dirt-track-racing` — Dirt Track Racing | Bronze, dark red, charcoal |
+| `kart-racing` — Kart Racing | Lime green, blue, black |
+| `powerboat-racing` — Powerboat Racing | Marine blue, cyan, white |
+| `tractor-pulling` — Tractor Pulling | Green, gold, dark gray |
+
+The single grid has six columns/two rows when its available width is at least
+800px, four columns from 620px, three from 460px, two below that, and one at
+300px or less. Container queries measure the actual Preferences content rather
+than assuming the browser width. Each native button has a small left color
+indicator, label, rounded corners, border, accessible name and tooltip. The
+selected button has an accent border, subtly tinted surface, emphasized label
+and `aria-pressed`; keyboard focus has its own visible outline. Hit areas are
+at least 46px high, growing with accessibility preferences or wrapped labels.
+No standalone circle grid, category headings, banners or extra descriptions
+remain. Light/Dark/System stay separate. Labels/tooltips include local Spanish.
+
+The existing token generator, semantic status colors, shared CSS, preference
+version 1, account conflict revisions and cross-device synchronization remain.
+Legacy guest values canonicalize on load and export. Server reads normalize
+responses without rewriting stored rows or incrementing revisions. A save
+writes supported values; no database migration or live bulk update is needed.
+Unrelated fields, old profile interests, authorization, private manufacturer
+records, approvals and source documents remain intact. Unsupported identifiers
+still fail strict validation. Account/guest selections remain separate.
+
+### Reference and compatible OCS reuse
+
+Reviewed SFI's official [members](https://sfifoundation.com/members/),
+[affiliates](https://sfifoundation.com/affiliates/) and
+[specifications/manufacturers](https://sfifoundation.com/specifications-participating-manufacturers/)
+pages. These document NASCAR, INDYCAR, IMSA, NHRA, IHRA, ARCA and associations
+for rally, dirt tracks, karting, boat racing and pulling. Palette hex values
+are original UI interpretations; no organization artwork or partnership claims
+are introduced.
+
+Inspected both the existing local OCS files and actual upstream implementations:
+
+- [`assets/js/pages/dashboard/preferences.js`](https://github.com/Open-Coding-Society/pages/blob/main/assets/js/pages/dashboard/preferences.js),
+  blob `feb3021b40098da39728c23019aa5a3f742eb9d4`: `ThemeRenderer.setPresets`
+  (lines 359–391), compact indicator/name buttons, and fill-mode swatches.
+- [`_sass/open-coding/preferences.scss`](https://github.com/Open-Coding-Society/pages/blob/main/_sass/open-coding/preferences.scss),
+  blob `ddf7ba4b5e5ff44ccc0c54a7d9b5b276dce93fc4`: rounded swatch borders,
+  text alignment, `aria-pressed` selection and small color indicators.
+- [`_sass/open-coding/dashboard-v2.scss`](https://github.com/Open-Coding-Society/pages/blob/main/_sass/open-coding/dashboard-v2.scss),
+  blob `616c02194c37e33eea7665b27f1f7e55b0944edf`: compact theme grid/gaps.
+- Upstream [`LICENSE`](https://github.com/Open-Coding-Society/pages/blob/main/LICENSE),
+  blob `4b0942ebd880bb7fbeea6981408c20e8606c0c81`: MIT, compatible with adaptation.
+
+Reused/adapted those button, indicator, border and grid treatments with
+`ocs__prefs-swatch` / `ocs__dashboard-theme-grid` hooks and SFI-scoped rules.
+Names use safe text nodes. Kept the SFI validated store and API instead of OCS's
+Java preference API, automatic page reload, AI/custom-theme editors, or large
+preview samples. No unrelated upstream merge or dependency was added.
+The MIT notice for the adapted portions is retained below.
+
+### Exact migration mapping
+
+All 41 former team IDs are covered, including the unchanged SFI default.
+F1/Formula E use the available open-wheel choice; sports-car teams use IMSA;
+rally teams use Rally Racing. MotoGP has no corresponding current discipline,
+so those preferences fall back to SFI Classic without dropping other settings.
+
+| Previous team ID(s) | Supported ID |
+| --- | --- |
+| `sfi-classic`, `motogp-ducati`, `motogp-aprilia`, `motogp-ktm`, `motogp-yamaha`, `motogp-honda` | `sfi-classic` |
+| `f1-ferrari`, `f1-mercedes`, `f1-mclaren`, `f1-red-bull`, `f1-aston-martin`, `f1-williams`, `f1-alpine`, `f1-haas`, `f1-audi`, `f1-cadillac`, `f1-racing-bulls`, `indycar-penske`, `indycar-ganassi`, `indycar-andretti`, `indycar-arrow-mclaren`, `indycar-rll`, `fe-porsche`, `fe-jaguar`, `fe-nissan`, `fe-mahindra`, `fe-ds-penske` | `indycar` |
+| `nascar-hendrick`, `nascar-gibbs`, `nascar-penske`, `nascar-trackhouse`, `nascar-23xi` | `nascar` |
+| `endurance-ferrari`, `endurance-toyota`, `endurance-porsche`, `endurance-bmw`, `endurance-cadillac`, `endurance-corvette` | `imsa` |
+| `wrc-toyota`, `wrc-hyundai`, `wrc-msport` | `rally-racing` |
+
+| Earlier series ID | Supported ID |
+| --- | --- |
+| `sfi-classic` | `sfi-classic` |
+| `formula-1` | `indycar` |
+| `nascar` | `nascar` |
+| `indycar` | `indycar` |
+| `wec` | `imsa` |
+| `imsa` | `imsa` |
+| `wrc` | `rally-racing` |
+| `formula-e` | `indycar` |
+| `nhra` | `nhra` |
+| `gt-racing` | `imsa` |
+| `formula-drift` | `rally-racing` |
+| `motogp` | `sfi-classic` |
+| `off-road-baja` | `rally-racing` |
+
+| Earlier generic accent (or legacy racingTheme value) | Supported ID |
+| --- | --- |
+| `red` | `nhra` |
+| `blue` | `sfi-classic` |
+| `green` | `tractor-pulling` |
+| `purple` | `dirt-track-racing` |
+| `orange` | `ihra` |
+| `teal` | `powerboat-racing` |
+| `monochrome` | `sfi-classic` |
+
+Old `theme: light/dark/system` becomes `appearance` if absent; an explicit
+appearance wins. Explicit racing identity wins over an obsolete accent.
+Known OCS `sitePreferences.bg` presets migrate only if SFI has no explicit
+racing identity/appearance: Midnight/Light → SFI Classic, Green → Tractor
+Pulling, Cyberpunk/Sepia → Dirt Track Racing, Ocean → Powerboat Racing,
+Sunset → IHRA. Existing OCS language and accessibility settings are retained.
+The client and server share all 55 noncanonical alias targets; four earlier
+series IDs and SFI Classic are already canonical. Unknown custom OCS colors
+fall back to SFI Classic while retaining a valid inferred appearance.
+
+### Verification evidence
+
+Final checks passed:
+
+- Frontend Node regression: **216 passed**, zero failures/skips. Focused theme/settings
+  run: 26 passed, covering every legacy guest ID at startup/refresh/import/export,
+  all token contrast pairs, semantic statuses and compact selector semantics.
+- Backend discovery: **170 discovered, 165 passed, five opt-in MySQL skips**.
+  All **five MySQL checks passed separately** on fresh disposable schemas.
+- Isolated profile/settings runner: **25 passed**, including 12 × 3 canonical
+  appearance saves, every alias save, every legacy read with no row/revision
+  rewrite, generic migrations, strict types, account isolation, restart
+  persistence and stale-edit conflicts.
+- Configuration/PDF-ingest discovery: **17 passed, one intentional skip** for
+  the separately executed profile runner.
+- Actual **Linux Chromium and Windows Edge**: all **24 light/dark combinations**,
+  system appearance changes, computed text/control contrast, visible focus,
+  selected borders/weight, Enter/Space/Tab, 6/4/3/2/1 responsive columns,
+  cross-tab guest persistence, refresh, Spanish labels/tooltips, nine public
+  routes and six authorized staff routes, with zero page errors.
+- Both browsers: independent account/guest values, save/refresh, second-device
+  values, conflict/reload and logout/login restoration on disposable API 8615.
+  Compact profile/name dialog, separate community/motorsport editors, authorized
+  role page, logout clearing and transparent logo also passed. All three account
+  forms were checked in **72 theme/mode/form combinations per browser**.
+- Actual registration/approval/rejection, manufacturer isolation, shared access,
+  active-session revocation and read-only permissions passed on the disposable
+  copy. The real preview's six-card homepage, clean header/dropdown navigation,
+  four-workspace hub, lazy data behavior, single Back controls, compact importer
+  and empty Import History remain preserved. Navigation check reported zero
+  mutations and zero initial document-detail fetches. No SFI HTML disclosures
+  remain; the permitted PDF overflow/mobile/account menus are retained.
+- **111 canonical specifications / 63 approved actions / 48 unavailable**:
+  all **63 API actions passed**, verifying actual PDF bytes against approved
+  hashes. The actual ten-page reader passed navigation, editable page number,
+  zoom/fit, rotation, fullscreen, lazy thumbnails, text search/highlights,
+  approved download, native print initiation, rapid-action cancellation,
+  mobile fit, Spanish/keyboard/close, and all 24 white-canvas theme combinations
+  in both browsers. No physical print job or new document approval was made.
+- Production build, default-off/private-feature gates, **36-partial Sass scope**,
+  production exclusions and confidentiality scans passed. Existing unrelated
+  Jekyll/Sass/ORM deprecation warnings remain.
+- Every value in all **31 preview tables**, including saved account preferences,
+  matches the new pre-change backup. The earlier independent source/document
+  fingerprints still match. Live import stages/events and staging files remain
+  empty, integrity/foreign keys pass, and reminder delivery remains disabled.
+  No fictional records, new accounts or test approvals reached the real preview.
+
+Public-only Preferences screenshots (desktop light/dark, mobile and Spanish)
+are saved outside Git in `sfi-private-data/phase2d/motorsport-theme-review/screenshots/`.
+Both verified worktrees remain running at `http://localhost:4500/settings/` and
+`http://localhost:8605/api/sfi/health`. No push, PR, merge, deployment or Phase 2E
+work occurred. Existing reader limits remain: external PDF.js CDN, no OCR, bounded
+raster printing, and the 48 unapproved documents remain unavailable.
+
+### Exact changed files for the twelve-theme refinement
+
+Frontend:
+
+- `_sass/sfi/base/_racing-themes.scss`
+- `assets/js/sfi/localization.js`
+- `assets/js/sfi/racing-themes.js`
+- `assets/js/sfi/settings.js`
+- `docs/sfi-phase2d-racing-themes-reader.md`
+- `scripts/test-sfi-compact-account-browser.cjs`
+- `scripts/test-sfi-pdf-reader-browser.cjs`
+- `scripts/test-sfi-racing-account-browser.cjs`
+- `scripts/test-sfi-racing-themes-browser.cjs`
+- `scripts/test-sfi-racing-themes.mjs`
+- `scripts/test-sfi-settings.mjs`
+
+Backend:
+
+- `api/sfi_settings.py`
+- `docs/sfi-phase2d-racing-reader-api.md`
+- `testing/test_sfi_profile.py`
+The actual Phase 2D worktrees serve development config `_config.yml,_config.phase2d-local.yml`
+on frontend `http://localhost:4500` / backend `http://localhost:8605` using the
+existing private preview database. Browser mutation tests route only to an
+explicit disposable database on 8615. Public-only screenshots and private
+verification evidence stay outside Git in
+`sfi-private-data/phase2d/motorsport-theme-review/`.
+
+### License notice for adapted OCS selector portions
+
+MIT License
+
+Copyright (c) 2026 Open Coding Society
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Earlier team-theme and compact UI refinement (historical) — December 4, 2026
+
+This historical iteration superseded the earlier series-card selector and
 profile/disclosure layout documented below. Work continues on
 `phase2/administrative-record-management`, starting at frontend `1e9a79063`
 and backend `ed8e5a3`. No push, PR, merge, deployment or Phase 2E work is included.

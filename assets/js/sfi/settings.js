@@ -33,23 +33,22 @@
     doc.querySelectorAll('[data-appearance]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.appearance===prefs.appearance));button.disabled=disabled;});
   }
   if(root.SFIRacingThemes){
-    const picker=doc.createElement('div');picker.className='sfi-theme-picker';picker.append(text('h3','Racing Team Themes'));
+    const picker=doc.createElement('div');picker.className='sfi-theme-picker';
     const modes=doc.createElement('div');modes.className='sfi-appearance-controls';modes.setAttribute('role','group');modes.setAttribute('aria-label',t('Appearance'));
     for(const mode of ['light','dark','system']){const button=text('button',({light:'Light',dark:'Dark',system:'System'})[mode],'sfi-btn sfi-btn-outline');button.type='button';button.dataset.appearance=mode;button.addEventListener('click',()=>{store.update({appearance:mode});status('Changes saved.');});modes.append(button);}
-    picker.append(modes);const groups=doc.createElement('div');groups.className='sfi-racing-groups';
-    const names=[...new Set(root.SFIRacingThemes.THEMES.map(theme=>theme.group))];
-    for(const name of names){const section=doc.createElement('div');section.className='sfi-racing-group';section.append(text('h4',name));const grid=doc.createElement('div');grid.className='sfi-racing-grid';
-      for(const theme of root.SFIRacingThemes.THEMES.filter(theme=>theme.group===name)){
-        const button=doc.createElement('button');button.type='button';button.className='sfi-team-swatch';button.dataset.racingTheme=theme.id;
-        button.title=theme.name+' · '+t(theme.group);button.setAttribute('aria-label',theme.name+' · '+t(theme.group));
-        for(const [key,value] of Object.entries({primary:theme.light,secondary:theme.secondary,trim:theme.trim}))button.style.setProperty('--preview-'+key,value);
-        const circle=doc.createElement('span');circle.className='sfi-team-circle';circle.setAttribute('aria-hidden','true');
-        const label=doc.createElement('span');label.className='sfi-team-name';
-        const shortNames={'Chip Ganassi Racing':'Chip Ganassi','Andretti Global':'Andretti','Toyota Gazoo Racing':'Toyota Gazoo','Rahal Letterman Lanigan Racing':'RLL Racing','Red Bull Racing':'Red Bull','Hendrick Motorsports':'Hendrick','Joe Gibbs Racing':'Joe Gibbs','Trackhouse Racing':'Trackhouse','Ferrari AF Corse':'Ferrari AF Corse','Porsche Penske Motorsport':'Porsche Penske','BMW M Team WRT':'BMW M WRT','Hyundai Motorsport':'Hyundai'};
-        label.textContent=shortNames[theme.name]||theme.name;if(theme.id==='sfi-classic'){label.dataset.i18n='SFI Classic';label.textContent=t('SFI Classic');}
-        button.append(circle,label);button.addEventListener('click',()=>{store.update({racingTheme:theme.id});status('Changes saved.');});grid.append(button);
-      }section.append(grid);groups.append(section);
-    }picker.append(groups);el('settings-appearance-fields').append(picker);syncThemes();
+    picker.append(modes);
+    const grid=doc.createElement('div');grid.className='sfi-racing-grid ocs__dashboard-theme-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Racing Themes'));grid.dataset.i18nLabel='Racing Themes';
+    // Adapt OCS ThemeRenderer.setPresets: compact indicator/name buttons; retain SFI's store and sync.
+    for(const theme of root.SFIRacingThemes.THEMES){
+      const button=doc.createElement('button');button.className='sfi-theme-tile ocs__prefs-swatch';button.type='button';button.dataset.racingTheme=theme.id;
+      // The label is a child so translating it preserves the decorative indicator.
+      button.dataset.i18nTitle=theme.name;button.dataset.i18nLabel=theme.name;button.title=t(theme.name);button.setAttribute('aria-label',t(theme.name));
+      for(const [key,value] of Object.entries({primary:theme.light,secondary:theme.secondary,trim:theme.trim,last:theme.previewTrim}))button.style.setProperty('--preview-'+key,value);
+      const indicator=doc.createElement('span');indicator.className='sfi-theme-indicator';indicator.setAttribute('aria-hidden','true');
+      button.append(indicator,text('span',theme.name,'sfi-theme-name'));
+      button.addEventListener('click',()=>{store.update({racingTheme:theme.id});status('Changes saved.');});grid.append(button);
+    }
+    picker.append(grid);el('settings-appearance-fields').append(picker);syncThemes();
   }
   // ── Language: the OpenCS language list, translated by Google Translate ──
   if (ocs) {

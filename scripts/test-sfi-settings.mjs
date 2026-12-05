@@ -161,11 +161,11 @@ test('settings controls save, settings search filters categories, guest account 
     labels.forEach(control=>assert.ok(doc.querySelector(`label[for="${control.id}"]`)));
   } finally { h.dom.window.close(); }
 });
-test('Settings offers 41 compact team themes and independent appearance modes with global language',async()=>{
+test('Settings offers 12 compact motorsport themes and independent appearance modes with global language',async()=>{
  const h=setup({page:true});try{h.engine();h.locale();h.load('assets/js/sfi/settings.js');await new Promise(r=>setImmediate(r));const d=h.w.document;
- assert.equal(d.querySelectorAll('[data-racing-theme]').length,41);assert.equal(d.querySelectorAll('[data-appearance]').length,3);assert.equal(d.querySelectorAll('[data-theme-name]').length,0);
- d.querySelector('[data-racing-theme="endurance-cadillac"]').click();d.querySelector('[data-appearance="dark"]').click();assert.equal(h.prefs.get().racingTheme,'endurance-cadillac');assert.equal(h.prefs.get().appearance,'dark');assert.equal(d.documentElement.dataset.sfiColorMode,'dark');
- const language=d.getElementById('pref-language');language.value='es';language.dispatchEvent(new h.w.Event('change'));assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es');assert.equal(d.querySelector('[data-i18n="Racing Team Themes"]').textContent,'Temas de equipos de competición');
+ assert.equal(d.querySelectorAll('[data-racing-theme]').length,12);assert.equal(d.querySelectorAll('[data-appearance]').length,3);assert.equal(d.querySelectorAll('[data-theme-name]').length,0);assert.equal(d.querySelectorAll('.sfi-racing-grid').length,1);assert.equal(d.querySelectorAll('.sfi-team-circle,.sfi-racing-group,.sfi-theme-picker h3,.sfi-theme-picker h4').length,0);assert.equal(d.querySelectorAll('.sfi-theme-indicator[aria-hidden=true]').length,12);
+ d.querySelector('[data-racing-theme="imsa"]').click();d.querySelector('[data-appearance="dark"]').click();assert.equal(h.prefs.get().racingTheme,'imsa');assert.equal(h.prefs.get().appearance,'dark');assert.equal(d.documentElement.dataset.sfiColorMode,'dark');
+ const language=d.getElementById('pref-language');language.value='es';language.dispatchEvent(new h.w.Event('change'));assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es');assert.equal(d.querySelector('[data-i18n-label="Racing Themes"]').getAttribute('aria-label'),'Temas de automovilismo');
  d.getElementById('resetAppearance').click();assert.equal(h.prefs.get().racingTheme,'sfi-classic');assert.equal(h.prefs.get().appearance,'system');assert.equal(h.prefs.get().language,undefined);
  }finally{h.dom.window.close();}
 });
