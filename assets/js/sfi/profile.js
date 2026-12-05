@@ -2,19 +2,30 @@ import { pythonURI } from '../api/config.js';
 import { createOnboarding } from './onboarding.js';
 
 const element = id => document.getElementById(id);
+const t=key=>window.SFII18n?.t(key)||key;
+// Account labels use the local dictionary; account values never go to translation services.
+const accountRegion=document.querySelector?.('.sfi-account-layout');
+accountRegion?.setAttribute('translate','no');accountRegion?.classList.add('notranslate');
 const emptyInterests = () => ({ causes: [], participation: [], skills: '', volunteering: null, availability: '' });
+let roleUsers = [];
 let busy = false;
 let editingName = false;
 let renderedUid = null, renderedName = '';
 const onboarding = createOnboarding(request);
+if(window.URLSearchParams&&new window.URLSearchParams(window.location.search).get('onboarding')==='1'&&!element('preferencesForm'))window.location.replace('/sfi-account-interests/?onboarding=1');
+function clearRoleData(){roleUsers=[];element('roleUser')?.replaceChildren?.();if(element('roleStatus'))element('roleStatus').textContent='';}
 
 function hideProfile(guest = true) {
     renderedUid = null; renderedName = '';
     element('profileContent').hidden = true;
     element('profileSignIn').hidden = !guest;
-    for (const id of ['sfiProfileName', 'sfiProfileUid', 'sfiProfileRole']) element(id).textContent = '';
-    element('profileNameInput').value = '';
-    element('roleManagement').hidden = true;
+    for (const id of ['sfiProfileName', 'sfiProfileUid', 'sfiProfileRole']) if(element(id))element(id).textContent = t('');
+    if(element('profileNameInput'))element('profileNameInput').value = '';
+    if(element('roleManagement'))element('roleManagement').hidden = true;
+    if(element('accountRolesLink'))element('accountRolesLink').hidden=true;
+    for(const id of ['interestForm','preferencesForm','roleForm'])element(id)?.reset?.();
+    if(element('profileNameDialog')?.open)element('profileNameDialog').close();
+    clearRoleData();
     element('profileStatus').textContent = guest ? 'Please sign in to continue.' : 'Loading your profile…';
 }
 
@@ -25,12 +36,14 @@ window.addEventListener?.('sfi-session', event => {
     if (state === 'guest') { hideProfile(); return; }
     if (!user) { hideProfile(false); return; }
     if (!renderedUid || user.uid !== renderedUid) { render(user); return; }
-    if (!editingName && element('profileNameInput').value === renderedName) element('profileNameInput').value = user.name;
+    if (!editingName && element('profileNameInput')?.value === renderedName) element('profileNameInput').value = user.name;
     renderedName = user.name;
-    element('sfiProfileName').textContent = user.name;
-    element('sfiProfileUid').textContent = user.uid;
-    element('sfiProfileRole').textContent = user.role_label || user.role;
-    element('roleManagement').hidden = !user.can_manage_roles;
+    if(element('sfiProfileName'))element('sfiProfileName').textContent = user.name;
+    if(element('sfiProfileUid'))element('sfiProfileUid').textContent = user.uid;
+    if(element('sfiProfileRole'))element('sfiProfileRole').textContent = user.role_label || user.role;
+    if(element('roleManagement'))element('roleManagement').hidden = !user.can_manage_roles;
+    if(element('accountRolesLink'))element('accountRolesLink').hidden=!user.can_manage_roles;
+    if(!user.can_manage_roles)clearRoleData();
 });
 
 async function request(path, options = {}) {
@@ -60,18 +73,12 @@ async function request(path, options = {}) {
 }
 
 function render(profile, form = 'all') {
+    if(renderedUid&&renderedUid!==profile.uid)hideProfile(false);
     renderedUid = profile.uid; renderedName = profile.name;
-    const interests = profile.interests;
-    const values = {
-        sfiProfileName: profile.name, sfiProfileUid: profile.uid, sfiProfileRole: profile.role_label || profile.role,
-        sfiProfileCauses: interests.causes.join(', ') || 'Not answered',
-        sfiProfileParticipation: interests.participation.join(', ') || 'Not answered',
-        sfiProfileSkills: interests.skills || 'Not answered',
-        sfiProfileVolunteering: interests.volunteering === null ? 'Not answered' : interests.volunteering ? 'Yes' : 'No',
-        sfiProfileAvailability: interests.availability || 'Not answered',
-    };
-    Object.entries(values).forEach(([id, value]) => { element(id).textContent = value; });
-    if (form !== 'name') {
+    const interests = profile.interests || emptyInterests();
+    const values = {sfiProfileName:profile.name,sfiProfileUid:profile.uid,sfiProfileRole:profile.role_label||profile.role};
+    Object.entries(values).forEach(([id,value])=>{if(element(id))element(id).textContent=value;});
+    if (form !== 'name' && element('interestForm')) {
         ['causes', 'participation'].forEach(name => {
             document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
                 input.checked = interests[name].includes(input.value);
@@ -81,11 +88,13 @@ function render(profile, form = 'all') {
         element('interestVolunteering').value = interests.volunteering === null ? '' : interests.volunteering ? 'yes' : 'no';
         element('interestAvailability').value = interests.availability;
     }
-    if (form !== 'quiz') element('profileNameInput').value = profile.name;
-    element('roleManagement').hidden = !profile.can_manage_roles;
+    if (form !== 'quiz' && element('profileNameInput')) element('profileNameInput').value = profile.name;
+    if(element('roleManagement'))element('roleManagement').hidden = !profile.can_manage_roles;
+    if(element('roleDenied'))element('roleDenied').hidden=!!profile.can_manage_roles;
+    if(element('accountRolesLink'))element('accountRolesLink').hidden=!profile.can_manage_roles;
     element('profileContent').hidden = false;
     element('profileSignIn').hidden = true;
-    element('profileStatus').textContent = '';
+    element('profileStatus').textContent = t('');
     onboarding.render(profile, form);
     if (!window.SFIAuth || form !== 'all') window.dispatchEvent(new CustomEvent('sfi-auth', { detail: profile }));
     if (form !== 'all') window.SFIAuth?.notifyChange();
@@ -107,28 +116,28 @@ async function load() {
 async function save(answers, cleared = false) {
     if (busy || editingName) return;
     busy = true;
-    element('interestSave').disabled = element('interestClear').disabled = true;
-    element('profileNameSave').disabled = true;
+    if(element('interestSave'))element('interestSave').disabled = element('interestClear').disabled = true;
+    if(element('profileNameSave'))element('profileNameSave').disabled = true;
     // Keep the form stable while saving, so a response cannot overwrite newer edits.
     const fields = document.querySelectorAll('#interestForm input, #interestForm textarea, #interestForm select');
     fields.forEach(field => { field.disabled = true; });
-    element('interestStatus').textContent = 'Saving…';
+    element('interestStatus').textContent = t('Saving…');
     try {
         render(await request('/interests', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers),
         }), 'quiz');
-        element('interestStatus').textContent = cleared ? 'Your saved answers have been cleared.' : 'Your answers have been saved.';
+        element('interestStatus').textContent = t(cleared ? 'Your saved answers have been cleared.' : 'Your answers have been saved.');
     } catch (error) {
         element('interestStatus').textContent = error.message || 'Could not connect to server. Your changes have not been saved.';
     } finally {
         busy = false;
         fields.forEach(field => { field.disabled = false; });
-        element('interestSave').disabled = element('interestClear').disabled = false;
-        element('profileNameSave').disabled = false;
+        if(element('interestSave'))element('interestSave').disabled = element('interestClear').disabled = false;
+        if(element('profileNameSave'))element('profileNameSave').disabled = false;
     }
 }
 
-element('interestForm').addEventListener('submit', event => {
+element('interestForm')?.addEventListener('submit', event => {
     event.preventDefault();
     const selected = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`), input => input.value);
     const volunteering = element('interestVolunteering').value;
@@ -139,31 +148,38 @@ element('interestForm').addEventListener('submit', event => {
         availability: element('interestAvailability').value,
     });
 });
-element('interestClear').addEventListener('click', () => save(emptyInterests(), true));
+element('interestClear')?.addEventListener('click', () => save(emptyInterests(), true));
 element('profileRetry').addEventListener('click', load);
 
-element('profileNameForm').addEventListener('submit', async event => {
+element('profileNameForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || editingName) return;
     editingName = true;
     element('profileNameSave').disabled = element('profileNameInput').disabled = true;
-    element('interestSave').disabled = element('interestClear').disabled = true;
+    if(element('interestSave'))element('interestSave').disabled = element('interestClear').disabled = true;
     try {
         render(await request('', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: element('profileNameInput').value.trim() }),
         }), 'name');
-        element('profileNameStatus').textContent = 'Your name has been saved.';
+        element('profileNameStatus').textContent = t('Your name has been saved.');
     } catch (error) { element('profileNameStatus').textContent = error.message; }
     finally {
         editingName = false;
         element('profileNameSave').disabled = element('profileNameInput').disabled = false;
-        element('interestSave').disabled = element('interestClear').disabled = false;
+        if(element('interestSave'))element('interestSave').disabled = element('interestClear').disabled = false;
     }
 });
 
-let roleUsers = [];
-element('rolesLoad').addEventListener('click', async () => {
+element('profileEditName')?.addEventListener('click',()=>{element('profileNameDialog').showModal();element('profileNameInput').focus();});
+element('profileNameClose')?.addEventListener('click',()=>element('profileNameDialog').close());
+function interestTab(name,focus=false){
+ document.querySelectorAll('[data-interest-tab]').forEach(button=>{const selected=button.dataset.interestTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;if(selected&&focus)button.focus();});
+ for(const [key,id] of [['motorsport','onboardingQuiz'],['community','interestQuiz']])if(element(id))element(id).hidden=key!==name;
+}
+document.querySelectorAll('[data-interest-tab]').forEach(button=>{button.addEventListener('click',()=>interestTab(button.dataset.interestTab));button.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();interestTab(event.key==='Home'?'motorsport':event.key==='End'?'community':button.dataset.interestTab==='motorsport'?'community':'motorsport',true);}});});
+
+element('rolesLoad')?.addEventListener('click', async () => {
     element('rolesLoad').disabled = true;
     try {
         const data = await request('/roles');
@@ -175,7 +191,7 @@ element('rolesLoad').addEventListener('click', async () => {
             values.forEach(([value, text]) => {
                 const option = document.createElement('option');
                 option.value = value;
-                option.textContent = text;
+                option.textContent = id==='roleValue'?t(text):text;
                 select.appendChild(option);
             });
         }
@@ -185,10 +201,10 @@ element('rolesLoad').addEventListener('click', async () => {
     } catch (error) { element('roleStatus').textContent = error.message; }
     finally { element('rolesLoad').disabled = false; }
 });
-element('roleUser').addEventListener('change', () => {
+element('roleUser')?.addEventListener('change', () => {
     element('roleValue').value = roleUsers.find(user => String(user.id) === element('roleUser').value)?.role || 'Member';
 });
-element('roleForm').addEventListener('submit', async event => {
+element('roleForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     element('roleSave').disabled = true;
     try {

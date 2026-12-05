@@ -15,12 +15,12 @@ const result = sass.compileString(source, { loadPaths: [path.join(root, '_sass')
 assert.ok(result.loadedUrls.some(url => url.pathname.endsWith('/pages/_gear.scss')));
 assert.ok(result.loadedUrls.some(url => url.pathname.endsWith('/pages/_admin.scss')));
 assert.ok(result.loadedUrls.every(url => !url.pathname.includes('/legacy/')));
-for (const line of result.css.split('\n')) {
+for (const line of result.css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
   if (!line.trim().endsWith('{')) continue;
   const selector = line.trim().slice(0, -1).trim();
   if (selector.startsWith('@') || /^(?:from|to|[\d.]+%)(?:,\s*(?:from|to|[\d.]+%))*$/.test(selector)) continue;
   const rootTextSize = /^html\[data-sfi-text-size=(?:small|default|large|extra-large)\]$/.test(selector);
-  const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
+  const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\):not\(\[data-sfi-racing-theme\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
   assert.ok(rootTextSize || themeBridge || selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
 }
 for (const route of ['quiz', 'admin']) {

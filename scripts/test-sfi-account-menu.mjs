@@ -130,7 +130,7 @@ test('profile and header share one verified Admin lookup; background expiry clea
     assert.equal(h.el('sfiProfileName').textContent, 'A Different Member');
     assert.equal(h.el('profileContent').hidden, false);
     assert.equal(h.el('accountAdmin').hidden, true);
-    assert.equal(h.el('roleManagement').hidden, true);
+    assert.equal(h.el('accountRolesLink'), null, 'Liquid account sidebar is verified in the built-page browser checks');
   } finally { h.close(); }
 });
 test('a legacy signed-out UI event cannot erase a verified Admin or a newer successful login', async () => {

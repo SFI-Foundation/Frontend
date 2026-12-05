@@ -103,7 +103,7 @@ const pass = (text) => {
           ),
         columns,
       );
-      assert.equal(await page.locator(".sfi-feature-card").count(), 6);
+      assert.equal(await page.locator(".sfi-feature-card:visible").count(), 6);
       pass(
         `${width}px: ${columns} grid column(s), six visible choices and no horizontal overflow`,
       );
@@ -330,7 +330,7 @@ const pass = (text) => {
     await page.evaluate(() =>
       SFIPreferences.update({ reducedDistractions: true }),
     );
-    assert.equal(await page.locator(".sfi-feature-card").count(), 6);
+    assert.equal(await page.locator(".sfi-feature-card:visible").count(), 6);
     assert.equal(
       await page
         .locator(".sfi-home-hero > figure")

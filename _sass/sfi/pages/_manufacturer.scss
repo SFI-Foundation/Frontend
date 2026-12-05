@@ -122,3 +122,24 @@
     .sfi-records-disclosure > summary span { display: block; margin-left: 16px; }
   }
 }
+
+.sfi-records-selected-heading { display:flex; gap:12px; justify-content:space-between; align-items:start; h2 { margin:0; } }
+.sfi-records-description { font-size:.9rem; margin:8px 0 !important; }
+.sfi-records-review-bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+.sfi-records-inspector {
+  color:var(--sfi-text); background:var(--sfi-surface); border:1px solid var(--sfi-border); border-radius:var(--sfi-radius);
+  width:min(880px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:20px; overflow:auto;
+  &::backdrop { background:rgba(0,0,0,.5); }
+  [hidden] { display:none!important; }
+  header { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:12px; }
+  h2 { font-size:1.3rem; margin:0; } h3 { font-size:1.1rem; } h4 { font-size:1rem; }
+  article { padding:10px 0; border-bottom:1px solid var(--sfi-border); }
+  .sfi-records-table { overflow:auto; max-width:100%; }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:8px; vertical-align:top; border-bottom:1px solid var(--sfi-border); }
+  p,li { overflow-wrap:anywhere; }
+}
+.sfi-records-detail-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;
+  button { font:inherit; min-height:44px; padding:8px 12px; color:var(--sfi-text); background:var(--sfi-surface2); border:1px solid var(--sfi-border); border-radius:4px; cursor:pointer; }
+  [aria-selected=true] { border-color:var(--sfi-blue); font-weight:700; }
+}
+.sfi-records-inspector :focus-visible { outline:3px solid var(--sfi-blue); outline-offset:3px; }

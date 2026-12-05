@@ -5,7 +5,7 @@
   const el = id => doc.getElementById(id), t = (key, values) => i18n.t(key, values);
   const mount = el('settingsControls');
   if (!mount) return;
-  const appearance = ['density', 'corners', 'textSize'];
+  const appearance = ['racingTheme','appearance','density', 'corners', 'textSize'];
   const accessibility = ['textSize', 'lineSpacing', 'letterSpacing', 'underlineLinks', 'highContrast', 'enhancedFocus', 'reducedMotion', 'noTransitions', 'largeTargets', 'readingFont', 'contentWidth', 'reducedDistractions'];
   const search = ['resultsPerPage', 'showMetadata', 'rememberFilters', 'highlightMatches', 'resultDensity', 'pdfIndicators'];
   const labels = { comfortable: 'Comfortable', compact: 'Compact', standard: 'Standard', rounded: 'Rounded', small: 'Small', default: 'Default', large: 'Large', 'extra-large': 'Extra Large', reading: 'Reading width' };
@@ -25,67 +25,30 @@
     ['search', 'pdfIndicators', 'Show PDF status indicators', 'PDF approval and access rules always apply, including when indicators are hidden.'],
     ['shortcuts', 'shortcuts', 'Enable keyboard shortcuts']
   ];
-  // ── Theme: the OpenCS presets and holiday themes (assets/js/user-preferences.js) ──
-  // Saved in the same localStorage entry the OpenCS dashboard uses, so a theme
-  // chosen here and on OpenCS pages is the same theme.
   const ocs = root.SitePreferences, OCS_KEY = 'sitePreferences';
-  const slug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function savedOcs() { try { return JSON.parse(root.localStorage.getItem(OCS_KEY)) || {}; } catch { return {}; } }
-  function themeColors(theme) { const { bg, text, font, size, accent } = theme; return { bg, text, font, size, accent }; }
-  function sameTheme(a, b) { return ['bg', 'text', 'accent'].every(k => String(a?.[k] || '').toLowerCase() === String(b?.[k] || '').toLowerCase()); }
-  function chooseTheme(name, theme) {
-    // "Site Default" means SFI's own palette. The engine paints the page itself
-    // (an injected !important body rule), so the theme is switched off with the
-    // engine's own reset flag, as the OpenCS dashboard's Reset does. The language
-    // stays saved; localization.js applies it on each page while the flag is set.
-    const siteDefault = name === 'Site Default';
-    const saved = { ...savedOcs(), ...(siteDefault ? {} : themeColors(theme)) };
-    if (siteDefault) { for (const key of ['bg', 'text', 'font', 'size', 'accent']) delete saved[key]; saved.sfiSiteDefault = true; }
-    else delete saved.sfiSiteDefault;
-    try {
-      root.localStorage.setItem(OCS_KEY, JSON.stringify(saved));
-      if (siteDefault) root.localStorage.setItem('preferencesReset', 'true');
-      else root.localStorage.removeItem('preferencesReset');
-    } catch { status('Storage is unavailable. Changes apply for this page only.'); }
-    doc.documentElement.toggleAttribute('data-sfi-site-default', siteDefault);
-    ocs.keepPreview();
-    if (siteDefault) ocs.resetPreferences(); else ocs.applyPreferences(saved);
-    syncThemes(); status('Changes saved.');
+  function syncThemes(){
+    const prefs=store.get(),disabled=root.SFIPreferenceSync?.status().canEdit===false;
+    doc.querySelectorAll('[data-racing-theme]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.racingTheme===prefs.racingTheme));button.disabled=disabled;});
+    doc.querySelectorAll('[data-appearance]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.appearance===prefs.appearance));button.disabled=disabled;});
   }
-  function syncThemes() {
-    const saved = savedOcs();
-    doc.querySelectorAll('[data-theme-name]').forEach(button => {
-      const name = button.dataset.themeName;
-      const active = name === 'Site Default' ? saved.sfiSiteDefault === true || !saved.bg : !saved.sfiSiteDefault && sameTheme(saved, themes[name]);
-      button.setAttribute('aria-pressed', String(active));
-    });
-  }
-  const themes = ocs ? { ...ocs.PRESETS, ...Object.fromEntries(Object.values(ocs.SEASONAL_THEMES).map(theme => [theme.label, theme])) } : {};
-  if (ocs) {
-    const group = doc.createElement('div'); group.className = 'sfi-theme-picker';
-    group.append(text('h3', 'Theme'), text('p', 'The same themes as Open Coding Society.'));
-    const list = doc.createElement('div'); list.className = 'sfi-theme-options'; list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', t('Theme'));
-    for (const [name, theme] of Object.entries(themes)) {
-      const button = doc.createElement('button'); button.type = 'button'; button.className = 'sfi-theme-option';
-      button.dataset.themeName = name; button.dataset.themeSwatch = slug(name);
-      const swatch = doc.createElement('span'); swatch.className = 'sfi-theme-swatch'; swatch.setAttribute('aria-hidden', 'true');
-      const label = doc.createElement('span'); label.textContent = name;
-      button.append(swatch, label);
-      const preview = () => {
-        doc.documentElement.toggleAttribute('data-sfi-site-default', name === 'Site Default');
-        ocs.preview({ ...savedOcs(), ...themeColors(theme) });
-      };
-      const restore = () => { ocs.cancelPreview(); doc.documentElement.toggleAttribute('data-sfi-site-default', savedOcs().sfiSiteDefault === true); };
-      // Keyboard focus previews the theme. No hover preview: a theme's font can
-      // reflow the grid under the pointer and make previews flicker.
-      button.addEventListener('focus', () => { if (name !== 'Site Default' && button.matches(':focus-visible')) preview(); });
-      button.addEventListener('blur', restore);
-      button.addEventListener('click', () => chooseTheme(name, theme));
-      list.append(button);
+  if(root.SFIRacingThemes){
+    const picker=doc.createElement('div');picker.className='sfi-theme-picker';
+    const modes=doc.createElement('div');modes.className='sfi-appearance-controls';modes.setAttribute('role','group');modes.setAttribute('aria-label',t('Appearance'));
+    for(const mode of ['light','dark','system']){const button=text('button',({light:'Light',dark:'Dark',system:'System'})[mode],'sfi-btn sfi-btn-outline');button.type='button';button.dataset.appearance=mode;button.addEventListener('click',()=>{store.update({appearance:mode});status('Changes saved.');});modes.append(button);}
+    picker.append(modes);
+    const grid=doc.createElement('div');grid.className='sfi-racing-grid ocs__dashboard-theme-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Racing Themes'));grid.dataset.i18nLabel='Racing Themes';
+    // Adapt OCS ThemeRenderer.setPresets: compact indicator/name buttons; retain SFI's store and sync.
+    for(const theme of root.SFIRacingThemes.THEMES){
+      const button=doc.createElement('button');button.className='sfi-theme-tile ocs__prefs-swatch';button.type='button';button.dataset.racingTheme=theme.id;
+      // The label is a child so translating it preserves the decorative indicator.
+      button.dataset.i18nTitle=theme.name;button.dataset.i18nLabel=theme.name;button.title=t(theme.name);button.setAttribute('aria-label',t(theme.name));
+      for(const [key,value] of Object.entries({primary:theme.light,secondary:theme.secondary,trim:theme.trim,last:theme.previewTrim}))button.style.setProperty('--preview-'+key,value);
+      const indicator=doc.createElement('span');indicator.className='sfi-theme-indicator';indicator.setAttribute('aria-hidden','true');
+      button.append(indicator,text('span',theme.name,'sfi-theme-name'));
+      button.addEventListener('click',()=>{store.update({racingTheme:theme.id});status('Changes saved.');});grid.append(button);
     }
-    group.append(list); el('settings-appearance-fields').append(group);
-    syncThemes();
+    picker.append(grid);el('settings-appearance-fields').append(picker);syncThemes();
   }
   // ── Language: the OpenCS language list, translated by Google Translate ──
   if (ocs) {
@@ -148,6 +111,7 @@
     node.textContent = key ? t(key) : '';
   }
   function sync() {
+    syncThemes();
     const prefs = store.get();
     doc.querySelectorAll('[data-preference]').forEach(input => {
       input.disabled = root.SFIPreferenceSync?.status().canEdit === false;
@@ -171,7 +135,7 @@
   for (const [id, keys] of [['resetAppearance', appearance], ['resetAccessibility', accessibility], ['resetSearch', search]]) {
     el(id).addEventListener('click', () => {
       store.reset(keys);
-      if (id === 'resetAppearance' && ocs) chooseTheme('Site Default', ocs.PRESETS['Site Default']);
+      if (id === 'resetAppearance') syncThemes();
       status('Changes saved.');
     });
   }
@@ -180,7 +144,7 @@
     if (root.confirm(t('Clear guest preferences on this browser? Your account settings and saved gear will be preserved.'))) { store.clearGuest(); status('Local preferences cleared.'); }
   });
   el('restoreDefaults').addEventListener('click', () => {
-    if (root.confirm(t('Restore all preferences to defaults? Your account and saved gear will be preserved.'))) { store.reset(); if (ocs) chooseTheme('Site Default', ocs.PRESETS['Site Default']); status('Changes saved.'); }
+    if (root.confirm(t('Restore all preferences to defaults? Your account and saved gear will be preserved.'))) { store.reset(); syncThemes(); status('Changes saved.'); }
   });
   el('exportPreferences').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([store.exportJSON()], { type: 'application/json' }));

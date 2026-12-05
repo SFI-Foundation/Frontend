@@ -43,73 +43,8 @@
     font-size: 1.125rem;
   }
 }
-.sfi-home-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 2rem;
-  .sfi-btn {
-    min-height: 50px;
-    padding: 0.85rem 1.5rem;
-    font-size: 1rem;
-    border: 2px solid #fff;
-    border-radius: calc(var(--sfi-radius-sm) + 6px);
-    transition:
-      transform 0.15s,
-      background 0.15s,
-      box-shadow 0.15s;
-  }
-  .sfi-btn-primary {
-    box-shadow: 4px 4px 0 var(--sfi-gold);
-  }
-  .sfi-btn-secondary {
-    box-shadow: 3px 3px 0 rgba($surface, 0.35);
-    color: #fff;
-    background: rgba($charcoal, 0.72);
-    &:hover {
-      background: #fff;
-      color: $charcoal;
-    }
-  }
-  .sfi-btn:hover,
-  .sfi-btn:focus-visible {
-    transform: translateY(-2px);
-  }
-  .sfi-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
-  }
-}
-.sfi-home-quick-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  max-width: min(100%, 48rem);
-  width: fit-content;
-  margin-top: 1.25rem;
-  padding: 0.125rem 0.75rem;
-  background: rgba($charcoal, 0.6);
-  border-radius: var(--sfi-radius-sm);
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    &:hover,
-    &:focus-visible {
-      text-decoration-color: var(--sfi-gold);
-      text-decoration-thickness: 2px;
-    }
-    &:active {
-      opacity: 0.8;
-    }
-  }
-}
+
+
 .sfi-home-divider {
   display: grid;
   place-items: center;
@@ -276,12 +211,7 @@
       );
     }
   }
-  .sfi-home-hero-actions {
-    margin-top: 1.5rem;
-    .sfi-btn {
-      width: 100%;
-    }
-  }
+
   .sfi-home-explore-inner {
     padding-block: 3rem;
   }
@@ -311,15 +241,13 @@ html[data-sfi-reduced-distractions="true"] & {
 }
 html[data-sfi-motion="reduced"] & {
   .sfi-feature-card,
-  .sfi-feature-card img,
-  .sfi-home-hero-actions .sfi-btn {
+  .sfi-feature-card img {
     transform: none !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .sfi-feature-card,
-  .sfi-feature-card img,
-  .sfi-home-hero-actions .sfi-btn {
+  .sfi-feature-card img {
     transform: none !important;
   }
 }

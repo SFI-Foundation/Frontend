@@ -1,96 +1,58 @@
-// In-page specification PDF viewer (assets/js/sfi/pdf-viewer.js, PDF.js).
-// All colors are SFI tokens, so it follows SFI's palette and every OpenCS theme.
+// Compact reader toolbar adapted from OCS's MIT-licensed viewer mixin.
+@import "open-coding/mixins/viewer";
 .sfi-pdf-viewer {
-  width: min(1100px, calc(100vw - 2rem));
-  height: calc(100vh - 2rem);
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  border: 1px solid var(--sfi-border-bright);
-  border-radius: var(--sfi-radius);
-  background: var(--sfi-surface);
-  color: var(--sfi-text);
-  box-shadow: var(--sfi-shadow-md);
+  width:min(1280px,calc(100vw - 24px)); height:calc(100dvh - 24px); max-width:none; max-height:none;
+  padding:0; border:1px solid var(--sfi-border); border-radius:var(--sfi-radius); background:var(--sfi-surface); color:var(--sfi-text); box-shadow:var(--sfi-shadow-md);
+  &[open] { display:flex; flex-direction:column; }
+  [hidden] { display:none !important; }
+  &::backdrop { background:rgba(0,0,0,.65); }
+  &.is-fullscreen { width:100vw; height:100dvh; border:0; border-radius:0; }
+  .sfi__btn { min-width:36px; min-height:36px; width:36px; height:36px; padding:6px; flex-shrink:0; }
+  svg { flex-shrink:0; }
+}
+.sfi-pdf-viewer__heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 12px; border-bottom:1px solid var(--sfi-border); }
+.sfi-pdf-viewer__heading h2 { margin:0; font-size:1rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.sfi-pdf-viewer__bar { @include viewer-toolbar; gap:8px 16px; padding:6px 12px; }
+.sfi-pdf-viewer__controls { display:flex; align-items:center; gap:4px; }
+.sfi-pdf-viewer__page { display:flex; align-items:center; gap:5px; white-space:nowrap; font-size:.85rem; }
+.sfi-pdf-viewer__page input { width:3.6rem; min-height:36px; padding:4px; font:inherit; border:1px solid var(--sfi-border); border-radius:3px; background:var(--sfi-surface); color:var(--sfi-text); }
+.sfi-pdf-viewer__bar output { width:3.4rem; font-size:.85rem; text-align:center; }
+.sfi-pdf-viewer__bar [aria-pressed=true] { background:var(--sfi-surface3); border-color:var(--sfi-link); color:var(--sfi-link); }
+.sfi-pdf-overflow { position:relative; margin-left:auto; }
+.sfi-pdf-overflow summary { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid var(--sfi-border); border-radius:3px; list-style:none; cursor:pointer; }
+.sfi-pdf-overflow summary::-webkit-details-marker { display:none; }
+.sfi-pdf-overflow > div { position:absolute; right:0; top:42px; z-index:5; display:grid; min-width:210px; gap:4px; padding:8px; border:1px solid var(--sfi-border); border-radius:6px; background:var(--sfi-surface); box-shadow:var(--sfi-shadow-md); }
+.sfi-pdf-overflow .sfi__btn { width:100%; justify-content:flex-start; height:auto; min-height:40px; gap:10px; }
+.sfi-pdf-overflow a { display:block; padding:6px 8px; font-size:.875rem; }
+.sfi-pdf-action-status { margin:0; padding:6px 12px; font-size:.85rem; background:var(--sfi-surface2); color:var(--sfi-text); }
+.sfi-pdf-viewer__panes { display:flex; position:relative; flex:1; min-height:0; }
+.sfi-pdf-sidebar { flex:0 0 240px; width:240px; min-width:0; padding:12px; overflow:auto; border-right:1px solid var(--sfi-border); background:var(--sfi-surface); z-index:3; }
+.sfi-pdf-sidebar header { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.sfi-pdf-sidebar h3 { margin:0; font-size:.95rem; }
+.sfi-pdf-sidebar form { display:flex; gap:4px; }
+.sfi-pdf-sidebar input { width:100%; min-width:0; padding:6px; border:1px solid var(--sfi-border); border-radius:3px; background:var(--sfi-surface); color:var(--sfi-text); font:inherit; }
+.sfi-pdf-sidebar ol { list-style:none; padding:0; margin:12px 0; }
+.sfi-pdf-sidebar li button { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--sfi-border); padding:10px 2px; background:transparent; color:var(--sfi-text); font:inherit; font-size:.85rem; cursor:pointer; overflow-wrap:anywhere; }
+.sfi-pdf-sidebar li button:hover { color:var(--sfi-link); background:var(--sfi-surface2); }
+.sfi-pdf-match-navigation { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:8px; font-size:.8rem; }
+.sfi-pdf-thumbnail { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px; margin:8px auto; border:1px solid var(--sfi-border); background:var(--sfi-surface2); color:var(--sfi-text); font:inherit; font-size:.8rem; cursor:pointer; }
+.sfi-pdf-thumbnail canvas { width:84px; height:auto; background:#fff; }
+.sfi-pdf-thumbnail[aria-current=page] { outline:2px solid var(--sfi-link); }
+.sfi-pdf-viewer__body { position:relative; flex:1; min-width:0; padding:16px; overflow:auto; background:var(--sfi-bg); }
+.sfi-pdf-sheet { position:relative; width:var(--pdf-width); height:var(--pdf-height); margin:0 auto; background:#fff; box-shadow:var(--sfi-shadow); color-scheme:light; }
+.sfi-pdf-sheet canvas { display:block; width:100%; height:100%; max-width:none; background:#fff; filter:none; }
+.sfi-pdf-highlights { position:absolute; inset:0; pointer-events:none; }
+.sfi-pdf-match { position:absolute; left:var(--match-left); top:var(--match-top); width:var(--match-width); height:var(--match-height); background:rgba(255,210,0,.32); }
+.sfi-pdf-match.is-current { outline:2px solid #b45000; background:rgba(255,180,0,.4); }
+.sfi-pdf-viewer__message { margin:32px auto; max-width:60ch; text-align:center; }
+.sfi-pdf-print-frame { position:fixed; width:1px; height:1px; left:-10000px; top:0; border:0; }
+.sfi__pdf-open { padding:0; border:0; background:none; color:var(--sfi-link); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
+@media(max-width:600px) {
+ .sfi-pdf-viewer { width:100vw; height:100dvh; border-radius:0; }
+ .sfi-pdf-viewer__bar { gap:4px 8px; padding:6px 8px; }
+ .sfi-pdf-viewer__page > span:first-child { display:none; }
+ .sfi-pdf-sidebar { position:absolute; inset:0 auto 0 0; width:min(260px,85vw); box-shadow:var(--sfi-shadow-md); }
+ .sfi-pdf-viewer .sfi__btn { min-height:40px; height:40px; min-width:36px; }
+}
 
-  &[open] {
-    display: flex;
-    flex-direction: column;
-  }
-  &::backdrop {
-    background: color-mix(in srgb, var(--sfi-text) 55%, transparent);
-  }
-}
-.sfi-pdf-viewer__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2 $space-4;
-  padding: $space-3 $space-4;
-  border-bottom: 1px solid var(--sfi-border);
-  background: var(--sfi-surface2);
-}
-.sfi-pdf-viewer__title {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.sfi-pdf-viewer__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2;
-
-  .sfi__btn { min-width: 2.5rem; padding: $space-1 $space-3; }
-  [hidden] { display: none; }
-}
-.sfi-pdf-viewer__page,
-.sfi-pdf-viewer__zoom {
-  min-width: 4.5rem;
-  color: var(--sfi-muted);
-  font-size: 0.875rem;
-  text-align: center;
-}
-.sfi-pdf-viewer__body {
-  flex: 1;
-  overflow: auto;
-  padding: $space-4;
-  background: var(--sfi-bg);
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: 0 auto;
-    background: #fff; // the page itself is a white sheet of paper
-    box-shadow: var(--sfi-shadow);
-  }
-  canvas[hidden] { display: none; }
-}
-// Zoom steps chosen by the viewer (data-zoom); the bitmap is rendered to match.
-@each $zoom in 125, 150, 200 {
-  .sfi-pdf-viewer__body[data-zoom="#{$zoom}"] canvas { width: $zoom * 1%; max-width: none; }
-}
-.sfi-pdf-viewer__message {
-  margin: $space-7 auto;
-  max-width: 60ch;
-  text-align: center;
-
-  &[hidden] { display: none; }
-}
-.sfi__pdf-open {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--sfi-link);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-@include phone {
-  .sfi-pdf-viewer {
-    width: 100vw;
-    height: 100vh;
-    border-radius: 0;
-  }
-}
+.sfi-pdf-sidebar .sfi-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }

@@ -11,13 +11,11 @@
 .sfi-profile button { min-height: 44px; padding: 10px 18px; margin: 6px 8px 0 0; border: 1px solid var(--sfi-blue); border-radius: var(--sfi-radius-sm); cursor: pointer; background: var(--sfi-blue); color: #fff; font-weight: 600; }
 .sfi-profile button:disabled { opacity: .5; cursor: wait; }
 .sfi-profile [hidden] { display: none !important; }
-.sfi-profile details { margin-top: 24px; border-top: 1px solid var(--sfi-border); padding-top: 20px; }
-.sfi-profile summary { cursor: pointer; font-weight: 600; color: var(--sfi-link-strong); min-height: 44px; padding: 8px 0; }
 .sfi-profile .sfi-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .sfi-profile .sfi-choice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--sfi-border-bright); border-radius: var(--sfi-radius-sm); cursor: pointer; min-width: 0; }
 .sfi-profile .sfi-choice:has(input:checked) { background: var(--sfi-surface2); border-color: var(--sfi-blue); box-shadow: inset 3px 0 var(--sfi-blue); }
 .sfi-profile input[type="checkbox"], .sfi-profile input[type="radio"] { width: 20px; height: 20px; flex: 0 0 20px; margin: 2px 0 0; accent-color: var(--sfi-blue-dark); }
-.sfi-profile :is(input, textarea, select, button, summary, a):focus-visible { outline: 3px solid var(--sfi-link); outline-offset: 3px; }
+.sfi-profile :is(input, textarea, select, button, a):focus-visible { outline: 3px solid var(--sfi-link); outline-offset: 3px; }
 .sfi-profile .sfi-pref-hint { color: var(--sfi-muted); font-size: .95rem; margin: 8px 0 16px; }
 .sfi-profile .sfi-pref-error { color: var(--sfi-red); font-weight: 600; }
 .sfi-profile [aria-invalid="true"] { border-color: var(--sfi-red); }
@@ -31,3 +29,20 @@
   .sfi-profile fieldset { padding: 12px; min-width: 0; }
   .sfi-profile .sfi-pref-actions button { width: 100%; margin-right: 0; }
 }
+
+.sfi-account-layout { display:grid; grid-template-columns:180px minmax(0,1fr); gap:24px; max-width:1100px; margin:32px auto; padding:0 20px; }
+.sfi-account-sidebar { display:flex; flex-direction:column; gap:4px; align-self:start; }
+.sfi-account-sidebar a { display:block; padding:10px 12px; min-height:44px; box-sizing:border-box; border-radius:4px; color:var(--sfi-link); font-size:.875rem; }
+.sfi-account-sidebar [aria-current=page] { background:var(--sfi-surface2); font-weight:650; border-left:3px solid var(--sfi-link); }
+.sfi-account-layout .sfi-profile { margin:0; padding:0; width:100%; }
+.sfi-account-identity { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.sfi-account-identity dt { margin:0; color:var(--sfi-muted); font-size:.875rem; }
+.sfi-profile-card h1 { margin-top:0; font-size:1.7rem; }
+.sfi-profile-card h2 { font-size:1.1rem; }
+.sfi-profile-card > [hidden] { display:none!important; }
+.sfi-profile #profileManufacturerAccess { margin-top:24px; border-top:1px solid var(--sfi-border); padding-top:12px; }
+.sfi-profile dialog { width:min(480px,calc(100vw - 40px)); border:1px solid var(--sfi-border); border-radius:8px; background:var(--sfi-surface); color:var(--sfi-text); padding:20px; }
+.sfi-profile dialog::backdrop { background:#0008; }
+.sfi-profile dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sfi-profile .sfi-compact-tabs button { background:var(--sfi-surface); color:var(--sfi-link); }
+@media(max-width:700px){ .sfi-account-layout { grid-template-columns:minmax(0,1fr); gap:16px; padding:0 12px; margin:20px auto; } .sfi-account-sidebar { flex-direction:row; flex-wrap:wrap; } .sfi-account-identity { grid-template-columns:1fr; } }

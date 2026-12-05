@@ -8,7 +8,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,10));
 function fixture(){return {as_of:'2026-12-02',date_note:'Dates only',overview:{manufacturers:2,models:2,reports:1,expiring_soon:1,elapsed:0},manufacturers:[{id:1,name:'Fictional Maker A'},{id:2,name:'Fictional Maker B'}],products:[1,2].map(id=>({id,name:`Fictional model ${id}`,description:'Fictional steel product',manufacturer_id:id,specification:id===1?'1.1':'3.3',classifications:[],variations:[],imported_at:'2026-12-02',modified_at:'2026-12-02',associations:[{test_id:1,state:'source_stated'}]})),tests:[{id:1,report_id:1,report_number:'FICT-001',manufacturer_id:1,test_type:'Fictional test',description:'Fictional description',current_date_raw:'01/31/26',expiration_raw:'03/31/27',expiration_date:'2027-03-31',date_state:'needs_review',status:'Expiring soon',shared:true,affected_models:[{id:1,name:'Fictional model 1'},{id:2,name:'Fictional model 2'}],reminders:[{label:'Two calendar months before',date:'2027-01-31'},{label:'Two weeks before',date:'2027-03-17'},{label:'Expiration date',date:'2027-03-31'}],review:['Formal identifier unconfirmed'],sources:[]}],unassociated_tests:[]};}
 async function view(payload=fixture(),responseStatus=200){
  const dom=new JSDOM(html,{url:'http://localhost:4500/sfi-manufacturer-records/',runScripts:'outside-only'});
- const w=dom.window;w.SFI_API_BASE='http://localhost:8605';const requests=[];
+ const w=dom.window;w.SFI_API_BASE='http://localhost:8605';w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};const requests=[];
  w.fetch=async(url,options)=>{requests.push({url,options});return {ok:responseStatus===200,status:responseStatus,json:async()=>payload};};
  w.eval(script);await tick();return {w,d:w.document,requests,dom};
 }
@@ -18,7 +18,8 @@ test('authenticated view filters, selection, missing data, shared reports and al
  assert.match(d.querySelector('#recordsDetail').textContent,/Shared report/);
  assert.match(d.querySelector('#recordsDetail').textContent,/Classification missing/);
  assert.match(d.querySelector('#recordsDetail').textContent,/Dates need review/);
- assert.deepEqual([...d.querySelectorAll('#recordsDetail time')].map(t=>t.dateTime),['2027-01-31','2027-03-17','2027-03-31']);
+ assert.equal(d.querySelectorAll('#recordsDetail details').length,0);d.querySelector('#recordsMore').click();assert.equal(d.querySelector('#recordsInspector').open,true);d.querySelector('[data-detail-tab=reminders]').click();
+ assert.deepEqual([...d.querySelectorAll('#recordPane-reminders time')].map(t=>t.dateTime),['2027-01-31','2027-03-17','2027-03-31']);d.querySelector('#recordsInspectorClose').click();
  d.querySelector('[data-product-id="2"]').click();assert.equal(d.querySelector('#recordsProductHeading').textContent,'Fictional model 2');
  for(const [id,input] of [['recordsManufacturer','1'],['recordsSpec','1.1'],['recordsStatus','Elapsed']]){
   d.getElementById(id).value=input;d.getElementById(id).dispatchEvent(new w.Event('change'));
@@ -59,7 +60,8 @@ test('confidential language guard blocks external translation and public transla
   const dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url:'http://localhost:4500/',runScripts:'outside-only'}),w=dom.window;
   w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
   if(confidential)w.document.documentElement.dataset.sfiConfidential='true';
-  w.eval(engine);w.SitePreferences.applyLanguage('es');
+  let language;w.addEventListener('sfi-language-preference',e=>language=e.detail.language);
+  w.eval(engine);w.SitePreferences.applyLanguage('es');assert.equal(language,'es');
   assert.equal(Boolean(w.document.querySelector('#google-translate-script')),!confidential);
   w.SitePreferences.applyPreferences({...w.SitePreferences.PRESETS.Midnight,language:'es'});
   assert.equal(w.document.documentElement.style.getPropertyValue('--pref-bg-color'),w.SitePreferences.PRESETS.Midnight.bg);

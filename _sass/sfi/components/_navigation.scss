@@ -6,20 +6,22 @@
   border-radius: calc(var(--sfi-radius) + 14px);
   margin: 1rem auto;
   width: calc(100% - 2rem);
-  max-width: 1136px;
+  max-width: 1460px;
   box-shadow: 3px 3px 0 var(--sfi-border);
   color: var(--sfi-text);
   font-family: var(--sfi-font);
 }
 
 .opencs-bar__inner {
-  @include site-container;
+  width:100%;
+  max-width:none;
+  margin-inline:auto;
   min-height: 76px;
-  padding-inline: 1rem;
+  padding-inline:clamp(.75rem,1.5vw,1.25rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $space-3;
+  gap: .625rem;
 }
 
 .opencs-bar__brand {
@@ -41,13 +43,15 @@
   display: flex;
   align-items: center;
   gap: $space-2;
+  flex:0 0 auto;
   min-width: 0;
 }
 
 .opencs-nav {
   display: flex;
   align-items: center;
-  gap: $space-2;
+  gap:.25rem;
+  flex:0 0 auto;
 }
 
 .opencs-nav__link {
@@ -55,7 +59,9 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: $space-2 $space-3;
+  padding:.5rem .625rem;
+  flex-shrink:0;
+  white-space:nowrap;
   border: 1px solid transparent;
   border-radius: calc(var(--sfi-radius-sm) + 4px);
   color: var(--sfi-text);
@@ -145,81 +151,6 @@
 
 
 
-@media (max-width: 1100px) {
-  .opencs-primary {
-    order: 4;
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    padding-top: $space-3;
-  }
-  .sfi-account { flex: 1 1 100%; width: 100%; }
-  .sfi-account__menu { position: static; width: 100%; max-width: 100%; margin-top: .5rem; box-shadow: none; }
-  .opencs-bar__inner {
-    flex-wrap: wrap;
-    gap: 0;
-    padding-block: $space-3;
-    min-height: 76px;
-  }
-
-  .opencs-bar__brand img {
-    width: 132px;
-    height: 50px;
-  }
-
-  .opencs-nav {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    padding-top: $space-3;
-  }
-
-  .opencs-nav__link {
-    flex: 1 1 40%;
-    justify-content: start;
-    min-height: 48px;
-  }
-
-  .opencs-nav__link--account {
-    margin-left: 0;
-  }
-
-  .opencs-bar--enhanced {
-    .opencs-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      min-height: 44px;
-      padding: $space-2;
-      background: var(--sfi-surface);
-      color: var(--sfi-text);
-      border: 1px solid var(--sfi-border-bright);
-      border-radius: var(--sfi-radius-sm);
-      cursor: pointer;
-
-      svg {
-        width: 22px;
-        height: 22px;
-      }
-    }
-
-    .opencs-nav {
-      display: none;
-      margin-top: $space-3;
-      border-top: 1px solid var(--sfi-border);
-    }
-
-    .opencs-toggle[aria-expanded="true"] + .opencs-primary .opencs-nav {
-      display: flex;
-    }
-  }
-}
-
-// Allow room for translated labels and account controls.
-& {
-  --sfi-nav-breakpoint: 1100px;
-}
 .sfi-nav-preferences {
   order: 2;
   display: inline-flex;
@@ -241,43 +172,26 @@
     border-color: var(--sfi-link);
   }
 }
-@media (max-width: 1100px) {
-  .opencs-bar__inner {
-    justify-content: start;
-  }
-  .opencs-bar__brand {
-    margin-inline-end: auto;
-  }
-  .opencs-toggle {
-    order: 3;
-    margin-inline-start: 0.75rem;
-  }
-  .opencs-primary {
-    order: 4;
-  }
-  .sfi-nav-preferences {
-    position: absolute;
-    inset-inline-end: 5.25rem;
-    top: 1rem;
-  }
-  .opencs-bar {
-    position: relative;
-  }
-  .opencs-bar--enhanced .opencs-primary {
-    display: none;
-  }
-  .opencs-toggle[aria-expanded="true"] + .opencs-primary {
-    display: flex;
-  }
-  .opencs-primary .opencs-nav {
-    width: 100%;
-    order: 0;
-  }
-  .sfi-account {
-    width: 100%;
-    flex-basis: auto;
-  }
-  .opencs-nav__link {
-    flex-basis: 45%;
+
+// One responsive treatment for the existing menu. JavaScript measures the actual
+// localized/font-scaled desktop row before choosing this layout; no-JS has a safe fallback.
+@mixin sfi-mobile-header {
+  position:relative;
+  .opencs-bar__inner { flex-wrap:wrap; gap:8px; justify-content:start; padding-block:.75rem; }
+  .opencs-bar__brand { margin-inline-end:auto; }
+  .sfi-nav-preferences { order:2; position:static; }
+  .opencs-toggle { order:3; margin:0; }
+  .opencs-primary { order:4; flex:1 1 100%; flex-direction:column; align-items:stretch; width:100%; padding-top:.75rem; }
+  .opencs-nav { order:0; width:100%; flex-direction:column; align-items:stretch; gap:4px; border-top:1px solid var(--sfi-border); padding-top:.75rem; }
+  .opencs-nav__link { flex:none; justify-content:start; min-height:48px; white-space:normal; overflow-wrap:anywhere; }
+  .sfi-account { width:100%; flex:1 1 auto; }
+  .sfi-account__menu { position:static; width:100%; max-width:100%; margin-top:.5rem; box-shadow:none; }
+  &.opencs-bar--enhanced {
+    .opencs-toggle { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; width:44px; min-height:44px; padding:.5rem; background:var(--sfi-surface); color:var(--sfi-text); border:1px solid var(--sfi-border); border-radius:var(--sfi-radius-sm); cursor:pointer; svg { width:22px; height:22px; } }
+    .opencs-primary { display:none; }
+    .opencs-toggle[aria-expanded=true] + .opencs-primary { display:flex; }
   }
 }
+.opencs-bar[data-sfi-nav-layout=mobile] { @include sfi-mobile-header; }
+.opencs-bar:not([data-sfi-nav-layout]) { @include sfi-mobile-header; }
+.opencs-nav [hidden] { display:none!important; }

@@ -7,8 +7,15 @@ sfi_confidential: true
 sfi_manufacturer_access: true
 ---
 <section id="manufacturerAccess" class="sfi-access" data-view="staff" aria-labelledby="accessHeading">
-  <header class="sfi-access-heading"><h1 id="accessHeading" data-access-text="Manufacturer Accounts">Manufacturer Accounts</h1><label><span data-access-text="Language">Language</span><select id="accessLanguage"><option value="en">English</option><option value="es">Español</option></select></label></header>
-  <nav id="accessSidebar" class="sfi-access-nav" aria-label="Account navigation" data-access-aria="Account navigation"></nav>
+  {% if site.sfi_record_management == true %}{% include sfi/manufacturer-navigation.html %}{% endif %}
+  <header class="sfi-access-heading"><h1 id="accessHeading" data-access-text="Manufacturer Accounts">Manufacturer Accounts</h1></header>
+  {% if site.sfi_record_management == true %}
+  <section id="manufacturerManagement" class="sfi-management-section sfi-records" aria-labelledby="manufacturerManagementHeading">
+    <h2 id="manufacturerManagementHeading" data-access-text="Manufacturer Management">Manufacturer Management</h2>
+    <div id="manufacturerManagementContent"></div>
+  </section>
+  {% endif %}
+  <section id="accountRequestsPanel" aria-labelledby="accessRequestsHeading"><h2 id="accessRequestsHeading" data-access-text="Account Access Requests">Account Access Requests</h2>
   <p id="accessMessage" role="status" aria-live="polite" data-access-text="Checking access…">Checking access…</p>
   <div id="accessGate" hidden><p data-access-text="Authorized SFI staff access is required.">Authorized SFI staff access is required.</p><a class="sfi-btn sfi-btn-primary" href="{{ '/login/' | relative_url }}" data-access-text="Sign In">Sign In</a></div>
   <button id="accessRetry" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Refresh">Refresh</button>
@@ -21,4 +28,10 @@ sfi_manufacturer_access: true
       <div class="sfi-access-actions"><button id="accessPrevious" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Previous" disabled>Previous</button><button id="accessNext" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Next" disabled>Next</button></div></section>
       <section id="accessDetail" class="sfi-access-card" aria-label="Account review" data-access-aria="Account review" tabindex="-1" hidden></section></div>
   </div>
+  </section>
 </section>
+{% if site.sfi_record_management == true %}
+<link rel="stylesheet" href="{{ '/_internal/record-management.css' | relative_url }}">
+<script src="{{ '/_internal/record-management-i18n.js' | relative_url }}" defer></script>
+<script src="{{ '/_internal/record-management.js' | relative_url }}" defer></script>
+{% endif %}

@@ -219,17 +219,18 @@ const DetectRenderer = (() => {
     html += `
       <p class="sfi__disclaimer">AI estimate. Verify against the official SFI spec.</p>
       <div class="sfi__notice">Seen your gear? Save it to <a href="../quiz/">My Gear</a>. Administrators review submissions and keep one clean record.</div>
-      <details class="sfi__raw">
-        <summary>Show raw model output</summary>
-        <div>
+      <div><button type="button" class="sfi-btn sfi-btn-outline" data-sfi-dialog-open data-i18n="Model output">Model output</button><dialog class="sfi-context-dialog">
+        <header><h2 data-i18n="Model output">Model output</h2><button type="button" class="sfi-btn sfi-btn-outline" data-sfi-dialog-close data-i18n="Close">Close</button></header>
+        <div class="sfi-context-body">
           <strong>COCO-SSD detections</strong><br>
           ${cocoResults.length === 0 ? 'None' : cocoResults.map(d => `${d.class} (${Math.round(d.score * 100)}%)`).join(', ')}<br><br>
           <strong>MobileNet classifications</strong><br>
           ${globalMnet.slice(0, 5).map(p => `${p.className} (${Math.round(p.probability * 100)}%)`).join('<br>')}
         </div>
-      </details>`;
+      </dialog></div>`;
 
     div.innerHTML = html;
+    window.SFII18n?.translate(div);
     injectSaveButtons();
   }
 

@@ -1,0 +1,6 @@
+<nav class="sfi-account-sidebar" aria-label="Account navigation" data-i18n-label="Account navigation">
+<a href="{{ '/sfi-profile/' | relative_url }}"{% if page.url == '/sfi-profile/' %} aria-current="page"{% endif %} data-i18n="My Profile">My Profile</a>
+<a href="{{ '/sfi-account-interests/' | relative_url }}"{% if page.url == '/sfi-account-interests/' %} aria-current="page"{% endif %} data-i18n="Account interests">Account interests</a>
+<a href="{{ '/settings/' | relative_url }}" data-i18n="Preferences">Preferences</a>
+<a id="accountRolesLink" href="{{ '/sfi-account-roles/' | relative_url }}"{% if page.url == '/sfi-account-roles/' %} aria-current="page"{% endif %} data-i18n="Manage user roles" hidden>Manage user roles</a>
+</nav>

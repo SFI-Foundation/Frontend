@@ -72,8 +72,8 @@ test('all public photographs and every rendered responsive candidate exist in Je
     placements += document.querySelectorAll('[data-photograph]').length;
     if (!route) {
       const cards = [...document.querySelectorAll('.sfi-feature-card')];
-      assert.equal(cards.length, 6);
-      assert.equal(new Set(cards.map(card => card.querySelector('figure').dataset.photograph)).size, 6);
+      assert.equal(cards.length, 5);
+      assert.equal(new Set(cards.map(card => card.querySelector('figure').dataset.photograph)).size, 5);
     }
     // Account-menu and noscript destinations are separate from primary page links.
     const nav = [...document.querySelectorAll('#navLinks > .opencs-nav__link')];
@@ -83,5 +83,5 @@ test('all public photographs and every rendered responsive candidate exist in Je
     assert.deepEqual(active.map(a => a.getAttribute('href')), nav.filter(a => a.getAttribute('href') === target).map(a => a.getAttribute('href')));
     assert.ok(!document.querySelector('.opencs-nav__link--specs'), 'Spec Search uses the normal link style');
   }
-  assert.equal(placements, 13, 'Audit every public photographic placement');
+  assert.equal(placements, 12, 'Audit every public photographic placement');
 });

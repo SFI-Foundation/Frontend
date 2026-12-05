@@ -32,11 +32,34 @@
   nav.addEventListener("click", (event) => {
     if (event.target.closest("a")) setOpen(false);
   });
-  // Use the Sass breakpoint exposed by the shared public tokens.
-  const breakpoint = getComputedStyle(header)
-    .getPropertyValue("--sfi-nav-breakpoint")
-    .trim();
-  window
-    .matchMedia(`(max-width: ${breakpoint})`)
-    .addEventListener("change", () => setOpen(false));
+  // Measure the original row in desktop layout synchronously before paint.
+  // This includes translated labels, authorized links, the account and user font settings.
+  const inner=header.querySelector('.opencs-bar__inner');
+  let pending=0,previousLayout=null,observedWidth=0;
+  const measure=()=>{
+    pending=0;
+    if(!inner?.clientWidth)return;
+    header.dataset.sfiNavLayout='desktop';
+    const mobile=inner.scrollWidth>inner.clientWidth+1;
+    const layout=mobile?'mobile':'desktop';
+    header.dataset.sfiNavLayout=layout;
+    if(previousLayout&&previousLayout!==layout){
+      const hiddenFocus=mobile&&header.querySelector('.opencs-primary')?.contains(document.activeElement);
+      setOpen(false);if(hiddenFocus)button.focus();
+    }
+    previousLayout=layout;
+  };
+  const schedule=()=>{if(!pending)pending=window.requestAnimationFrame(measure);};
+  window.addEventListener('resize',schedule);
+  window.addEventListener('sfi-language',schedule);
+  window.addEventListener('sfi-preferences',schedule);
+  // Authorization, account recovery and translation can change intrinsic width after load.
+  if(window.MutationObserver){
+    const changed=new MutationObserver(schedule);
+    for(const region of [nav,header.querySelector('#sfiAccount')])if(region)changed.observe(region,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+    changed.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-sfi-text-size','data-sfi-reading-font','data-sfi-letter-spacing','data-sfi-large-targets']});
+  }
+  if(window.ResizeObserver)new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width!==observedWidth){observedWidth=width;schedule();}}).observe(header);
+  document.fonts?.ready.then(schedule);
+  measure();
 })();

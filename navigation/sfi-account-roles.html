@@ -1,0 +1,23 @@
+---
+layout: sfi
+title: Manage user roles
+permalink: /sfi-account-roles/
+---
+<div class="sfi-account-layout">
+{% include sfi/account-navigation.html %}
+<section class="sfi-profile"><div class="sfi-profile-card">
+<h1 data-i18n="Manage user roles">Manage user roles</h1>
+<p id="profileStatus" role="status" aria-live="polite" data-i18n="Loading your profile…">Loading your profile…</p>
+<p id="profileSignIn" hidden><a href="{{ '/login/' | relative_url }}" data-i18n="Sign in to view your profile">Sign in to view your profile</a></p>
+<button id="profileRetry" type="button" data-i18n="Try again" hidden>Try again</button>
+<div id="profileContent" hidden><section id="roleManagement" hidden>        <p data-i18n="Member, Volunteer, and Donor have ordinary member access. Admin can manage users and permissions. Existing User and Teacher roles remain supported.">Member, Volunteer, and Donor have ordinary member access. Admin can manage users and permissions. Existing User and Teacher roles remain supported.</p>
+        <button id="rolesLoad" type="button" data-i18n="Load users">Load users</button>
+        <form id="roleForm" hidden>
+          <label for="roleUser" data-i18n="User">User</label><select id="roleUser"></select>
+          <label for="roleValue" data-i18n="Role">Role</label><select id="roleValue"></select>
+          <button id="roleSave" type="submit" data-i18n="Save role">Save role</button>
+        </form>
+        <p id="roleStatus" role="status" aria-live="polite"></p>
+</section><p id="roleDenied" hidden data-i18n="Administrator access is required.">Administrator access is required.</p></div>
+</div></section></div>
+<script type="module" src="{{ '/assets/js/sfi/profile.js' | relative_url }}"></script>

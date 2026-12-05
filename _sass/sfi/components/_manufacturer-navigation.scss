@@ -1,0 +1,41 @@
+// Reuse the OCS button API and filled-button mixin without the classroom bundle.
+.sfi-manufacturer-nav, .sfi-manufacturer-hub {
+  @import "open-coding/mixins/container", "open-coding/mixins/buttons";
+  @import "open-coding/elements/buttons/api";
+  --pref-bg-color: var(--sfi-surface);
+  --pref-text-color: var(--sfi-text);
+  --pref-font-family: var(--sfi-font, inherit);
+  --pref-font-size: 1rem;
+  --pref-accent-color: var(--sfi-accent, var(--sfi-blue));
+  --ui-border: var(--sfi-border);
+  --panel-mid: var(--sfi-surface2);
+  .ocs__btn.accent.fill { @include emphasized-icon-button; width:auto; margin-left:0; }
+  .ocs__btn { box-sizing:border-box; height:auto; min-height:44px; padding:8px 12px; font-weight:600; }
+}
+.sfi-manufacturer-nav { margin-bottom:1rem; }
+.sfi-manufacturer-hub { max-width:1100px; margin:1rem auto; padding:0 clamp(16px,3vw,32px); }
+.sfi-hub-banner {
+  position:relative; isolation:isolate; overflow:hidden; min-height:200px; display:flex; align-items:end;
+  border:1px solid var(--sfi-border); border-radius:var(--sfi-radius); color:#fff; margin-bottom:20px;
+  > .sfi-photograph { position:absolute; inset:0; z-index:-2; margin:0; width:100%; height:100%; }
+  picture, .sfi-photograph img { width:100%; height:100%; object-fit:cover; }
+  &::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.3)); }
+  > div { padding:24px; }
+  h1 { color:#fff; font-size:clamp(1.6rem,3vw,2.25rem); margin:0 0 8px; }
+  p { color:#fff; margin:0; }
+}
+.sfi-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sfi-hub-card {
+  display:grid; grid-template-columns:40px minmax(0,1fr); gap:8px 14px; padding:20px; color:var(--sfi-text);
+  background:var(--sfi-surface); border:1px solid var(--sfi-border); border-radius:var(--sfi-radius); text-decoration:none;
+  box-shadow:var(--sfi-shadow); transition:transform .15s,border-color .15s;
+  > svg { width:32px; height:32px; color:var(--sfi-blue); grid-row:1 / 4; }
+  h2 { margin:0; font-size:1.2rem; color:var(--sfi-text); }
+  p { margin:0; color:var(--sfi-text-secondary); font-size:.95rem; }
+  .ocs__btn { justify-self:start; margin-top:8px; }
+  &:hover { transform:translateY(-2px); border-color:var(--sfi-blue); }
+  &:focus-visible { outline:3px solid var(--sfi-blue); outline-offset:3px; }
+}
+@media(max-width:600px) { .sfi-hub-grid { grid-template-columns:minmax(0,1fr); } .sfi-hub-banner { min-height:160px; } }
+html[data-sfi-motion="reduced"] & .sfi-hub-card { transition:none; transform:none; }
+@media(prefers-reduced-motion:reduce) { .sfi-hub-card { transition:none; transform:none; } }

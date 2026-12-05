@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
-const page = readFileSync(new URL('../navigation/sfi-profile.html', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../navigation/sfi-account-interests.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../assets/js/sfi/onboarding.js', import.meta.url), 'utf8');
 const settle = async () => { for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve)); };
 
@@ -12,7 +12,7 @@ function harness(initial = {}, query = '') {
     const dom = new JSDOM(page, { url: `https://sfi.test/sfi-profile/${query}`, runScripts: 'outside-only' });
     const { window } = dom;
     const document = window.document;
-    document.getElementById('recommendedLinks').dataset.base = '/';
+
     let stored = structuredClone(initial), fail = null, confirm = true;
     const writes = [];
     window.confirm = () => confirm;
@@ -42,7 +42,7 @@ function harness(initial = {}, query = '') {
 
 test('onboarding supports empty, partial, full, reload and later edits', async () => {
     const h = harness({}, '?onboarding=1');
-    assert.equal(h.el('onboardingQuiz').open, true);
+    assert.equal(h.el('onboardingQuiz').hidden, false);
     assert.equal(h.document.activeElement.id, 'preferencesHeading');
     h.submit();
     await settle();
@@ -77,8 +77,8 @@ test('skip does not write, asks before discarding, and unsaved changes protect n
     const h = harness({ involvement: ['driver'] }, '?onboarding=1');
     h.el('preferencesSkip').click();
     assert.equal(h.writes.length, 0);
-    assert.equal(h.el('onboardingQuiz').open, false);
-    h.el('onboardingQuiz').open = true;
+    assert.equal(h.el('onboardingQuiz').hidden, false);
+
     h.el('pref-job_title').value = 'Unsaved';
     const event = new h.window.Event('beforeunload', { cancelable: true });
     h.window.dispatchEvent(event);
@@ -90,7 +90,7 @@ test('skip does not write, asks before discarding, and unsaved changes protect n
     h.el('preferencesSkip').click();
     assert.equal(h.el('pref-job_title').value, '');
     assert.equal(h.writes.length, 0);
-    assert.equal(h.document.activeElement, h.el('onboardingQuiz').querySelector('summary'));
+    assert.equal(h.document.querySelector('details'),null);
 });
 
 test('exclusive answers, save failure, accessible field errors, and retry retain edits', async () => {
@@ -121,19 +121,17 @@ test('exclusive answers, save failure, accessible field errors, and retry retain
     assert.equal(h.stored().organization_name, 'Keep this edit');
 });
 
-test('other profile saves preserve edits and recommendations use real public routes only', () => {
+test('other account saves preserve drafts and the interest editor has no redundant recommendations', () => {
     for (const involvement of ['manufacturer', 'driver', 'sanctioning_body', 'technical_inspector', 'enthusiast', 'sfi_staff']) {
         const h = harness({ involvement: [involvement] });
         h.el('pref-job_title').value = 'Unsaved';
         h.window.controller.render({ preferences: {} }, 'name');
         h.window.controller.render({ preferences: {} }, 'quiz');
         assert.equal(h.el('pref-job_title').value, 'Unsaved');
-        const links = [...h.el('recommendedLinks').querySelectorAll('a')];
-        assert.equal(links.length, 3);
-        for (const link of links) assert.match(link.pathname, /^\/(sfi-specs|specs|services|about|news-events)\/$/);
-        assert.equal(h.el('roleManagement').hidden, true);
+        assert.equal(h.document.getElementById('recommendedLinks'),null);
+        assert.equal(h.document.querySelector('details'),null);
     }
-    assert.equal(/value="(?:Admin|administrator)"/.test(page.split('<details id="roleManagement"')[0]), false);
+    assert.equal(/value="(?:Admin|administrator)"/.test(page), false);
     assert.match(page, /do not subscribe you to email/);
 });
 
@@ -163,5 +161,5 @@ test('complete profile integration reveals onboarding before focus and handles a
     assert.equal(el('profileContent').hidden, true);
     assert.equal(el('profileSignIn').hidden, false);
     assert.match(el('profileStatus').textContent, /sign in/);
-    assert.equal(el('pref-additional_notes').value, 'Keep this unsaved note');
+    assert.equal(el('pref-additional_notes').value, '');
 });

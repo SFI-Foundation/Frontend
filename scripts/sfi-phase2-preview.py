@@ -1,4 +1,4 @@
-"""Manage the private local Phase 2 pair on the user's selected 4500/8605 ports.
+"""Manage the private local Phase 2D pair on the user's selected 4500/8605 ports.
 
 No DB creation, imports, or seeding at server startup. Independent 4600/8606
 and all other listeners are left alone. Only known SFI processes are replaceable.
@@ -58,11 +58,11 @@ def main():
     parser.add_argument('action',choices=['start','restart','status','stop','refresh'])
     parser.add_argument('--workspace',type=Path,required=True)
     args=parser.parse_args();root=args.workspace.resolve()
-    frontend=root/'worktrees/phase2c/Frontend';backend=root/'worktrees/phase2c/Backend'
-    private=root/'sfi-private-data/phase2c';private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
+    frontend=root/'worktrees/phase2d/Frontend';backend=root/'worktrees/phase2d/Backend'
+    private=root/'sfi-private-data/phase2d';private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
     os.umask(0o077)
     state=private/'backend-preview.json'
-    config='_config.yml,_config.phase2c-local.yml'
+    config='_config.yml,_config.phase2d-local.yml'
     with (private/'preview.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         front=preview.listener(4500);back=backend_listener()
@@ -74,7 +74,7 @@ def main():
         if front:preview.owned_jekyll(front,frontend)
         if back and not ((back['cwd']==backend and any('manufacturer_local.py' in a for a in back['command'])) or (back['cwd']==root/'SFI-Backend' and 'main.py' in back['command'])):
             raise RuntimeError('Unrelated backend on 8605; nothing was stopped')
-        front_command=[sys.executable,str(frontend/'scripts/sfi-local-preview.py'),'--source',str(frontend),'--host','127.0.0.1','--port','4500','--destination','/tmp/sfi-phase2c-site','--config',config,'--force-polling']
+        front_command=[sys.executable,str(frontend/'scripts/sfi-local-preview.py'),'--source',str(frontend),'--host','127.0.0.1','--port','4500','--destination','/tmp/sfi-phase2d-site','--config',config,'--force-polling']
         if args.action=='stop':
             subprocess.run([*front_command,'stop'],check=True);stop_backend(back,backend,root/'SFI-Backend',state);return
         if not (private/'manufacturer-preview.db').is_file() or not (private/'local-configuration.json').is_file():raise RuntimeError('Prepare private local database and configuration first')

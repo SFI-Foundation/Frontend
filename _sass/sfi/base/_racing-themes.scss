@@ -1,0 +1,70 @@
+// Shared palette bridge. One token set for every SFI page and administrative view.
+html[data-sfi-racing-theme] & {
+  color-scheme: light;
+  --sfi-bg: var(--racing-bg); --sfi-surface: var(--racing-surface); --sfi-white: var(--racing-surface);
+  --sfi-surface2: var(--racing-surface2); --sfi-surface3: var(--racing-selected);
+  --sfi-text: var(--racing-text); --sfi-text-secondary: var(--racing-text); --sfi-muted: var(--racing-muted);
+  --sfi-border: var(--racing-border); --sfi-border-bright: var(--racing-border);
+  --sfi-blue: var(--racing-primary); --sfi-blue-light: var(--racing-primary); --sfi-blue-accent: var(--racing-primary);
+  --sfi-blue-dark: var(--racing-strong); --sfi-navy: var(--racing-strong);
+  --sfi-accent: var(--racing-primary); --sfi-accent-strong: var(--racing-strong);
+  --sfi-link: var(--racing-primary); --sfi-link-strong: var(--racing-strong);
+  --sfi-gold: var(--racing-secondary); --sfi-gold-dim: var(--racing-secondary);
+  --sfi-red: var(--racing-error); --sfi-green: var(--racing-success);
+  --pref-accent-color: var(--racing-primary); --pref-bg-color: var(--racing-bg); --pref-text-color: var(--racing-text);
+  --ui-border: var(--racing-border); --panel: var(--racing-surface); --panel-mid: var(--racing-surface2);
+  background: var(--sfi-bg); color: var(--sfi-text);
+  ::selection { background: var(--racing-primary); color: var(--racing-on-primary); }
+  :focus-visible { outline-color: var(--racing-focus); }
+  .sfi-btn-primary, .sfi__btn.primary, .sfi__chip.active, .ocs__btn.accent.fill, .auth-submit, .auth-profile-avatar, .sfi-profile button:not([role=tab]):not(.sfi-btn-outline):not(.sfi-btn-secondary):not(.sfi__btn) {
+    background: var(--racing-primary); color: var(--racing-on-primary); border-color: var(--racing-primary);
+    &:hover:not(:disabled) { background: var(--racing-strong); color: var(--racing-on-primary); border-color: var(--racing-strong); }
+  }
+  .sfi-btn-secondary, .sfi-btn-outline { background: var(--sfi-surface2); color: var(--sfi-link); }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { background-color: var(--sfi-surface); color: var(--sfi-text); border-color: var(--sfi-border); }
+  input::placeholder, textarea::placeholder { color: var(--sfi-muted); opacity:1; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--racing-primary); }
+  .opencs-bar { background: var(--sfi-surface); border-top:3px solid var(--racing-primary); box-shadow:3px 3px 0 var(--racing-selected); }
+  .opencs-nav__link[aria-current=page], [role=tab][aria-selected=true] { background: var(--racing-selected); color: var(--sfi-link); }
+  .sfi-feature-card, .sfi-hub-card { background:var(--sfi-surface); }
+  .sfi-feature-card:hover, .sfi-hub-card:hover { border-color:var(--racing-primary); }
+  .sfi-feature-card-action { color:var(--sfi-link); }
+  .sfi-table th, .sfi-search-wrap button { background:var(--racing-primary); color:var(--racing-on-primary); }
+  .sfi-stats-strip { background:var(--racing-primary); }
+  .sfi-stat-num, .sfi-stat-desc { color:var(--racing-on-primary); }
+  .sfi-image-banner :focus-visible, .sfi-hub-banner :focus-visible, .sfi-footer :focus-visible { outline-color:#fff; }
+  .sfi__notice.good, .sfi__message.success, .auth-msg.success { color:var(--racing-success); background:var(--racing-success-bg); }
+  .sfi__notice.warn { color:var(--racing-warning); background:var(--racing-warning-bg); }
+  .sfi__notice.bad, .sfi__message.error, .auth-msg.error { color:var(--racing-error); background:var(--racing-error-bg); }
+  .sfi__document-status.verified { color:var(--racing-success); }
+  .sfi__btn.danger { color:var(--racing-error); border-color:var(--racing-error); }
+  .sfi-home-hero { border-bottom:4px solid var(--racing-primary); }
+  .sfi-hub-banner { border-bottom:3px solid var(--racing-secondary); }
+  // Small original racing treatment; photographs and page layouts stay unchanged.
+  .sfi-settings-heading::after { content:""; display:block; width:7rem; height:4px; margin-top:12px; background:linear-gradient(110deg,var(--racing-primary) 0 58%,transparent 58% 63%,var(--racing-secondary) 63% 85%,var(--racing-trim) 85%); }
+}
+html[data-sfi-color-mode=dark] & { color-scheme:dark; }
+html[data-sfi-high-contrast=true][data-sfi-racing-theme] & {
+  --sfi-border:var(--racing-text); --sfi-border-bright:var(--racing-text); --sfi-muted:var(--racing-text);
+}
+html[data-sfi-reduced-distractions=true] & .sfi-settings-heading::after { display:none; }
+
+// Adapted from OCS ThemeRenderer.setPresets and preferences.scss (MIT; see docs/sfi-phase2d-racing-themes-reader.md).
+.sfi-theme-picker { container-type:inline-size; }
+.sfi-racing-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 16px; }
+.sfi-theme-tile { display:flex; align-items:center; gap:8px; min-width:0; min-height:46px; padding:8px; border:2px solid var(--sfi-border); border-radius:6px; background:var(--sfi-surface); color:var(--sfi-text); font:inherit; font-size:.8rem; line-height:1.3; text-align:left; cursor:pointer; }
+.sfi-theme-tile:hover:not(:disabled) { border-color:var(--sfi-link); }
+.sfi-theme-tile[aria-pressed=true] { border-color:var(--sfi-link); background:var(--racing-selected); font-weight:700; }
+.sfi-theme-tile:focus-visible { outline:3px solid var(--racing-focus); outline-offset:3px; }
+.sfi-theme-indicator { flex:0 0 14px; width:14px; height:18px; border:1px solid var(--sfi-border); border-radius:3px; background:linear-gradient(135deg,var(--preview-primary) 0 40%,var(--preview-secondary) 40% 65%,var(--preview-trim) 65% 85%,var(--preview-last) 85%); }
+.sfi-theme-name { overflow-wrap:anywhere; }
+@container (min-width:460px) { .sfi-racing-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container (min-width:620px) { .sfi-racing-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@container (min-width:800px) { .sfi-racing-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@container (max-width:300px) { .sfi-racing-grid { grid-template-columns:minmax(0,1fr); } }
+.sfi-appearance-controls { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
+.sfi-appearance-controls button[aria-pressed=true] { border-color:var(--sfi-link); color:var(--sfi-link); background:var(--racing-selected); }
+
+
+// Switch palette colors atomically so animated text never crosses an unreadable intermediate contrast.
+html[data-sfi-theme-switching=true] & *, html[data-sfi-theme-switching=true] & *::before, html[data-sfi-theme-switching=true] & *::after { transition:none !important; }

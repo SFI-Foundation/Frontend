@@ -25,7 +25,12 @@ if missing.include?(optional)
   missing -= [optional]
 end
 abort "FAIL: Unused SFI partials: #{missing.join(', ')}" unless missing.empty?
-unexpected = loaded - partials - [entry]
+# Only the canonical OCS button API and its button/container/viewer mixins are shared with SFI.
+# Their emitted selectors must still pass the scope checks below.
+shared_buttons = %w[mixins/_container.scss mixins/_buttons.scss mixins/_viewer.scss elements/buttons/_api.scss].map do |file|
+  root.join("_sass/open-coding", file).realpath
+end
+unexpected = loaded - partials - shared_buttons - [entry]
 abort "FAIL: Non-SFI imports: #{unexpected.join(', ')}" unless unexpected.empty?
 
 # Jekyll appends a source-map comment; it must otherwise ship this exact CSS.
@@ -44,14 +49,14 @@ end
 
 # Every expanded rule must remain scoped. At-rules and keyframe steps are
 # exempt; selector lines within media queries retain the .sfi-site prefix.
-result.css.each_line do |line|
+result.css.gsub(%r{/\*.*?\*/}m, "").each_line do |line|
   next unless line.include?("{")
   selector = line.strip.sub(/\s*\{\s*$/, "")
   next if selector.start_with?("@") || selector.match?(/\A(?:from|to|\d+(?:\.\d+)?%)(?:,\s*\d+(?:\.\d+)?%)*\z/)
   # Root font scaling intentionally lives on html so rem units can respond.
   next if selector.match?(/\Ahtml\[data-sfi-text-size="?(?:small|default|large|extra-large)"?\]\z/)
   next if selector.match?(/\Ahtml(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:\z|[ ,.:#>\[])/)
-  next if selector.match?(/\Ahtml\.user-theme-active:not\(\[data-sfi-site-default\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:\z|[ ,.:#>\[])/)
+  next if selector.match?(/\Ahtml\.user-theme-active:not\(\[data-sfi-site-default\]\):not\(\[data-sfi-racing-theme\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:\z|[ ,.:#>\[])/)
   abort "FAIL: Unscoped CSS selector: #{selector}" unless selector.start_with?(".sfi-site")
 end
 

@@ -1,7 +1,7 @@
 <header class="opencs-bar">
   <div class="opencs-bar__inner">
     <a class="opencs-bar__brand" href="{{ '/' | relative_url }}" aria-label="SFI Foundation home" data-i18n-label="SFI Foundation home">
-      <img src="{{ '/images/sfi/SFI-Logo.png' | relative_url }}" alt="" width="158" height="60">
+      <img src="{{ '/images/sfi/SFI-Logo.png' | relative_url }}" class="sfi-logo" alt="SFI Foundation" width="158" height="60">
     </a>
     <a class="sfi-nav-preferences" href="{{ '/settings/' | relative_url }}" aria-label="Preferences" data-i18n-label="Preferences"{% if page.url == '/settings/' %} aria-current="page"{% endif %}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--sfi-surface)"/><circle cx="15" cy="17" r="3" fill="var(--sfi-surface)"/></svg>
@@ -23,6 +23,9 @@
           <a class="opencs-nav__link" href="{{ nav_page.url | relative_url }}" data-i18n="{{ nav_label | escape }}"{% if page.url == nav_page.url %} aria-current="page"{% endif %}>{{ nav_label | escape }}</a>
           {% endif %}
         {% endfor %}
+        {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_record_management == true %}
+        <a id="navManufacturerRecords" class="opencs-nav__link" href="{{ '/sfi-manufacturer-management/' | relative_url }}" data-access-text="Manufacturer Records"{% if page.url contains '/sfi-manufacturer' or page.url contains '/sfi-import' %} aria-current="page"{% endif %} hidden>Manufacturer Records</a>
+        {% endif %}
       </div>
       <div id="sfiAccount" class="sfi-account">
         <a id="accountSignIn" class="opencs-nav__link opencs-nav__link--account" href="{{ '/login/' | relative_url }}" data-i18n="Sign In" hidden>Sign In</a>
@@ -36,11 +39,7 @@
           <a href="{{ '/sfi-profile/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="My Profile">My Profile</a>
           <a href="{{ '/settings/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="Edit Preferences">Edit Preferences</a>
           <a id="accountAdmin" href="{{ '/admin/' | relative_url }}" role="menuitem" tabindex="-1" data-i18n="Admin Dashboard" hidden>Admin Dashboard</a>
-          {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_document_imports == true %}<a id="accountImports" href="{{ '/sfi-import-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import Records</a>{% endif %}
           {% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
-          <a id="accountManufacturerDashboard" href="{{ '/sfi-manufacturer-records/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Dashboard</a>
-          <a id="accountManufacturerAccounts" href="{{ '/sfi-manufacturer-accounts/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Manufacturer Accounts</a>
-          <a id="accountImportHistory" href="{{ '/sfi-import-history/' | relative_url }}" role="menuitem" tabindex="-1" hidden>Import History</a>
           <a id="accountMyManufacturer" href="{{ '/sfi-my-manufacturer/' | relative_url }}" role="menuitem" tabindex="-1" hidden>My Manufacturer</a>
           <a id="accountMyProducts" href="{{ '/sfi-my-manufacturer/#products' | relative_url }}" role="menuitem" tabindex="-1" hidden>My Products and Test Records</a>
           <a id="accountMyExpirations" href="{{ '/sfi-my-manufacturer/#expirations' | relative_url }}" role="menuitem" tabindex="-1" hidden>Upcoming Expirations</a>

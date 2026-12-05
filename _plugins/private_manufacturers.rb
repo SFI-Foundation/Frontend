@@ -21,6 +21,13 @@ module SFI
       end
       imports = site.config.fetch('sfi_document_imports', false)
       accounts = site.config.fetch('sfi_manufacturer_accounts', false)
+      management = site.config.fetch('sfi_record_management', false)
+      unless [true, false].include?(management)
+        raise Jekyll::Errors::FatalException, 'sfi_record_management must be boolean'
+      end
+      if management && !(enabled && accounts && imports)
+        raise Jekyll::Errors::FatalException, 'Record management requires the private account and import configuration'
+      end
       unless [true, false].include?(accounts)
         raise Jekyll::Errors::FatalException, 'sfi_manufacturer_accounts must be boolean'
       end
@@ -45,6 +52,12 @@ module SFI
       page.data['sitemap'] = false
       site.pages << page
       site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', 'manufacturer-records.js')
+      if management
+        site.pages << Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-management.md')
+        ['record-management.js', 'record-management-i18n.js', 'record-management.css'].each do |name|
+          site.static_files << Jekyll::StaticFile.new(site, site.source, '_internal', name)
+        end
+      end
       if accounts
         ['manufacturer-access.md', 'manufacturer-accounts.md', 'manufacturer-portal.md'].each do |name|
           page = Jekyll::Page.new(site, site.source, '_internal', name)

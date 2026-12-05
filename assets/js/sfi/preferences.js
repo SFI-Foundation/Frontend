@@ -1,7 +1,8 @@
 /* Non-sensitive preference state. Guest storage loads before CSS; account hydration is separate. */
 (function (root) {
   'use strict';
-  // Color theme and language are owned by the OpenCS engine (assets/js/user-preferences.js).
+  // Racing identity and appearance belong to this versioned, account-capable store.
+  // The OCS engine continues to own website language and non-SFI page preferences.
   /** @typedef {{density: 'comfortable'|'compact',
    * corners: 'standard'|'rounded', textSize: 'system'|'small'|'default'|'large'|'extra-large', lineSpacing: boolean, letterSpacing: boolean,
    * underlineLinks: boolean, highContrast: boolean, enhancedFocus: boolean,
@@ -12,19 +13,19 @@
    * shortcuts: boolean}} Preferences */
   const KEY = 'sfi.preferences.v1', FILTER_KEY = 'sfi.searchFilters.v1';
   const DEFAULTS = Object.freeze({
-    density: 'comfortable', corners: 'standard', textSize: 'system',
+    racingTheme: 'sfi-classic', appearance: 'system', density: 'comfortable', corners: 'standard', textSize: 'system',
     lineSpacing: false, letterSpacing: false, underlineLinks: false,
     highContrast: false, enhancedFocus: false, reducedMotion: false,
     noTransitions: false, largeTargets: false, readingFont: false,
     contentWidth: 'standard', reducedDistractions: false, resultsPerPage: 20,
     showMetadata: true, rememberFilters: false, highlightMatches: true,
     resultDensity: 'comfortable', pdfIndicators: true, shortcuts: true });
-  const ENUMS = Object.freeze({ density: ['comfortable', 'compact'],
+  const ENUMS = Object.freeze({ racingTheme: [...(root.SFIRacingThemes?.ids||['sfi-classic']),...Object.keys(root.SFIRacingThemes?.aliases||{})], appearance: ['light','dark','system'], density: ['comfortable', 'compact'],
     corners: ['standard', 'rounded'], textSize: ['system', 'small', 'default', 'large', 'extra-large'],
     contentWidth: ['standard', 'reading'], resultsPerPage: [10, 20, 50],
     resultDensity: ['comfortable', 'compact'] });
-  // Keys from schema v1 now owned by OpenCS; dropped quietly so saved and synced
-  // preferences from before the switch still load instead of resetting to defaults.
+  // Legacy theme/accent values migrate to supported racing tokens. Language stays
+  // with OCS; obsolete fields never become arbitrary CSS or account identity.
   const RETIRED = Object.freeze(['theme', 'accent', 'language']);
   function validate(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input) ||
@@ -37,7 +38,7 @@
       if (ENUMS[key] ? !ENUMS[key].includes(value) : typeof value !== 'boolean') throw new Error('Invalid preference value');
       result[key] = value;
     }
-    return result;
+    return { ...result, ...root.SFIRacingThemes?.migrate(input) };
   }
   function parse(raw) {
     if (typeof raw !== 'string' || raw.length > 16384) throw new Error('Invalid preference file');
@@ -46,11 +47,20 @@
         data.version !== 1 || !Object.hasOwn(data, 'preferences')) throw new Error('Unsupported preference version');
     return { ...DEFAULTS, ...validate(data.preferences) };
   }
+  function guestValues(raw) {
+    const next=raw?parse(raw):{...DEFAULTS};
+    const saved=raw?JSON.parse(raw).preferences:{};
+    return !Object.hasOwn(saved,'racingTheme')&&!Object.hasOwn(saved,'appearance')?{...next,...root.SFIRacingThemes?.legacyGuest()}:next;
+  }
   let current = { ...DEFAULTS }, storageOK = true, recovered = false, accountMode = false;
-  try { const raw = root.localStorage.getItem(KEY); if (raw) current = parse(raw); }
+  try {
+    const raw=root.localStorage.getItem(KEY);current=guestValues(raw);
+    if(root.SFIRacingThemes&&(raw||current.racingTheme!=='sfi-classic'||current.appearance!=='system'))root.localStorage.setItem(KEY,JSON.stringify({version:1,preferences:current}));
+  }
   catch (error) { recovered = error instanceof SyntaxError || error.message?.startsWith('Invalid') || error.message?.startsWith('Unsupported'); storageOK = recovered; }
   const motion = root.matchMedia?.('(prefers-reduced-motion: reduce)');
   function apply() {
+    root.SFIRacingThemes?.apply(current);
     const html = root.document.documentElement;
     html.dataset.sfiTextSize = current.textSize;
     // OpenCS "Site Default" means SFI's own palette here; the theme bridge in
@@ -83,7 +93,7 @@
   }
   function clear() {
     current = { ...DEFAULTS };
-    try { if (!accountMode) root.localStorage.removeItem(KEY); root.localStorage.removeItem(FILTER_KEY); storageOK = true; recovered = false; }
+    try { if (!accountMode) { if(root.SFIRacingThemes)root.localStorage.setItem(KEY,JSON.stringify({version:1,preferences:DEFAULTS}));else root.localStorage.removeItem(KEY); } root.localStorage.removeItem(FILTER_KEY); storageOK = true; recovered = false; }
     catch { storageOK = false; }
     announce();
   }
@@ -100,7 +110,7 @@
     get: () => ({ ...current }), status: () => ({ storageOK, recovered }), update, reset, clear,
     clearFilters, readCategory, rememberCategory,
     clearGuest: () => {
-      try { root.localStorage.removeItem(KEY); root.localStorage.removeItem(FILTER_KEY); storageOK = true; recovered = false; }
+      try { if(root.SFIRacingThemes)root.localStorage.setItem(KEY,JSON.stringify({version:1,preferences:DEFAULTS}));else root.localStorage.removeItem(KEY); root.localStorage.removeItem(FILTER_KEY); storageOK = true; recovered = false; }
       catch { storageOK = false; }
       if (!accountMode) { current = { ...DEFAULTS }; announce(); }
     },
@@ -108,7 +118,7 @@
     replace: values => { current = { ...DEFAULTS, ...validate(values) }; announce(); },
     restoreGuest: () => {
       accountMode = false;
-      try { const raw = root.localStorage.getItem(KEY); current = raw ? parse(raw) : { ...DEFAULTS }; }
+      try { current=guestValues(root.localStorage.getItem(KEY)); }
       catch { current = { ...DEFAULTS }; }
       announce();
     },
@@ -117,7 +127,7 @@
   motion?.addEventListener('change', announce);
   root.addEventListener('storage', event => {
     if (accountMode || (event.key !== KEY && event.key !== null)) return;
-    try { current = event.newValue ? parse(event.newValue) : { ...DEFAULTS }; recovered = false; announce(); }
+    try { current=guestValues(event.newValue); recovered = false; announce(); }
     catch { /* Another tab's invalid data cannot replace this tab's valid state. */ }
   });
   apply();

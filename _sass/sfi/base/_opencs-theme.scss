@@ -6,7 +6,7 @@
 // choosing "Site Default" sets html[data-sfi-site-default] for the same result.
 // Imported inside .sfi-site, after pages/settings.
 
-html.user-theme-active:not([data-sfi-site-default]) & {
+html.user-theme-active:not([data-sfi-site-default]):not([data-sfi-racing-theme]) & {
   --sfi-bg: var(--background);
   --sfi-white: var(--panel);
   --sfi-surface: var(--panel);
@@ -45,7 +45,7 @@ html.user-theme-active:not([data-sfi-site-default]) & {
   }
 }
 
-html.user-theme-active:not([data-sfi-site-default])[data-sfi-high-contrast="true"] & {
+html.user-theme-active:not([data-sfi-site-default]):not([data-sfi-racing-theme])[data-sfi-high-contrast="true"] & {
   --sfi-border: var(--text-muted);
   --sfi-border-bright: var(--text);
   --sfi-text: var(--text-strong);

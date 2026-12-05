@@ -18,7 +18,7 @@ let stage='launch';
   await page.goto(frontend+'/login/'+(registration?'#register':''));
   if(registration){await page.locator('#regName').fill(credentials.name);await page.locator('#regUid').fill(credentials.uid);await page.locator('#regPass').fill(credentials.password);await page.locator('#regBtn').click();}
   else{await page.locator('#loginUid').fill(credentials.uid);await page.locator('#loginPass').fill(credentials.password);await page.locator('#loginBtn').click();}
-  if(registration){await page.waitForURL('**/sfi-profile/?onboarding=1',{timeout:45000});await page.locator('#profileContent:not([hidden])').waitFor();}
+  if(registration){await page.waitForURL('**/sfi-account-interests/?onboarding=1',{timeout:45000});await page.locator('#profileContent:not([hidden])').waitFor();}
   else await page.locator('#profileCard:not(.sfi__hidden)').waitFor({timeout:45000});
   sessions[name]={page,context};return page;
  }
@@ -27,7 +27,7 @@ let stage='launch';
   const p=sessions[name].page;await p.goto(frontend+'/sfi-manufacturer-access/');await p.locator('#accessContent:not([hidden])').waitFor();
   const form=p.locator('#accessRequestForm');await form.locator('[name=company_name]').fill('Isolated account verification '+name);await form.locator('[name=business_email]').fill(name+'@company.example');await form.locator('[name=position]').fill('Compliance reviewer');await form.locator('[name=verification]').fill('Isolated automated verification; no live account approval');
   await form.locator('button').click();await p.waitForFunction(()=>document.querySelector('#accessStatus').textContent.includes('Pending'));
-  assert.equal((await rpc(p,'/manufacturer-portal')).status,403);assert.equal(await p.locator('#accountManufacturerAccounts').isVisible(),false);
+  assert.equal((await rpc(p,'/manufacturer-portal')).status,403);assert.equal(await p.locator('#navManufacturerRecords').isVisible(),false);
  }
  async function decision(name,action,maker){
   const p=sessions.staff.page;await p.goto(frontend+'/sfi-manufacturer-accounts/');await p.locator('#accessContent:not([hidden])').waitFor();
@@ -46,21 +46,22 @@ let stage='launch';
  try{
   stage='guest';const guest=await browser.newPage();await guest.goto(frontend+'/sfi-manufacturer-access/');await guest.locator('#accessGate:not([hidden])').waitFor();assert.equal(await guest.locator('#accessContent').isVisible(),false);await guest.close();
   stage='authorized empty accounts';const staff=await pageFor('staff');await staff.goto(frontend+'/sfi-manufacturer-accounts/');await staff.locator('#accessContent:not([hidden])').waitFor();assert.equal(await staff.locator('#accessMessage').textContent(),'');assert.equal(await staff.locator('#accessEmpty').textContent(),'No manufacturer access requests yet');assert.equal(await staff.locator('#accessDetail').isVisible(),false);assert(await staff.locator('#accessPrevious').isDisabled());assert(await staff.locator('#accessNext').isDisabled());
-  await staff.evaluate(()=>window.SFIAuth.refresh(true));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.locator('#accessLanguage').selectOption('es');assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.locator('#accessLanguage').selectOption('en');
-  stage='registration and onboarding';const alice=await pageFor('alice',true);await alice.goto(frontend+'/sfi-profile/');await alice.locator('#profileContent:not([hidden])').waitFor();
-  await alice.locator('#onboardingQuiz > summary').click();await alice.locator('input[name=involvement][value=manufacturer]').check();await alice.locator('input[name=involvement][value=sfi_staff]').check();await alice.locator('#pref-organization_name').fill('Unverified profile claim');await alice.locator('#pref-job_title').fill('Unverified title');await alice.locator('#preferencesSave').click();
+  await staff.evaluate(()=>window.SFIAuth.refresh(true));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.evaluate(()=>SitePreferences.applyLanguage('es'));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.evaluate(()=>SitePreferences.applyLanguage('en'));
+  stage='registration and onboarding';const alice=await pageFor('alice',true);await alice.goto(frontend+'/sfi-account-interests/');await alice.locator('#profileContent:not([hidden])').waitFor();
+  await alice.locator('input[name=involvement][value=manufacturer]').check();await alice.locator('input[name=involvement][value=sfi_staff]').check();await alice.locator('#pref-organization_name').fill('Unverified profile claim');await alice.locator('#pref-job_title').fill('Unverified title');await alice.locator('#preferencesSave').click();
   await alice.waitForFunction(()=>document.querySelector('#preferencesStatus').textContent.includes('saved'));
   assert.equal((await rpc(alice,'/manufacturer-portal')).status,403);assert.equal((await rpc(alice,'/manufacturer-accounts/organizations')).status,403);
   stage='pending requests';await requestFor('alice');
   for(const name of ['bob','carol','dave']){await pageFor(name,true);await requestFor(name);}
   stage='staff accounts and administration';await staff.goto(frontend+'/admin/');await staff.locator('#adminManufacturerAccounts:not([hidden])').waitFor();assert.equal(await staff.locator('#admMain').evaluate(e=>e.classList.contains('adm-hidden')),false);
   for(const name of ['alice','bob'])await decision(name,'Approve',configuration.manufacturers[0]);await decision('carol','Approve',configuration.manufacturers[1]);
+  stage='approved manufacturer homepage access';await alice.goto(frontend+'/');await alice.waitForFunction(()=>window.SFIAuth?.snapshot().user?.manufacturer_access?.can_view===true);assert.equal(await alice.locator('#staffManufacturerCard').isVisible(),false);assert.equal(await alice.locator('#navManufacturerRecords').isVisible(),false);
   stage='account search and filtering';await checkFilters(3);
   stage='manufacturer portal and isolation';const payloads={};
   for(const name of ['alice','bob','carol']){
    const p=sessions[name].page;await p.goto(frontend+'/sfi-my-manufacturer/');await p.locator('#accessContent:not([hidden])').waitFor();
    payloads[name]=(await rpc(p,'/manufacturer-portal')).body;assert.equal(payloads[name].company.id,configuration.manufacturers[name==='carol'?1:0]);
-   assert.equal(await p.locator('#accountManufacturerAccounts').isVisible(),false);await p.locator('#accountToggle').click();assert(await p.locator('#accountMyProducts').isVisible());await p.locator('#accountToggle').click();
+   assert.equal(await p.locator('#navManufacturerRecords').isVisible(),false);await p.locator('#accountToggle').click();assert(await p.locator('#accountMyProducts').isVisible());await p.locator('#accountToggle').click();
    assert.equal((await rpc(p,'/imports/capabilities')).status,403);assert.equal((await rpc(p,'/manufacturers')).status,403);
   }
   assert.deepEqual(payloads.alice.products,payloads.bob.products);
@@ -71,6 +72,7 @@ let stage='launch';
   assert.equal((await rpc(alice,'/manufacturer-portal','PATCH',{})).status,405);
   stage='localization themes keyboard and mobile';
   await alice.locator('#accessLanguage').selectOption('es');assert.equal(await alice.locator('#accessHeading').textContent(),'Mi fabricante');assert.equal(await alice.locator('#portalCompany h2').textContent(),payloads.alice.company.name);await alice.locator('#accessLanguage').selectOption('en');
+  for(const racingTheme of await alice.evaluate(()=>SFIRacingThemes.ids))for(const appearance of ['light','dark']){await alice.evaluate(({racingTheme,appearance})=>SFIRacingThemes.apply({...SFIPreferences.get(),racingTheme,appearance}),{racingTheme,appearance});for(const width of [1366,390]){await alice.setViewportSize({width,height:900});assert(await alice.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}assert(await alice.locator('#portalCompany').isVisible());assert.equal(await alice.locator('[data-manage]').count(),0);}
   await alice.evaluate(()=>window.SitePreferences.applyPreferences(window.SitePreferences.PRESETS.Midnight));
   for(const width of [1366,390]){await alice.setViewportSize({width,height:900});assert(await alice.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   if(await alice.locator('#navToggle').isVisible()&&await alice.locator('#navToggle').getAttribute('aria-expanded')==='false')await alice.locator('#navToggle').click();

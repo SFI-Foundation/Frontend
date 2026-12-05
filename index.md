@@ -12,18 +12,6 @@ permalink: /
     <p class="sfi-eyebrow">Setting the standard since 1978</p>
     <h1>Safety Standards That Drive <span>Motorsports Forward</span></h1>
     <p>Explore the specifications, certification programs, and resources that help keep motorsports safe.</p>
-    <div class="sfi-home-hero-actions">
-      <a class="sfi-btn sfi-btn-primary" href="{{ '/sfi-specs/' | relative_url }}">Find Specifications</a>
-      <a class="sfi-btn sfi-btn-secondary" href="{{ '/services/' | relative_url }}" data-i18n="Explore Programs">Explore Programs</a>
-      {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true %}
-      <a class="sfi-btn sfi-btn-secondary" href="{{ '/sfi-manufacturer-records/' | relative_url }}">Manufacturer dashboard</a>
-      {% endif %}
-    </div>
-    <nav class="sfi-home-quick-links" aria-label="Explore SFI" data-i18n-label="Explore SFI">
-      {% for item in site.data.sfi_home_navigation limit:3 %}
-      <a href="{{ item.url | relative_url }}" data-i18n="{{ item.title | escape }}">{{ item.title | escape }}</a>
-      {% endfor %}
-    </nav>
   </div>
 </header>
 <section class="sfi-home-explore" aria-labelledby="explore-sfi">
