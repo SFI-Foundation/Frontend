@@ -107,8 +107,6 @@ html[data-sfi-result-density="compact"] & .sfi__spec-card { padding: .75rem; mar
 @include tablet {
   .sfi-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .sfi-settings-nav { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .5rem; }
-  .opencs-nav { order: 4; }
-  .opencs-toggle { order: 3; margin-left: .5rem; }
 }
 @include phone {
   .sfi-settings { padding: 1.5rem 1rem 3rem; }

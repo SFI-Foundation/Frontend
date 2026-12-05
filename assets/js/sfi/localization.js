@@ -8,6 +8,18 @@
     'catalog.canonicalConfirmation': '{{action}} canonical {{label}}? This affects all {{count}} associated rows; history and related records are retained.'
   };
   const SPANISH = {
+  "Home":"Inicio",
+  "Specifications":"Especificaciones",
+  "Programs":"Programas",
+  "About SFI":"Acerca de SFI",
+  "Resources":"Recursos",
+  "Contact":"Contacto",
+  "Sign In":"Iniciar sesión",
+  "Checking account…":"Verificando cuenta…",
+  "Retry account check":"Reintentar cuenta",
+  "Preferences":"Preferencias",
+  "Open navigation":"Abrir navegación",
+  "Close navigation":"Cerrar navegación",
   "Account navigation":"Navegación de la cuenta",
   "Loading your profile…":"Cargando tu perfil…",
   "Sign in to view your profile":"Inicia sesión para ver tu perfil",

@@ -1,5 +1,82 @@
 # Phase 2D racing themes and approved-document reader
 
+## Final adaptive header and additional PDF recovery
+
+This update starts at frontend `cc37a5165` / backend `639815b` on the existing
+Phase 2D branches. The twelve-theme selector and previously approved compact
+profile, logo, reader, six-card staff homepage, four-workspace manufacturer hub,
+account navigation, importer, authorization and audit behavior are retained.
+
+The OCS-style header now permits up to 1460px, removes the nested 1200px cap,
+uses consistent gaps/padding/alignment and preserves complete desktop labels.
+A synchronous pre-paint width measurement selects the existing mobile menu when
+the actual row no longer fits, including translated labels, authorized
+Manufacturer Records, account state, loaded fonts and accessibility settings.
+Resize, localization, authorization and font/preference changes are observed.
+The no-JavaScript fallback keeps every destination available in a stacked layout.
+No redundant navigation or controls were added. Public header strings have local
+English/Spanish translations. Transparent artwork and account/preferences controls
+are unchanged.
+
+Actual Linux Chromium and Windows Edge each passed **3,456 states**:
+12 themes × 2 modes × 2 languages × 6 font/accessibility configurations × 12 widths
+(320, 390, 600, 820, 1024, 1100, 1200, 1280, 1366, 1440, 1600, 1920px).
+Assertions cover single-line desktop text, bounds, non-overlap, page overflow,
+contrast, actual layout switching, account dropdown, keyboard menu/Escape/focus
+return and zero preference writes. Platform font metrics produce different valid
+collapse widths. The header screenshots are outside Git under
+`sfi-private-data/phase2d/header-pdf-review/header-screenshots/`; account identity
+is masked. No private page body, trace or screenshot is committed.
+
+The paired catalog repair increased approved PDF actions **63 → 70**, unavailable
+**48 → 41**, rejected **16 → 18**, unchecked **3 → 0**, and manual review
+**29 → 23**. Recovered IDs: **3.2, 6.1W, 8.1, 9.1, 11.1, 21.1, 22.1**.
+Original archive PDFs stay private; public bytes and exact canonical revision
+validation are required. Complete original-48 and remaining-41 reports, evidence,
+backups and preservation checks are private. The backend's
+`docs/sfi-phase2d-pdf-reconciliation.md` documents discoveries and safeguards.
+
+All 70 approved API actions and all 41 unavailable denials passed. Both browsers
+rendered/navigated/searched every recovered document; the full toolbar, download,
+print initiation, cancellation and all 24 theme/mode combinations passed on
+representative recovered 6.1W and 8.1 documents. Existing PDF limitations remain:
+external PDF.js CDN, no OCR, bounded raster printing, and no unavailable archive
+fallback. No physical print job was submitted.
+
+Final regressions passed: **216 frontend Node tests**, **172 backend tests**
+(five opt-in MySQL cases skipped there and **all five passed separately**),
+**25 isolated profile/settings tests**, and **17 configuration/PDF-ingest checks**
+plus its intentional separately covered profile skip. The backend total is
+177 discovered cases, including the seven new recovery/cache/alias/discontinuation
+safeguard tests. Production build, default-off/exclusion gates, 36-partial Sass
+scope and confidentiality scans passed. Navigation cleanup passed with zero
+mutations and zero initial import-detail fetches. All 30 non-catalog tables
+match the immediate pre-apply private backup; original independent presentation
+saves made during review were retained. Original documents and all non-document
+catalog values remain unchanged; all 63 original approval payloads are identical.
+
+Exact changed files in this refinement:
+
+Frontend:
+
+- `_sass/sfi/components/_navigation.scss`
+- `_sass/sfi/pages/_settings.scss`
+- `assets/js/sfi/localization.js`
+- `assets/js/sfi/navigation.js`
+- `docs/sfi-phase2d-racing-themes-reader.md`
+- `scripts/test-sfi-header-browser.cjs`
+- `scripts/test-sfi-pdf-reader-browser.cjs`
+
+Backend:
+
+- `catalog.py`
+- `catalog_import.py`
+- `catalog_links.py`
+- `catalog_review.py`
+- `docs/sfi-phase2d-pdf-reconciliation.md`
+- `scripts/revalidate_catalog_documents.py`
+- `tests/test_pdf_recovery.py`
+
 ## Final twelve-theme selector refinement — December 4, 2026
 
 This section supersedes the team-selector and series-card iterations below.
