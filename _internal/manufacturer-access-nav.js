@@ -16,6 +16,8 @@
     else if(p){show('accountManufacturerAccess','Manufacturer Access Request');show('accountManufacturerStatus','Request Status');}
     for(const id of ['profileManufacturerAccess','adminManufacturerAccounts']){const el=document.getElementById(id);if(el)el.hidden=!p||(id==='adminManufacturerAccounts'&&!p.staff);}
     const status=document.getElementById('profileManufacturerAccessStatus');if(status)status.textContent=p?UI.t(({pending:'Pending',approved:'Approved',rejected:'Rejected',revoked:'Revoked'})[p.status]||'No request'):'';
+    const action=document.getElementById('profileManufacturerAction');
+    if(action&&p){const label=p.staff?'Manufacturer Records':p.can_view?'My Manufacturer':p.status==='none'?'Manufacturer Access Request':'View request status';action.href=p.staff?'/sfi-manufacturer-management/':p.can_view?'/sfi-my-manufacturer/':'/sfi-manufacturer-access/';action.dataset.accessText=label;action.textContent=UI.t(label);}
     const sidebar=document.getElementById('manufacturerAccountSidebar');
     if(sidebar){sidebar.replaceChildren();if(p)for(const [label,url] of UI.links(p)){const a=document.createElement('a');a.href=url;a.textContent=UI.t(label);sidebar.append(a);}}
     UI.translate();

@@ -1,22 +1,51 @@
-/* Original motorsport-inspired palettes and previews. No organization logos or affiliation. */
+/* Original team-inspired palettes. Team names identify color inspiration only. No organization logos or affiliation. */
 (function(root){
  'use strict';
  const definitions=[
- ['sfi-classic','SFI Classic','SFI Classic','Navy, white and silver','#153f70','#8db8ef','#d0d8e2','#526981','#ffffff','#101b2b','grid'],
- ['formula-1','Formula 1','Open-wheel racing','Racing red, black and white','#bb182b','#ff7c86','#171b22','#f1f3f5','#fff8f8','#1a1014','apex'],
- ['nascar','NASCAR','Stock car and drag racing','Red, yellow, blue and charcoal','#a81a30','#ff8194','#f5cc26','#235abe','#fffbee','#1d1c20','checkered'],
- ['indycar','IndyCar','Open-wheel racing','Blue, red and metallic silver','#174fb2','#8cb7ff','#c9243d','#bcc8d5','#f5f8ff','#101c30','speed'],
- ['wec','WEC','Sports car and endurance racing','Navy, cyan and gold','#075a74','#63d9f2','#c8a55a','#142c51','#f2fafb','#0c1e2b','endurance'],
- ['imsa','IMSA','Sports car and endurance racing','Red, white, blue and graphite','#ad1832','#ff8a9b','#2860a2','#dce4ec','#f7f9fd','#141c29','stripes'],
- ['wrc','WRC','Rally, drifting and off-road racing','Blue, orange and black','#1756a1','#7ebdff','#e58428','#151e27','#f5f9fc','#0e2029','rally'],
- ['formula-e','Formula E','Open-wheel racing','Electric blue, purple and charcoal','#005eac','#6bd6ff','#8855d7','#242c3e','#f3f8ff','#121b30','electric'],
- ['nhra','NHRA','Stock car and drag racing','Red, white and dark gray','#ab172b','#ff8791','#e2e4e8','#3f4650','#fff7f7','#221619','drag'],
- ['gt-racing','GT Racing','Sports car and endurance racing','British racing green, gold and graphite','#07563c','#72dbb5','#c3a24b','#263b33','#f3f9f3','#10231d','touring'],
- ['formula-drift','Formula Drift','Rally, drifting and off-road racing','Purple, lime green and black','#6731a6','#caabff','#b8db38','#1c1725','#faf6ff','#1d142c','drift'],
- ['motogp','MotoGP','Motorcycle racing','Red, orange and charcoal','#aa2423','#ff9688','#ef8c2e','#34343c','#fff7f1','#251916','lean'],
- ['off-road-baja','Off-Road / Baja','Rally, drifting and off-road racing','Sand, orange and dark brown','#8b3e16','#ffb37a','#ceaf78','#4b3523','#fbf4e7','#251e15','terrain']
+  ["sfi-classic","SFI Classic","Default","#153f70","#8db8ef","#d0d8e2","#526981"],
+  ["f1-ferrari","Ferrari","Formula 1","#bb182b","#ff8791","#f4cf39","#171b22"],
+  ["f1-mercedes","Mercedes","Formula 1","#006b63","#58e0c5","#c4cdd1","#222a30"],
+  ["f1-mclaren","McLaren","Formula 1","#a44808","#ffb36b","#22262f","#72c8ed"],
+  ["f1-red-bull","Red Bull Racing","Formula 1","#183c7d","#9dbaff","#efc52a","#cd2444"],
+  ["f1-aston-martin","Aston Martin","Formula 1","#07563c","#72dbb5","#b8d438","#283b33"],
+  ["f1-williams","Williams","Formula 1","#174fb2","#8cb7ff","#49b7eb","#e7edf7"],
+  ["f1-alpine","Alpine","Formula 1","#1264a3","#85cbff","#e88cbe","#202b42"],
+  ["f1-haas","Haas","Formula 1","#a82335","#ff8a99","#dbe1e6","#343940"],
+  ["f1-audi","Audi","Formula 1","#b12c32","#ff969c","#bcc2ca","#25272b"],
+  ["f1-cadillac","Cadillac","Formula 1","#464d59","#bfcbdc","#c4a567","#171c25"],
+  ["f1-racing-bulls","Racing Bulls","Formula 1","#2453b9","#a1bbff","#e9edf6","#d6424d"],
+  ["indycar-penske","Team Penske","IndyCar","#af2231","#ff919d","#e9e9e9","#222932"],
+  ["indycar-ganassi","Chip Ganassi Racing","IndyCar","#124b96","#92bcff","#d82b3d","#f1d249"],
+  ["indycar-andretti","Andretti Global","IndyCar","#1553a2","#82bdff","#e0b94d","#242d3a"],
+  ["indycar-arrow-mclaren","Arrow McLaren","IndyCar","#9d460e","#ffb47d","#e7b22d","#252c36"],
+  ["indycar-rll","Rahal Letterman Lanigan Racing","IndyCar","#174594","#9ebfff","#d53143","#c8d1df"],
+  ["fe-porsche","Porsche","Formula E","#ae2636","#ff95a2","#e3e7ee","#252a33"],
+  ["fe-jaguar","Jaguar","Formula E","#006d63","#6fe4ca","#282c34","#d3e2dc"],
+  ["fe-nissan","Nissan","Formula E","#b3223a","#ff8ba1","#f1f2f5","#232b34"],
+  ["fe-mahindra","Mahindra","Formula E","#ae2630","#ff98a0","#c6cbd2","#222a35"],
+  ["fe-ds-penske","DS Penske","Formula E","#74561c","#e5c27e","#242329","#b8a680"],
+  ["nascar-hendrick","Hendrick Motorsports","NASCAR","#2051a1","#91beff","#d72c3d","#e7eaf2"],
+  ["nascar-gibbs","Joe Gibbs Racing","NASCAR","#ac2432","#ff949b","#22272d","#e7ddcf"],
+  ["nascar-penske","Team Penske","NASCAR","#194c9e","#97beff","#e2bf37","#d22a3d"],
+  ["nascar-trackhouse","Trackhouse Racing","NASCAR","#08757b","#6de1e4","#d9e353","#252c34"],
+  ["nascar-23xi","23XI Racing","NASCAR","#ad243b","#ff8e9f","#d8dce4","#22252e"],
+  ["endurance-ferrari","Ferrari AF Corse","WEC / IMSA","#ac2035","#ff91a3","#e4c138","#243f75"],
+  ["endurance-toyota","Toyota Gazoo Racing","WEC / IMSA","#ac1f2a","#ff929a","#e9ebee","#22282e"],
+  ["endurance-porsche","Porsche Penske Motorsport","WEC / IMSA","#ae293a","#ff9aac","#e8e9ee","#2a2d33"],
+  ["endurance-bmw","BMW M Team WRT","WEC / IMSA","#1956a0","#91c4ff","#cb2944","#72bce7"],
+  ["endurance-cadillac","Cadillac Racing","WEC / IMSA","#28577d","#9bc8ee","#c2a366","#2b303a"],
+  ["endurance-corvette","Corvette Racing","WEC / IMSA","#806213","#f0d16a","#252a31","#d4d8dc"],
+  ["wrc-toyota","Toyota Gazoo Racing","WRC","#aa2631","#ff969e","#e8ebef","#282c34"],
+  ["wrc-hyundai","Hyundai Motorsport","WRC","#1c5b88","#8bcbea","#e7874c","#293443"],
+  ["wrc-msport","M-Sport Ford","WRC","#204ca2","#96baff","#bd3d70","#d5dfef"],
+  ["motogp-ducati","Ducati","MotoGP","#b1222d","#ff8c94","#eeeef0","#292c32"],
+  ["motogp-aprilia","Aprilia","MotoGP","#465d23","#c0df89","#9b55b6","#252c2c"],
+  ["motogp-ktm","KTM","MotoGP","#a54a09","#ffb176","#232c3b","#c5d3e5"],
+  ["motogp-yamaha","Yamaha","MotoGP","#254ab0","#a3b6ff","#e5eaf3","#252937"],
+  ["motogp-honda","Honda","MotoGP","#ad2530","#ff959c","#e39248","#d6e1ee"]
  ];
- const THEMES=Object.freeze(definitions.map(([id,name,group,description,light,dark,secondary,trim,lightBg,darkBg,motif])=>Object.freeze({id,name,group,description,light,dark,secondary,trim,lightBg,darkBg,motif})));
+ const THEMES=Object.freeze(definitions.map(([id,name,group,light,dark,secondary,trim])=>Object.freeze({id,name,group,description:name+" · "+group,light,dark,secondary,trim})));
+ const aliases=Object.freeze({"formula-1":"f1-ferrari","nascar":"nascar-penske","indycar":"indycar-andretti","wec":"endurance-cadillac","imsa":"endurance-porsche","wrc":"wrc-hyundai","formula-e":"fe-jaguar","nhra":"nascar-gibbs","gt-racing":"f1-aston-martin","formula-drift":"motogp-aprilia","motogp":"motogp-ducati","off-road-baja":"motogp-ktm"});
  const ids=Object.freeze(THEMES.map(t=>t.id));
  const rgb=hex=>hex.replace('#','').match(/../g).map(n=>parseInt(n,16));
  const hex=values=>'#'+values.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('');
@@ -29,7 +58,7 @@
   return target;
  };
  function tokens(id,mode='light'){
-  const theme=THEMES.find(t=>t.id===id)||THEMES[0],dark=mode==='dark',bg=dark?theme.darkBg:theme.lightBg;
+  const theme=THEMES.find(t=>t.id===id)||THEMES[0],dark=mode==='dark',bg=dark?mix('#101725',theme.light,.12):mix('#ffffff',theme.secondary,.035);
   const surface=dark?mix(bg,'#ffffff',.055):'#ffffff',surface2=dark?mix(bg,'#ffffff',.105):mix(bg,theme.secondary,.045);
   const text=dark?'#f2f5f9':'#202d3b',muted=readable(dark?'#a9bacb':'#536174',[bg,surface,surface2]);
   const primary=readable(dark?theme.dark:theme.light,[bg,surface,surface2]);
@@ -40,9 +69,10 @@
    success:dark?'#7ce2a7':'#1b6c3d',warning:dark?'#ffcd73':'#8c5100',error:dark?'#ff9b92':'#a8281c',
    successBg:dark?'#173629':'#e6f4ec',warningBg:dark?'#382b16':'#fdf1dc',errorBg:dark?'#3c2023':'#fbe9e6'};
  }
- const legacyAccents={red:'formula-1',blue:'sfi-classic',green:'gt-racing',purple:'formula-drift',orange:'off-road-baja',teal:'wec',monochrome:'sfi-classic'};
+ const legacyAccents={red:'f1-ferrari',blue:'sfi-classic',green:'f1-aston-martin',purple:'motogp-aprilia',orange:'motogp-ktm',teal:'fe-jaguar',monochrome:'sfi-classic'};
  function migrate(input={}){
   const patch={};
+  if(Object.hasOwn(aliases,input.racingTheme))patch.racingTheme=aliases[input.racingTheme];
   if(!Object.hasOwn(input,'appearance')&&['light','dark','system'].includes(input.theme))patch.appearance=input.theme;
   if(!Object.hasOwn(input,'racingTheme')&&Object.hasOwn(legacyAccents,input.accent))patch.racingTheme=legacyAccents[input.accent];
   return patch;
@@ -53,7 +83,7 @@
    if(saved.sfiSiteDefault)return {};
    const patch={};
    if(/^#[a-f0-9]{6}$/i.test(saved.bg||''))patch.appearance=luminance(saved.bg)<.3?'dark':'light';
-   const old={'#154734':'gt-racing','#0a0a0f':'formula-drift','#0c1929':'wec','#2a1433':'formula-e','#f4ecd8':'off-road-baja'};
+   const old={'#154734':'f1-aston-martin','#0a0a0f':'motogp-aprilia','#0c1929':'endurance-cadillac','#2a1433':'fe-jaguar','#f4ecd8':'motogp-ktm'};
    if(old[String(saved.bg).toLowerCase()])patch.racingTheme=old[String(saved.bg).toLowerCase()];
    return patch;
   }catch{return {};}
@@ -76,5 +106,5 @@
   apply({...root.SFIPreferences?.get(),appearance});
  }
  media?.addEventListener('change',()=>apply(root.SFIPreferences?.get()||last));
- root.SFIRacingThemes=Object.freeze({THEMES,ids,tokens,contrast,migrate,legacyGuest,apply,legacyPreview});
+ root.SFIRacingThemes=Object.freeze({THEMES,ids,aliases,tokens,contrast,migrate,legacyGuest,apply,legacyPreview});
 })(window);

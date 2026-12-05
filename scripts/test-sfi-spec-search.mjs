@@ -45,9 +45,9 @@ test('accessible API search, category overlap, clear, pagination and labels', as
   assert.equal(calls.at(-1).pathname, '/api/sfi/specs/search');
   assert.equal(calls.at(-1).searchParams.get('q'), '16.1');
   assert.equal(calls.at(-1).searchParams.get('format'), 'page');
-  doc.querySelector('[data-category="Drag Racing"]').click(); await settle();
+  doc.getElementById('sfiCategorySelect').value='Drag Racing';doc.getElementById('sfiCategorySelect').dispatchEvent(new dom.window.Event('change',{bubbles:true})); await settle();
   assert.equal(calls.at(-1).searchParams.get('category'), 'Drag Racing');
-  assert.equal(doc.querySelector('[data-category="Drag Racing"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.getElementById('sfiCategorySelect').value,'Drag Racing');
   doc.getElementById('sfiNext').click(); await settle();
   assert.equal(calls.at(-1).searchParams.get('page'), '2');
   assert.equal(doc.activeElement.id, 'sfiCount');
@@ -190,7 +190,7 @@ test('homepage query initializes canonical search safely and reset clears catego
   dom.window.document.getElementById('sfiClear').click(); await settle();
   assert.equal(calls.at(-1).searchParams.get('category'),'all');
   assert.equal(calls.at(-1).searchParams.has('q'),false);
-  assert.equal(dom.window.document.querySelector('#sfiFilters [aria-pressed="true"]').dataset.category,'all');
+  assert.equal(dom.window.document.getElementById('sfiCategorySelect').value,'all');
   dom.window.close();
 });
 
@@ -203,7 +203,7 @@ test('search preferences control page size, safe highlights and metadata without
   assert.equal(calls.at(-1).searchParams.get('limit'),'10');
   assert.equal(calls.at(-1).searchParams.get('sort'),null);
   assert.equal(doc.querySelectorAll('#sfiResults mark').length,2);
-  assert.equal(doc.querySelector('#sfiResults details').hidden,true);
+  assert.equal(doc.querySelector('#sfiResults .sfi__result-body > div[hidden]').hidden,true);
   assert.equal(doc.querySelector('#sfiResults .sfi__document-status').hidden,true);
   assert.equal(doc.querySelectorAll('#sfiResults [data-spec-pdf]').length,1,'Rejected PDF never acquires an action');
   assert.equal(doc.querySelectorAll('#sfiResults article')[1].querySelector('[data-spec-pdf]'),null);
@@ -228,6 +228,6 @@ test('invalid remembered category is reconciled with the canonical category list
   }});
   await settle();
   assert.equal(dom.window.SFIPreferences.readCategory(),'all');
-  assert.equal(doc.getElementById('sfiSelectedCategory').textContent,'All categories');
+  assert.equal(doc.getElementById('sfiCategorySelect').value,'all');
   dom.window.close();
 });

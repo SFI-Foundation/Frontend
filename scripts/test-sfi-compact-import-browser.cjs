@@ -15,7 +15,7 @@ let phase='launch';
   async function catalog(){return p.evaluate(async base=>(await fetch(base+'/manufacturers',{credentials:'include'})).json(),base);}
   async function saved(){await p.waitForFunction(()=>/^(Saved|Guardado)$/.test(document.querySelector('#importSaveState')?.textContent),{},{timeout:20000});}
   async function step(name){await p.waitForFunction(name=>document.querySelector('#sfiImports')?.dataset.step===name,name);}
-  async function section(name){const details=p.locator(name==='manufacturer'?'#importIdentity':'#importSection-'+name);if(!await details.evaluate(d=>d.open))await details.locator(':scope > summary').click();}
+  async function section(name){await p.locator('#importTab-'+(name==='manufacturer'?'identity':name)).click();}
   phase='isolated authentication';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
   await p.goto('http://localhost:4500/sfi-import-records/');await p.locator('#importWorkspace:not([hidden])').waitFor();await step('upload');assert.equal(await p.locator('#importQueue [data-open]').count(),0);
   const baseline=await catalog();let afterFirst;
@@ -29,7 +29,7 @@ let phase='launch';
    const originalHash=await p.evaluate(async url=>{const r=await fetch(url,{credentials:'include'});return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');},base+'/imports/'+id+'/original');
    assert.equal(originalHash,crypto.createHash('sha256').update(fs.readFileSync(cfg.documents[run])).digest('hex'));
    assert.deepEqual((await catalog()).overview,(run?afterFirst:baseline).overview);
-   phase='review and saved correction';await p.locator('#importContinue').click();await step('review');assert.equal(await p.locator('[name=import-record-section][open]').count(),1);
+   phase='review and saved correction';await p.locator('#importContinue').click();await step('review');assert.equal(await p.locator('#importReviewSections [role=tabpanel]:visible').count(),1);
    if(!run){
     await section('products');const field=p.locator('textarea[data-group=products][data-field=description]').first(),original=await field.inputValue();
     await field.fill(original+'\n');await saved();await p.reload();await p.locator('#importReview:not([hidden])').waitFor();await step('review');await section('products');assert.equal(await field.inputValue(),original+'\n');
@@ -45,7 +45,7 @@ let phase='launch';
       const matches=stage.validation.candidates[group][row.key];assert(matches.length);
       const match=matches.find(c=>group!=='tests'||c.description===row.description&&c.current_date_raw===row.current_raw&&c.expiration_raw===row.expiration_raw)||matches[0];
       const selector='[data-group="'+group+'"][data-key="'+row.key+'"]';
-      const decision=p.locator(selector+'[data-resolution=action]');await decision.evaluate(el=>el.closest('details').open=true);await decision.selectOption('link');
+      const decision=p.locator(selector+'[data-resolution=action]');await decision.selectOption('link');
       await p.locator(selector+'[data-resolution=target_id]').selectOption(String(match.id));await p.locator(selector+'[data-resolution=keep_existing]').check();await saved();
      }
     }
@@ -72,7 +72,7 @@ let phase='launch';
   }
   phase='history persistence';await p.goto('http://localhost:4500/sfi-import-history/');await p.locator('#importWorkspace:not([hidden])').waitFor();await p.locator('#importHistoryStatus').selectOption('committed');await p.waitForFunction(()=>document.querySelectorAll('#importHistoryRows tr').length===2);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({pass:true,liveMutations:0,pageErrors:0,checks:['synthetic uploads only on isolated API','compact upload and extraction summary','four stages with guarded confirmation','collapsed review sections','original download fingerprint','editing and reload persistence','duplicate link decisions','unknown dates and explicit coverage','English/Spanish mobile dark theme keyboard','atomic confirmation and idempotency','persistent import history']}));
+  console.log(JSON.stringify({pass:true,liveMutations:0,pageErrors:0,checks:['synthetic uploads only on isolated API','compact upload and extraction summary','four stages with guarded confirmation','compact record tabs without accordions','original download fingerprint','editing and reload persistence','duplicate link decisions','unknown dates and explicit coverage','English/Spanish mobile dark theme keyboard','atomic confirmation and idempotency','persistent import history']}));
  }catch(error){console.log(JSON.stringify({pass:false,phase,type:error.name}));fs.writeFileSync(cfg.directory+'/compact-import-failure.txt',phase+'\n'+error.stack);process.exitCode=1;}
  finally{await browser.close();}
 })();

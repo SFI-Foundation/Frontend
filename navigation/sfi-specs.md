@@ -34,12 +34,12 @@ body_class: sfi-spec-search
       <button type="submit" class="sfi__btn primary" data-i18n="Search">Search</button>
       <button type="button" class="sfi__btn" id="sfiClear" data-i18n="Clear search">Clear search</button>
     </form>
-    <details class="sfi-filter-panel" id="sfiCategoryPanel" open>
-    <summary><span data-i18n="Filter by category">Filter by category</span>: <span id="sfiSelectedCategory">All categories</span></summary>
+    <section class="sfi-filter-panel" id="sfiCategoryPanel" aria-label="Specification category">
+    <label for="sfiCategorySelect" data-i18n="Filter by category">Filter by category</label>
     <div class="sfi__filters" id="sfiFilters" role="group" aria-label="Specification category" data-i18n-label="Specification category">
-      <button type="button" class="sfi__chip active" data-category="all" aria-pressed="true">All</button>
+      <select id="sfiCategorySelect" class="sfi__field"><option value="all" data-i18n="All categories">All categories</option></select>
     </div>
-    </details>
+    </section>
     <p class="sfi__count" id="sfiCount" role="status" aria-live="polite" tabindex="-1"></p>
     <div id="sfiResults" aria-busy="false"></div>
     <p class="sfi__empty" id="sfiNoResults" hidden></p>
@@ -50,13 +50,8 @@ body_class: sfi-spec-search
     </nav>
   </section>
 
-  <section class="sfi__section" id="categories">
-    <h2 class="sfi__title" data-i18n="Browse by category">Browse by category</h2>
-    <div class="sfi__grid" id="catGrid"></div>
-  </section>
-
   <section class="sfi__section" id="about">
-    <details class="sfi-search-help"><summary>Understanding specifications &amp; document status</summary><p>Each SFI number identifies a type of racing equipment. Only verified current documents have a PDF action. Confirm product-specific recertification requirements with the manufacturer.</p><a href="{{ '/about/' | relative_url }}">About SFI Foundation &rarr;</a></details>
+    <p class="sfi-search-help">Each SFI number identifies a type of racing equipment. Only verified current documents have a PDF action. Confirm product-specific recertification requirements with the manufacturer.</p>
   </section>
 
 

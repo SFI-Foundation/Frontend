@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const page = read('navigation/sfi-profile.html');
+const page = read('navigation/sfi-profile.html') + read('navigation/sfi-account-interests.html') + read('navigation/sfi-account-roles.html');
 const loginPage = read('navigation/login.md');
 const defaults = () => ({ causes: [], participation: [], skills: '', volunteering: null, availability: '' });
 const user = () => ({ name: 'SFI Member', uid: 'member', role: 'User', interests: defaults() });
@@ -42,9 +42,10 @@ function documentFor(html) {
     return {
         nodes, inputs,
         createElement: tag => node('', { tagName: tag }),
-        getElementById: id => { assert.ok(nodes.has(id), `Missing element: ${id}`); return nodes.get(id); },
+        getElementById: id => nodes.get(id) || null,
         querySelectorAll: selector => {
             if (selector.startsWith('#interestForm ')) return [...inputs, nodes.get('interestSkills'), nodes.get('interestVolunteering'), nodes.get('interestAvailability')];
+            if(selector==='[data-interest-tab]')return [];
             const [, name] = selector.match(/name="([^"]+)"/);
             return inputs.filter(input => input.name === name && (!selector.endsWith(':checked') || input.checked));
         },
@@ -97,7 +98,7 @@ test('profile renders identity and quiz saves, reloads, updates and clears', asy
     assert.equal(el('sfiProfileName').textContent, 'SFI Member');
     assert.equal(el('sfiProfileUid').textContent, 'member');
     assert.equal(el('sfiProfileRole').textContent, 'User');
-    assert.equal(el('sfiProfileCauses').textContent, 'Not answered');
+    assert.equal(el('interestSkills').value, '');
     h.document.inputs.find(input => input.value === 'Motorsports safety').checked = true;
     h.document.inputs.find(input => input.value === 'Volunteer').checked = true;
     el('interestSkills').value = '<img src=x onerror=alert(1)>';
@@ -110,7 +111,7 @@ test('profile renders identity and quiz saves, reloads, updates and clears', asy
         causes: ['Motorsports safety'], participation: ['Volunteer'],
         skills: '<img src=x onerror=alert(1)>', volunteering: true, availability: 'Monthly',
     });
-    assert.equal(el('sfiProfileSkills').textContent, '<img src=x onerror=alert(1)>');
+    assert.equal(el('interestSkills').value, '<img src=x onerror=alert(1)>');
     assert.match(el('interestStatus').textContent, /saved/);
     el('interestSkills').value = 'Unsaved edit';
     el('profileRetry').events.click();
@@ -119,11 +120,11 @@ test('profile renders identity and quiz saves, reloads, updates and clears', asy
     el('interestSkills').value = 'Mentoring';
     el('interestForm').events.submit({ preventDefault() {} });
     await settle();
-    assert.equal(el('sfiProfileSkills').textContent, 'Mentoring');
+    assert.equal(el('interestSkills').value, 'Mentoring');
     el('interestClear').events.click();
     await settle();
     assert.deepEqual(h.writes.at(-1), defaults());
-    assert.equal(el('sfiProfileSkills').textContent, 'Not answered');
+    assert.equal(el('interestSkills').value, '');
     assert.equal(el('interestSkills').value, '');
 });
 
@@ -174,7 +175,7 @@ test('name and quiz editing preserve unsaved changes in the other form', async (
     el('interestForm').events.submit({ preventDefault() {} });
     await settle();
     assert.equal(el('profileNameInput').value, 'Unsaved name');
-    assert.equal(el('sfiProfileSkills').textContent, 'Unsaved skills');
+    assert.equal(el('interestSkills').value, 'Unsaved skills');
 });
 
 function loginHarness(respond) {

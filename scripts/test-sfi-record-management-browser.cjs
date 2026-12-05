@@ -14,7 +14,7 @@ let stage='launch';
   const base='http://localhost:8605/api/sfi/private/records';
   async function rpc(path='',method='GET',body){return p.evaluate(async({url,method,body})=>{const r=await fetch(url,{method,credentials:'include',headers:method==='GET'?undefined:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,body:await r.json()};},{url:base+path,method,body});}
   const ready=async()=>{await p.locator('#managementToolbar:not([hidden])').waitFor();await p.locator('#recordEditor').waitFor({state:'hidden'});};
-  const click=async(kind,key,action='edit')=>{const target=p.locator('#recordEditor [data-manage="'+action+'"][data-kind="'+kind+'"][data-key="'+key+'"]').first();await target.evaluate(el=>{for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;});await target.click();await p.locator('#recordEditForm').waitFor();};
+  const click=async(kind,key,action='edit')=>{const target=p.locator('#recordEditor [data-manage="'+action+'"][data-kind="'+kind+'"][data-key="'+key+'"]').first();await target.evaluate(el=>{const panel=el.closest('[role=tabpanel]');if(panel?.hidden)document.querySelector('[aria-controls="'+panel.id+'"]').click();});await target.click();await p.locator('#recordEditForm').waitFor();};
   async function reason(){await p.locator('#recordEditForm [name=reason]').fill('Isolated Phase 2D browser verification');}
   async function save(kind,key='',action='edit'){
    await reason();if(await p.locator('#recordAffected').count())await p.locator('#recordAffected').check();
@@ -27,7 +27,7 @@ let stage='launch';
    await panel();await click('products',id,action);
   }
   async function associations(id){
-   await panel();const target=p.locator('#recordEditor [data-manage=associations][data-key="'+id+'"]').first();await target.evaluate(el=>el.closest('details').open=true);await target.click();
+   await panel();const target=p.locator('#recordEditor [data-manage=associations][data-key="'+id+'"]').first();await target.evaluate(el=>{const panel=el.closest('[role=tabpanel]');if(panel?.hidden)document.querySelector('[aria-controls="'+panel.id+'"]').click();});await target.click();
   }
   stage='normal staff sign-in';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
   await p.goto('http://localhost:4500/sfi-manufacturer-accounts/');await ready();
@@ -53,7 +53,7 @@ let stage='launch';
   stage='remove and restore incorrect association';let link=(await rpc()).body.associations.find(a=>a.product_id===products[0].id);
   await associations(products[0].id);await click('associations',link.key);await click('associations',link.key,'archive');await save('associations',link.key,'archive');
   await associations(products[0].id);await click('associations',link.key);await click('associations',link.key,'restore');await save('associations',link.key,'restore');
-  stage='audit filters and before after';await p.locator('[data-manage=history]').first().click();await p.locator('#auditManufacturer').selectOption(String(maker.id));await p.locator('#auditFilters button[type=submit]').click();await p.waitForFunction(()=>document.querySelectorAll('#auditResults > details').length>0);await p.locator('#auditResults > details').first().locator('summary').first().click();assert(await p.locator('#auditResults table').first().isVisible());
+  stage='audit filters and before after';await p.locator('[data-manage=history]').first().click();await p.locator('#auditManufacturer').selectOption(String(maker.id));await p.locator('#auditFilters button[type=submit]').click();await p.waitForFunction(()=>document.querySelectorAll('#auditResults [data-sfi-dialog-open]').length>0);await p.locator('#auditResults > div > [data-sfi-dialog-open]').first().click();assert(await p.locator('#auditResults table').first().isVisible());
   const history=(await rpc('/history','POST',{manufacturer_id:maker.id})).body;assert(history.items.some(e=>e.action==='disassociate'));assert(history.items.every(e=>e.actor_id&&e.at&&e.reason&&e.before&&e.after));
   stage='Spanish themes mobile keyboard';await p.evaluate(()=>SitePreferences.applyLanguage('es'));assert.equal(await p.locator('#recordAuditHeading').textContent(),'Historial de auditoría');await p.evaluate(()=>SitePreferences.applyPreferences({...SitePreferences.PRESETS.Midnight,language:'es'}));
   for(const width of [1366,390]){await p.setViewportSize({width,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
@@ -63,7 +63,7 @@ let stage='launch';
   await viewerContext.route('http://localhost:8605/**',r=>r.continue({url:r.request().url().replace('localhost:8605','localhost:8615')}));
   const viewer=await viewerContext.newPage();viewer.on('pageerror',e=>errors.push(e.name));
   const credentials={uid:'record-qa-'+Date.now(),password:require('node:crypto').randomBytes(24).toString('base64url'),name:'Synthetic read-only reviewer'};
-  await viewer.goto('http://localhost:4500/login/#register');await viewer.locator('#regName').fill(credentials.name);await viewer.locator('#regUid').fill(credentials.uid);await viewer.locator('#regPass').fill(credentials.password);await viewer.locator('#regBtn').click();await viewer.waitForURL('**/sfi-profile/?onboarding=1');
+  await viewer.goto('http://localhost:4500/login/#register');await viewer.locator('#regName').fill(credentials.name);await viewer.locator('#regUid').fill(credentials.uid);await viewer.locator('#regPass').fill(credentials.password);await viewer.locator('#regBtn').click();await viewer.waitForURL('**/sfi-account-interests/?onboarding=1');
   await viewer.goto('http://localhost:4500/sfi-manufacturer-access/');await viewer.locator('#accessRequestForm').waitFor();
   await viewer.locator('[name=company_name]').fill('Synthetic QA applicant');await viewer.locator('[name=business_email]').fill('qa@manufacturer.example');await viewer.locator('[name=position]').fill('Synthetic QA owner');await viewer.locator('#accessSubmit').click();await viewer.waitForFunction(()=>document.querySelector('#accessStatus').textContent.includes('Pending'));
   const approval=await p.evaluate(async({uid,manufacturer_id})=>{

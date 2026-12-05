@@ -20,7 +20,7 @@
     contentWidth: 'standard', reducedDistractions: false, resultsPerPage: 20,
     showMetadata: true, rememberFilters: false, highlightMatches: true,
     resultDensity: 'comfortable', pdfIndicators: true, shortcuts: true });
-  const ENUMS = Object.freeze({ racingTheme: ['sfi-classic','formula-1','nascar','indycar','wec','imsa','wrc','formula-e','nhra','gt-racing','formula-drift','motogp','off-road-baja'], appearance: ['light','dark','system'], density: ['comfortable', 'compact'],
+  const ENUMS = Object.freeze({ racingTheme: [...(root.SFIRacingThemes?.ids||['sfi-classic']),...Object.keys(root.SFIRacingThemes?.aliases||{})], appearance: ['light','dark','system'], density: ['comfortable', 'compact'],
     corners: ['standard', 'rounded'], textSize: ['system', 'small', 'default', 'large', 'extra-large'],
     contentWidth: ['standard', 'reading'], resultsPerPage: [10, 20, 50],
     resultDensity: ['comfortable', 'compact'] });
@@ -38,7 +38,7 @@
       if (ENUMS[key] ? !ENUMS[key].includes(value) : typeof value !== 'boolean') throw new Error('Invalid preference value');
       result[key] = value;
     }
-    return { ...root.SFIRacingThemes?.migrate(input), ...result };
+    return { ...result, ...root.SFIRacingThemes?.migrate(input) };
   }
   function parse(raw) {
     if (typeof raw !== 'string' || raw.length > 16384) throw new Error('Invalid preference file');

@@ -1,7 +1,9 @@
 // Optional profile classification and resource suggestions. Never permissions.
 export function createOnboarding(request) {
+const t=key=>window.SFII18n?.t(key)||key;
     const el = id => document.getElementById(id);
     const form = el('preferencesForm');
+    if(!form)return {render(){}};
     const details = el('onboardingQuiz');
     const fields = [...form.elements].filter(input => input.name);
     const multi = ['involvement', 'visit_reasons', 'disciplines', 'resources', 'update_interests'];
@@ -31,45 +33,8 @@ export function createOnboarding(request) {
         initialized = true;
     }
 
-    function recommend(preferences) {
-        // Only real public routes; no manufacturer prototype or private dashboard.
-        const links = {
-            search: ['sfi-specs/', 'Search SFI specifications'],
-            documents: ['sfi-specs/#search', 'Find specification documents'],
-            services: ['services/', 'SFI programs and services'],
-            about: ['about/', 'About SFI Foundation'],
-            news: ['news-events/', 'SFI news and events'],
-        };
-        const order = [];
-        const add = (...keys) => keys.forEach(key => { if (!order.includes(key)) order.push(key); });
-        const goal = preferences.primary_goal;
-        if (goal === 'about_sfi' || goal === 'exploring') add('about');
-        if (goal === 'technical_resources') add('documents');
-        if (goal === 'certification_requirements' || goal === 'manufacturer_information') add('services');
-        if (goal === 'find_specification' || goal === 'research_equipment') add('search');
-        if (preferences.resources?.includes('specification_documents')) add('documents');
-        if (preferences.resources?.some(key => ['safety_news', 'events', 'technical_updates'].includes(key))) add('news');
-        const involvement = preferences.involvement || [];
-        if (involvement.includes('manufacturer')) add('services', 'search');
-        if (involvement.includes('technical_inspector')) add('documents', 'search', 'services');
-        if (involvement.includes('sanctioning_body')) add('documents', 'services', 'search');
-        if (involvement.some(key => ['driver', 'race_team'].includes(key))) add('search', 'documents', 'services');
-        if (involvement.includes('enthusiast')) add('about', 'search');
-        add('search', 'about', 'services');
-        const list = el('recommendedLinks');
-        list.replaceChildren();
-        order.slice(0, 3).forEach(key => {
-            const li = document.createElement('li');
-            const link = document.createElement('a');
-            link.href = `${list.dataset.base}${links[key][0]}`;
-            link.textContent = links[key][1];
-            li.appendChild(link);
-            list.appendChild(li);
-        });
-    }
-
     function clearErrors() {
-        form.querySelectorAll('.sfi-pref-error').forEach(node => { node.textContent = ''; });
+        form.querySelectorAll('.sfi-pref-error').forEach(node => { node.textContent = t(''); });
         fields.forEach(input => input.removeAttribute('aria-invalid'));
     }
 
@@ -102,14 +67,14 @@ export function createOnboarding(request) {
         fields.forEach(input => { input.disabled = true; });
         el('preferencesSave').disabled = el('preferencesSkip').disabled = true;
         form.setAttribute('aria-busy', 'true');
-        el('preferencesStatus').textContent = 'Saving preferences…';
+        el('preferencesStatus').textContent = t('Saving preferences…');
         try {
             const profile = await request('/preferences', {
                 method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
             });
             fill(profile.preferences);
-            recommend(profile.preferences);
-            el('preferencesStatus').textContent = 'Your preferences have been saved. You can edit them anytime.';
+
+            el('preferencesStatus').textContent = t('Your preferences have been saved. You can edit them anytime.');
         } catch (error) {
             el('preferencesStatus').textContent = error.message || 'Could not connect. Your changes have not been saved.';
             for (const [key, message] of Object.entries(error.fields || {})) {
@@ -130,18 +95,17 @@ export function createOnboarding(request) {
         if (dirty() && !window.confirm(window.SFII18n?.t('Discard unsaved preferences? Your saved answers will be kept.') || 'Discard unsaved preferences? Your saved answers will be kept.')) return;
         fill(saved);
         clearErrors();
-        el('preferencesStatus').textContent = '';
-        details.open = false;
-        details.querySelector('summary').focus();
+        el('preferencesStatus').textContent = t('');
+        window.location.assign('/sfi-profile/');
     });
 
     return {
         render(profile, scope) {
             if (scope !== 'all') return;
             fill(profile.preferences || {});
-            recommend(profile.preferences || {});
+
             if (new URLSearchParams(window.location.search).get('onboarding') === '1') {
-                details.open = true;
+                details.hidden = false;
                 el('preferencesHeading').focus();
             }
         },

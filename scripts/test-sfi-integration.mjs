@@ -95,8 +95,8 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         }
         throw new Error(message);
     }
-    function profile() {
-        const document = documentFor(readFileSync(`${site}/sfi-profile/index.html`, 'utf8'));
+    function profile(route="sfi-profile") {
+        const document = documentFor(readFileSync(`${site}/${route}/index.html`, 'utf8'));
         execute(readFileSync(`${site}/assets/js/sfi/profile.js`, 'utf8'), document, fetch);
         return { document, el: id => document.getElementById(id) };
     }
@@ -117,10 +117,12 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         let current = profile();
         await until(() => current.el('sfiProfileUid').textContent === fixture.uid, 'Profile did not retrieve authenticated identity');
         assert.equal(current.el('sfiProfileRole').textContent, 'Member');
-        assert.equal(current.el('roleManagement').hidden, true);
+        assert.equal(current.el('accountRolesLink').hidden, true);
         current.el('profileNameInput').value = 'Updated Integration Member';
         current.el('profileNameForm').events.submit({ preventDefault() {} });
         await until(() => current.el('sfiProfileName').textContent === 'Updated Integration Member', 'Display name did not save');
+        current=profile('sfi-account-interests');
+        await until(()=>current.el('profileContent').hidden===false,'Interest editor failed');
         current.document.inputs.find(input => input.value === 'Motorsports safety').checked = true;
         current.document.inputs.find(input => input.value === 'Volunteer').checked = true;
         current.el('interestSkills').value = 'Integration test mentoring';
@@ -129,13 +131,13 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         current.el('interestForm').events.submit({ preventDefault() {} });
         await until(() => current.el('interestStatus').textContent.includes('saved'), 'Quiz did not save');
         await call({ reconnect: true });
-        current = profile();
-        await until(() => current.el('sfiProfileSkills').textContent === 'Integration test mentoring', 'Quiz did not survive a fresh database connection');
-        assert.equal(current.el('sfiProfileName').textContent, 'Updated Integration Member');
+        current = profile('sfi-account-interests');
+        await until(() => current.el('interestSkills').value === 'Integration test mentoring', 'Quiz did not survive a fresh database connection');
+        assert.equal((await (await fetch('http://localhost:8605/api/sfi/profile',{credentials:'include'})).json()).name,'Updated Integration Member');
         assert.equal(current.el('interestAvailability').value, 'Monthly');
         current.el('interestSkills').value = 'Updated mentoring';
         current.el('interestForm').events.submit({ preventDefault() {} });
-        await until(() => current.el('sfiProfileSkills').textContent === 'Updated mentoring', 'Quiz update failed');
+        await until(() => current.el('interestSkills').value === 'Updated mentoring', 'Quiz update failed');
         assert.equal((await fetch('http://localhost:8605/api/sfi/profile/roles/1', { credentials: 'include', method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'Admin' }) })).status, 403);
         login.window.doLogout();
         await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Logout failed');
@@ -146,7 +148,8 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         await until(() => loginDocument.getElementById('profileUid').textContent === '@' + fixture.admin_uid, 'Admin login failed');
         current = profile();
         await until(() => current.el('sfiProfileUid').textContent === fixture.admin_uid, 'Admin profile failed');
-        assert.equal(current.el('roleManagement').hidden, false);
+        current=profile('sfi-account-roles');
+        await until(()=>current.el('roleManagement').hidden===false,'Role editor failed');
         current.el('rolesLoad').events.click();
         await until(() => current.el('roleUser').children.length > 0, 'Admin user list failed');
         current.el('roleValue').value = 'Volunteer';

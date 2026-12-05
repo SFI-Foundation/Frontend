@@ -187,3 +187,15 @@
     padding: $space-4;
   }
 }
+
+// Secondary information opens deliberately, without crowding the page.
+.sfi-context-dialog { width:min(760px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:85dvh; box-sizing:border-box; overflow:auto; padding:20px; border:1px solid var(--sfi-border); border-radius:8px; color:var(--sfi-text); background:var(--sfi-surface); }
+.sfi-context-dialog::backdrop { background:rgb(0 0 0 / .55); }
+.sfi-context-dialog header { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:12px; }
+.sfi-context-dialog h2 { font:inherit; font-weight:650; margin:0; }
+.sfi-context-dialog pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.sfi-context-dialog [hidden] { display:none!important; }
+.sfi-context-dialog:focus-visible, .sfi-context-dialog :focus-visible { outline:3px solid var(--sfi-link); outline-offset:3px; }
+.sfi-compact-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+.sfi-compact-tabs button { min-height:44px; padding:8px 12px; border:1px solid var(--sfi-border); background:var(--sfi-surface); color:var(--sfi-link); border-radius:4px; font:inherit; cursor:pointer; }
+.sfi-compact-tabs [aria-selected=true] { box-shadow:inset 0 -3px var(--sfi-link); font-weight:650; }

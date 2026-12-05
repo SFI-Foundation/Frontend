@@ -121,7 +121,9 @@ html[data-sfi-result-density="compact"] & .sfi__spec-card { padding: .75rem; mar
 & { --sfi-focus: var(--sfi-link); --sfi-input-bg: var(--sfi-surface); --sfi-disabled: var(--sfi-muted); }
 .sfi-sync-status { max-width: 1200px; margin: .5rem auto; padding: .5rem 1.5rem; color: var(--sfi-muted); font-size: .875rem; overflow-wrap: anywhere; }
 .sfi-sync-status button { color: var(--sfi-link); background: var(--sfi-surface); border: 1px solid var(--sfi-border); border-radius: var(--sfi-radius-sm); padding: .5rem; min-height: 44px; font: inherit; }
-.opencs-bar__brand img { background: #fff; border-radius: 4px; } // Preserve logo contrast in dark mode.
+// The official PNG already has transparency; never put a rectangle behind it.
+.sfi-logo { object-fit:contain; background:transparent; }
+html[data-sfi-color-mode=dark] & .sfi-logo, .sfi-footer .sfi-logo { filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 .sfi-badge-blue { background: var(--sfi-surface2); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sfi-focus); outline-offset: 3px; }
 button:disabled { cursor: not-allowed; }

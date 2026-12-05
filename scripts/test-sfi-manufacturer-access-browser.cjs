@@ -18,7 +18,7 @@ let stage='launch';
   await page.goto(frontend+'/login/'+(registration?'#register':''));
   if(registration){await page.locator('#regName').fill(credentials.name);await page.locator('#regUid').fill(credentials.uid);await page.locator('#regPass').fill(credentials.password);await page.locator('#regBtn').click();}
   else{await page.locator('#loginUid').fill(credentials.uid);await page.locator('#loginPass').fill(credentials.password);await page.locator('#loginBtn').click();}
-  if(registration){await page.waitForURL('**/sfi-profile/?onboarding=1',{timeout:45000});await page.locator('#profileContent:not([hidden])').waitFor();}
+  if(registration){await page.waitForURL('**/sfi-account-interests/?onboarding=1',{timeout:45000});await page.locator('#profileContent:not([hidden])').waitFor();}
   else await page.locator('#profileCard:not(.sfi__hidden)').waitFor({timeout:45000});
   sessions[name]={page,context};return page;
  }
@@ -47,8 +47,8 @@ let stage='launch';
   stage='guest';const guest=await browser.newPage();await guest.goto(frontend+'/sfi-manufacturer-access/');await guest.locator('#accessGate:not([hidden])').waitFor();assert.equal(await guest.locator('#accessContent').isVisible(),false);await guest.close();
   stage='authorized empty accounts';const staff=await pageFor('staff');await staff.goto(frontend+'/sfi-manufacturer-accounts/');await staff.locator('#accessContent:not([hidden])').waitFor();assert.equal(await staff.locator('#accessMessage').textContent(),'');assert.equal(await staff.locator('#accessEmpty').textContent(),'No manufacturer access requests yet');assert.equal(await staff.locator('#accessDetail').isVisible(),false);assert(await staff.locator('#accessPrevious').isDisabled());assert(await staff.locator('#accessNext').isDisabled());
   await staff.evaluate(()=>window.SFIAuth.refresh(true));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.evaluate(()=>SitePreferences.applyLanguage('es'));assert.equal(await staff.locator('#accessMessage').textContent(),'');await staff.evaluate(()=>SitePreferences.applyLanguage('en'));
-  stage='registration and onboarding';const alice=await pageFor('alice',true);await alice.goto(frontend+'/sfi-profile/');await alice.locator('#profileContent:not([hidden])').waitFor();
-  await alice.locator('#onboardingQuiz > summary').click();await alice.locator('input[name=involvement][value=manufacturer]').check();await alice.locator('input[name=involvement][value=sfi_staff]').check();await alice.locator('#pref-organization_name').fill('Unverified profile claim');await alice.locator('#pref-job_title').fill('Unverified title');await alice.locator('#preferencesSave').click();
+  stage='registration and onboarding';const alice=await pageFor('alice',true);await alice.goto(frontend+'/sfi-account-interests/');await alice.locator('#profileContent:not([hidden])').waitFor();
+  await alice.locator('input[name=involvement][value=manufacturer]').check();await alice.locator('input[name=involvement][value=sfi_staff]').check();await alice.locator('#pref-organization_name').fill('Unverified profile claim');await alice.locator('#pref-job_title').fill('Unverified title');await alice.locator('#preferencesSave').click();
   await alice.waitForFunction(()=>document.querySelector('#preferencesStatus').textContent.includes('saved'));
   assert.equal((await rpc(alice,'/manufacturer-portal')).status,403);assert.equal((await rpc(alice,'/manufacturer-accounts/organizations')).status,403);
   stage='pending requests';await requestFor('alice');

@@ -16,7 +16,7 @@ html[data-sfi-racing-theme] & {
   background: var(--sfi-bg); color: var(--sfi-text);
   ::selection { background: var(--racing-primary); color: var(--racing-on-primary); }
   :focus-visible { outline-color: var(--racing-focus); }
-  .sfi-btn-primary, .sfi__btn.primary, .sfi__chip.active, .ocs__btn.accent.fill, .auth-submit, .auth-profile-avatar, .sfi-profile button:not(.sfi-btn-outline):not(.sfi-btn-secondary):not(.sfi__btn) {
+  .sfi-btn-primary, .sfi__btn.primary, .sfi__chip.active, .ocs__btn.accent.fill, .auth-submit, .auth-profile-avatar, .sfi-profile button:not([role=tab]):not(.sfi-btn-outline):not(.sfi-btn-secondary):not(.sfi__btn) {
     background: var(--racing-primary); color: var(--racing-on-primary); border-color: var(--racing-primary);
     &:hover:not(:disabled) { background: var(--racing-strong); color: var(--racing-on-primary); border-color: var(--racing-strong); }
   }
@@ -49,29 +49,20 @@ html[data-sfi-high-contrast=true][data-sfi-racing-theme] & {
 }
 html[data-sfi-reduced-distractions=true] & .sfi-settings-heading::after { display:none; }
 
-.sfi-racing-groups { display:grid; gap:16px; margin:16px 0; }
-.sfi-racing-group h4 { margin:0 0 8px; font-size:.9rem; color:var(--sfi-muted); }
-.sfi-racing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; }
-.sfi-racing-card {
-  display:grid; gap:8px; text-align:left; min-height:116px; padding:10px; border:1px solid var(--sfi-border); border-radius:var(--sfi-radius);
-  background:var(--sfi-surface); color:var(--sfi-text); font:inherit; font-weight:600; cursor:pointer;
-  &:hover { border-color:var(--sfi-link); background:var(--sfi-surface2); }
-  &[aria-pressed=true] { outline:2px solid var(--sfi-link); outline-offset:-2px; }
-}
-.sfi-racing-preview { position:relative; overflow:hidden; height:48px; border-radius:3px; background:var(--preview-bg); }
-.sfi-racing-preview::before { content:""; position:absolute; inset:-20px; transform:skewX(-24deg); background:linear-gradient(90deg,transparent 0 18%,var(--preview-primary) 18% 37%,var(--preview-secondary) 37% 44%,transparent 44% 59%,var(--preview-trim) 59% 65%,transparent 65%); }
-.sfi-racing-card[data-motif=checkered] .sfi-racing-preview::after { content:""; position:absolute; inset:0; background:repeating-conic-gradient(#ffffff22 0 25%,transparent 0 50%) 0 / 12px 12px; }
-.sfi-racing-card[data-motif=terrain] .sfi-racing-preview::before, .sfi-racing-card[data-motif=rally] .sfi-racing-preview::before { transform:rotate(-12deg); border-radius:50%; }
-.sfi-racing-card[data-motif=electric] .sfi-racing-preview::before, .sfi-racing-card[data-motif=drift] .sfi-racing-preview::before { transform:skewX(30deg); }
-.sfi-racing-palette { display:flex; gap:4px; }
-.sfi-racing-palette i { width:18px; height:5px; background:var(--preview-primary); }
-.sfi-racing-palette i:nth-child(2) { background:var(--preview-secondary); }
-.sfi-racing-palette i:nth-child(3) { background:var(--preview-trim); }
-.sfi-racing-selected { float:right; font-size:.8rem; color:var(--sfi-link); }
-.sfi-racing-card:not([aria-pressed=true]) .sfi-racing-selected { visibility:hidden; }
+.sfi-racing-groups { display:grid; gap:8px; margin:12px 0; }
+.sfi-racing-group { display:grid; grid-template-columns:86px minmax(0,1fr); gap:8px; align-items:start; padding:8px 0; border-bottom:1px solid var(--sfi-border); }
+.sfi-racing-group h4 { margin:12px 0 0; font-size:.8rem; color:var(--sfi-muted); }
+.sfi-racing-grid { display:flex; flex-wrap:wrap; gap:4px; }
+.sfi-team-swatch { display:flex; flex-direction:column; align-items:center; gap:5px; width:82px; min-height:66px; padding:4px; border:0; background:transparent; color:var(--sfi-text); font:inherit; cursor:pointer; border-radius:4px; }
+.sfi-team-circle { position:relative; display:block; flex:0 0 36px; width:36px; height:36px; box-sizing:border-box; border-radius:50%; border:2px solid var(--sfi-border); background:conic-gradient(var(--preview-primary) 0 45%,var(--preview-secondary) 45% 77%,var(--preview-trim) 77%); box-shadow:0 0 0 2px var(--sfi-surface); }
+.sfi-team-swatch:hover .sfi-team-circle { outline:2px solid var(--sfi-link); outline-offset:2px; }
+.sfi-team-swatch[aria-pressed=true] .sfi-team-circle { outline:3px solid var(--sfi-link); outline-offset:2px; }
+.sfi-team-swatch[aria-pressed=true] .sfi-team-circle::after { content:"✓"; position:absolute; bottom:-5px; right:-5px; border-radius:50%; width:17px; height:17px; text-align:center; background:var(--racing-primary); color:var(--racing-on-primary); font-size:12px; line-height:17px; }
+.sfi-team-name { font-size:.7rem; line-height:1.25; text-align:center; overflow-wrap:anywhere; }
+@media(max-width:600px) { .sfi-racing-group { grid-template-columns:minmax(0,1fr); gap:5px; } .sfi-racing-group h4 { margin:0; } .sfi-team-swatch { width:72px; } }
 .sfi-appearance-controls { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
 .sfi-appearance-controls button[aria-pressed=true] { border-color:var(--sfi-link); color:var(--sfi-link); background:var(--racing-selected); }
-@media(max-width:450px) { .sfi-racing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
 
 // Switch palette colors atomically so animated text never crosses an unreadable intermediate contrast.
 html[data-sfi-theme-switching=true] & *, html[data-sfi-theme-switching=true] & *::before, html[data-sfi-theme-switching=true] & *::after { transition:none !important; }

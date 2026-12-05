@@ -1,5 +1,211 @@
 # Phase 2D racing themes and approved-document reader
 
+## Final team-theme and compact UI refinement — December 4, 2026
+
+This is the current UI; it supersedes the earlier series-card selector and
+profile/disclosure layout documented below. Work continues on
+`phase2/administrative-record-management`, starting at frontend `1e9a79063`
+and backend `ed8e5a3`. No push, PR, merge, deployment or Phase 2E work is included.
+
+### Requested team palettes
+
+There are 41 original palettes, including the default. These are independent
+color interpretations: no racing team logos, official artwork, endorsement or
+partnership claims are used.
+
+| Group | Available palettes |
+| --- | --- |
+| Default | SFI Classic |
+| Formula 1 | Ferrari; Mercedes; McLaren; Red Bull Racing; Aston Martin; Williams; Alpine; Haas; Audi; Cadillac; Racing Bulls |
+| IndyCar | Team Penske; Chip Ganassi Racing; Andretti Global; Arrow McLaren; Rahal Letterman Lanigan Racing |
+| Formula E | Porsche; Jaguar; Nissan; Mahindra; DS Penske |
+| NASCAR | Hendrick Motorsports; Joe Gibbs Racing; Team Penske; Trackhouse Racing; 23XI Racing |
+| WEC / IMSA | Ferrari AF Corse; Toyota Gazoo Racing; Porsche Penske Motorsport; BMW M Team WRT; Cadillac Racing; Corvette Racing |
+| WRC | Toyota Gazoo Racing; Hyundai Motorsport; M-Sport Ford |
+| MotoGP | Ducati; Aprilia; KTM; Yamaha; Honda |
+
+The selector uses 36px three-color circles inside larger labeled hit areas.
+Every series row remains visible, wraps on mobile, and has no banners or
+accordion. Names appear in labels, tooltips and accessible names; a border,
+checkmark and `aria-pressed` indicate selection. Light/Dark/System remain
+separate controls. The duplicate appearance-preview card/link was removed.
+
+The existing token generator supplies backgrounds, surfaces, forms, links,
+buttons, borders and focus states. Semantic status colors and the white PDF
+canvas remain independent of the team palette. Tokens enforce 4.5:1 text and
+3:1 control-boundary contrast. Local English/Spanish labels remain available.
+
+Generic accent values and all 12 obsolete series IDs migrate to supported team
+IDs, while `sfi-classic` stays the default. JSON version 1, guest storage,
+account revisions/conflicts, logout restoration and device synchronization
+remain compatible. Exports use canonical IDs. Backend GET normalization does
+not rewrite a saved preference row or increment its revision; a user save
+persists canonical choices. Invalid values cannot become CSS or permissions.
+
+Team/series references consulted for broad inspiration include the official
+[Formula 1 teams](https://www.formula1.com/en/teams),
+[IndyCar teams](https://www.indycar.com/teams),
+[Formula E teams](https://www.fiaformulae.com/en/teams), and
+[WEC competitors](https://www.fiawec.com/en/page/awesome-competitors).
+The implemented hex values are original UI colors, not official team assets.
+
+### Removed or replaced disclosures
+
+| Previous control | Current interface |
+| --- | --- |
+| Profile saved-community summary and legacy community accordion | One Community interests editor on `/sfi-account-interests/` |
+| Profile Edit Preferences accordion | Motorsport interests tab on the dedicated interest-editing page |
+| Profile Manage User Roles accordion | Authorized `/sfi-account-roles/` page, linked from the account sidebar |
+| Recommended for You and repeated public-page links | Removed from the profile |
+| Always-visible display-name form | Native Edit display name dialog |
+| Specification category disclosure and duplicate category-card grid | One compact category selector retaining category counts/filtering |
+| Revision/recertification disclosure | Contextual document-information dialog |
+| Understanding specifications disclosure | Concise inline guidance |
+| Equipment detector raw model-output disclosure | Contextual model-output dialog |
+| Manufacturer Programs/Products/Test reports disclosures | Three related tabs in the management dialog |
+| Record source references and original extracted values | Contextual source dialog |
+| Audit event comparisons and nested source references | Event-detail/source dialogs |
+| Manufacturer request/review history and shared-report disclosures | Contextual history/shared-report dialogs |
+| My Manufacturer expandable product cards | Compact product actions opening product/test details |
+| Import Manufacturer/Products/Test reports/Associations disclosures | Accessible record-group tabs within the existing four-stage workflow |
+| Import duplicate/conflict disclosures | Inline decisions for the selected group in Resolve Issues |
+| Import existing-value comparisons, source descriptions, original values, history and full issue lists | Contextual dialogs |
+| Import options disclosure | Compact contextual Cancel/Discard actions |
+
+The PDF toolbar overflow menu, mobile navigation and account dropdown remain.
+The audit covers the active SFI pages and their generated administrative UI;
+unrelated classroom/lesson source remains outside this refinement. Native
+modal focus, Escape, tab arrow/Home/End navigation and focus return are retained.
+The importer remembers its current workflow step after refresh, retains drafts,
+and reopens an active context editor safely after autosave regeneration.
+
+The compact profile shows Name, Username, Role, Edit display name, and one
+manufacturer-access status/action. Account navigation leads to Preferences,
+interests and authorized role management. Existing community and motorsport
+answers use their original API fields and storage; neither set is discarded
+or conflated. Account values are excluded from external translation; labels
+use the local dictionary. Role-directory data and private drafts clear on logout.
+
+### Logo
+
+The official `images/sfi/SFI-Logo.png` was already a 404 × 170 RGBA transparent
+PNG. Its bytes, lettering, proportions and artwork are unchanged. The white
+rectangle came from a CSS background on the header image; that rule was
+removed. Header/mobile/account pages share this asset, the footer now reuses
+it, `object-fit: contain` preserves its proportions, and a small shape-following
+light outline keeps its dark lettering recognizable on dark surfaces. The
+image has meaningful SFI Foundation alternative text. No raster editing or
+newly generated logo was necessary.
+
+### Verification and preservation
+
+- Complete frontend Node regression: 215 passed, no skips.
+- Frontend Python tools: six passed. A resource-related notebook-startup timeout
+  on the first concurrent run passed on rerun with the same assertions.
+- Backend discovery: 165 non-MySQL checks passed; the five opt-in MySQL checks
+  passed separately on fresh disposable schemas.
+- Profile/settings runner: 24 passed, including all 41 × 3 theme/mode saves,
+  all series aliases, invalid-value rejection, conflicts, persistence and
+  read-only normalization of old stored preferences.
+- Configuration discovery: 17 passed; its intentional profile-runner skip is
+  covered by the separate 24-test runner.
+- Rendered frontend/Flask profile bridge: seven passed; gear bridge: one passed.
+- Chromium and Windows Edge: 82 light/dark combinations, system appearance,
+  computed controls, guest refresh/cross-tab persistence, Spanish, keyboard,
+  public/staff desktop/mobile layouts, and zero page errors.
+- Both browsers exercised account theme save/refresh, second-device conflicts,
+  logout/login restoration, the compact account pages, name dialog, separate
+  motorsport/community saves, role page, transparent logo and logout clearing.
+  Each browser also applied all 82 palettes to all three account forms.
+- Manufacturer permissions, account isolation, contextual editing, shared
+  reports, stale edits, archive/restore, associations and audit comparisons
+  passed on a disposable API. Import review, refresh persistence, duplicate
+  decisions, original-file fingerprint, atomic confirmation and source/history
+  dialogs passed there as well. No private screenshots were captured.
+- All 63 approved PDF byte/approval actions passed. The canonical baseline stays
+  111 specifications / 63 approved PDFs / 48 unavailable. The reader's navigation,
+  zoom/fit, search/highlights, thumbnails, rotation, fullscreen, permitted
+  download/print, rapid-action cancellation and keyboard behavior passed in
+  both browsers. Revocation cleared an open reader and disabled export/print
+  on the disposable database; the copied approval was restored afterward.
+- Production/default-off gates, Sass scoping and confidentiality checks passed.
+  The shared dialog/tab CSS is scoped under `.sfi-site`.
+
+All 30 business tables compare equal to the private pre-task backup, including
+manufacturers, models, reports, associations, sources, accounts, permissions and
+audit history. An existing account's valid presentation-theme changes are
+retained; unrelated saved settings are unchanged. Live Import History and
+staging storage are empty, source files are preserved, integrity/foreign-key
+checks pass, and reminder delivery remains disabled. Mutation tests used only
+explicit disposable copies on 8615. Private artifacts remain outside Git.
+
+The actual worktrees continue to serve localhost 4500/8605 using development
+mode and `_config.yml,_config.phase2d-local.yml`. Source checks include
+uncommitted edits; Linux Chromium and actual Windows Edge reached these services.
+The paired review services are left running. Public-only preference/header
+screenshots are outside Git under `sfi-private-data/phase2d/team-ui-review/screenshots/`.
+
+Review `/settings/`, `/sfi-profile/`, `/sfi-account-interests/`,
+`/sfi-account-roles/`, `/sfi-specs/`, and `/sfi-manufacturer-management/`.
+Remaining limits: the 48 PDFs without approval stay unavailable; PDF.js uses
+the existing CDN, text search is not OCR, and printing retains its bounded
+raster rendering. Existing unrelated Jekyll/post/Sass/ORM warnings remain.
+
+### Exact files changed in this refinement
+
+- `_includes/sfi/account-navigation.html`
+- `_includes/sfi/footer.html`
+- `_includes/sfi/nav.html`
+- `_internal/manufacturer-access-nav.js`
+- `_internal/manufacturer-access.css`
+- `_internal/manufacturer-access.js`
+- `_internal/manufacturer-imports.css`
+- `_internal/manufacturer-imports.js`
+- `_internal/manufacturer-imports.md`
+- `_internal/record-management.css`
+- `_internal/record-management.js`
+- `_layouts/sfi.html`
+- `_sass/sfi/base/_layout.scss`
+- `_sass/sfi/base/_racing-themes.scss`
+- `_sass/sfi/pages/_profile.scss`
+- `_sass/sfi/pages/_settings.scss`
+- `assets/js/sfi/context-ui.js`
+- `assets/js/sfi/detect-renderer.js`
+- `assets/js/sfi/localization.js`
+- `assets/js/sfi/onboarding.js`
+- `assets/js/sfi/preferences.js`
+- `assets/js/sfi/profile.js`
+- `assets/js/sfi/racing-themes.js`
+- `assets/js/sfi/settings.js`
+- `assets/js/sfi/spec-search.js`
+- `docs/sfi-phase2d-racing-themes-reader.md`
+- `navigation/login.md`
+- `navigation/settings.html`
+- `navigation/sfi-account-interests.html`
+- `navigation/sfi-account-roles.html`
+- `navigation/sfi-profile.html`
+- `navigation/sfi-specs.md`
+- `scripts/test-sfi-account-menu.mjs`
+- `scripts/test-sfi-compact-account-browser.cjs`
+- `scripts/test-sfi-compact-import-browser.cjs`
+- `scripts/test-sfi-compact-ui.mjs`
+- `scripts/test-sfi-document-imports.mjs`
+- `scripts/test-sfi-import-source-review-browser.cjs`
+- `scripts/test-sfi-integration.mjs`
+- `scripts/test-sfi-manufacturer-access-browser.cjs`
+- `scripts/test-sfi-onboarding.mjs`
+- `scripts/test-sfi-pdf-reader-browser.cjs`
+- `scripts/test-sfi-profile.mjs`
+- `scripts/test-sfi-racing-account-browser.cjs`
+- `scripts/test-sfi-racing-themes-browser.cjs`
+- `scripts/test-sfi-racing-themes.mjs`
+- `scripts/test-sfi-record-management-browser.cjs`
+- `scripts/test-sfi-settings.mjs`
+- `scripts/test-sfi-spec-search.mjs`
+
+## Earlier series-theme reader extension (historical)
+
+
 Local verification: 2026-12-04. Both repositories remain on
 `phase2/administrative-record-management`. This extension starts at frontend
 `74e2e0c4c94c9ae20a1fee393e6cc3fb44e16e36` and backend

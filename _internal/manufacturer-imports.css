@@ -34,7 +34,6 @@
 .sfi-site .sfi-import-validation ul { margin:8px 0; padding-left:18px; }
 .sfi-site .sfi-import-validation button { font:inherit; background:transparent; color:var(--sfi-link); border:0; padding:0; cursor:pointer; text-align:left; }
 .sfi-site .sfi-import-section { border:1px solid var(--sfi-border); border-radius:8px; padding:10px 12px; margin-bottom:14px; }
-.sfi-site .sfi-import summary { cursor:pointer; font-weight:600; }
 .sfi-site .sfi-import-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:12px; }
 .sfi-site .sfi-import label { display:flex; flex-direction:column; gap:5px; font-size:.88rem; color:var(--sfi-text); }
 .sfi-site .sfi-import input:not([type=checkbox]), .sfi-site .sfi-import select, .sfi-site .sfi-import textarea { font:inherit; font-size:.9rem; box-sizing:border-box; width:100%; min-height:38px; padding:7px 9px; border:1px solid var(--sfi-border-bright); border-radius:5px; color:var(--sfi-text); background:var(--sfi-surface); }
@@ -57,7 +56,6 @@
 .sfi-site .sfi-import-table td label { margin-bottom:8px; }
 .sfi-site .sfi-import-table td > small { color:var(--sfi-text-secondary); overflow-wrap:anywhere; }
 .sfi-site .sfi-import-resolution { margin-top:10px; border-top:1px solid var(--sfi-border); padding-top:8px; }
-.sfi-site .sfi-import-resolution details { margin-top:7px; font-size:.82rem; }
 .sfi-site .sfi-import-resolution pre, .sfi-site .sfi-import-source pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:240px; overflow:auto; font:inherit; font-size:.82rem; color:var(--sfi-text); background:var(--sfi-surface2); padding:8px; }
 .sfi-site .sfi-import-panel > .sfi-btn { margin:8px 6px 10px 0; }
 .sfi-site .sfi-import-row-note { color:var(--sfi-text-secondary); font-size:.82rem; margin:6px 0; }
@@ -76,7 +74,6 @@
 .sfi-site .sfi-import-steps button:disabled { opacity:.6; cursor:default; }
 .sfi-site .sfi-import-context-actions { display:flex; flex-wrap:wrap; align-items:start; gap:8px; margin:12px 0; }
 .sfi-site .sfi-import-section { min-width:0; margin-bottom:10px; padding:8px 12px; }
-.sfi-site .sfi-import-section > summary { min-height:44px; display:list-item; align-content:center; }
 .sfi-site .sfi-import-main { padding:16px; }
 .sfi-site .sfi-import[data-step=review] .sfi-import-resolution { display:none; }
 .sfi-site .sfi-import :focus-visible { outline:3px solid var(--sfi-blue); outline-offset:3px; }

@@ -71,14 +71,18 @@ test('all document values are escaped in inputs, source panels and history',asyn
  const h=await view({payload});try{assert.equal(h.d.querySelector('#importWorkspace img'),null);assert.equal(h.d.querySelector('[data-field="description"]').value,payload.plan.products[0].description);assert.equal(h.d.getElementById('importFilename').textContent,payload.filename);}finally{h.close();}
  const history=await view({history:true,payload});try{assert.equal(history.d.querySelector('#importHistoryRows img'),null);assert.match(history.d.getElementById('importHistoryRows').textContent,/<img src=x/);}finally{history.close();}
 });
-test('review sections disclose one group at a time and workflow Back retains saved values',async()=>{
+test('review tabs select one group at a time and workflow Back retains saved values',async()=>{
  const h=await view();try{
   assert.equal(h.d.querySelector('#sfiImports').dataset.step,'review');
-  const product=h.d.getElementById('importSection-products');product.open=true;await tick(10);
-  const reports=h.d.getElementById('importSection-tests');reports.open=true;await tick(10);
-  assert.equal(product.open,false);assert.equal(reports.open,true);
+  const product=h.d.getElementById('importSection-products');h.d.getElementById('importTab-products').click();await tick(10);
+  const reports=h.d.getElementById('importSection-tests');h.d.getElementById('importTab-tests').click();await tick(10);
+  assert.equal(product.hidden,true);assert.equal(reports.hidden,false);assert.equal(h.d.querySelectorAll('details').length,0);
   h.d.getElementById('importBack').click();await tick(20);
   assert.equal(h.d.querySelector('#sfiImports').dataset.step,'upload');
+  assert.equal(h.w.location.hash,'#upload');
+  h.d.getElementById('importContinue').click();await tick(20);
+  assert.equal(h.w.location.hash,'#review','The current review step must survive a reload');
+  h.d.getElementById('importBack').click();await tick(20);
   assert.equal(h.d.getElementById('importReviewSections').hidden,true);
   assert.equal(h.d.getElementById('importUploadPanel').hidden,false);
   for(const node of h.d.querySelectorAll('#importReview input[id],#importReview textarea[id]'))assert.ok(h.d.querySelector(`label[for="${node.id}"]`));
@@ -124,7 +128,7 @@ test('unresolved validation blocks the confirmation stage and opens the issues s
   h.d.getElementById('importContinue').click();await tick(20);
   h.d.getElementById('importContinue').click();await tick(20);
   assert.equal(h.d.querySelector('#sfiImports').dataset.step,'resolve');
-  assert.equal(h.d.getElementById('importIssues').open,true);
+  assert.equal(h.d.getElementById('importIssues').hidden,false);
   assert.match(h.d.getElementById('importMessage').textContent,/Resolve the highlighted/);
   assert.equal(h.d.getElementById('importConfirm').hidden,true);
   assert.equal(h.requests.some(r=>r.url.endsWith('/confirm')),false);

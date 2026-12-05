@@ -32,11 +32,16 @@ sfi_document_imports: true
           <dl id="importSummary" class="sfi-import-summary"></dl>
           <p id="importExtractReady" data-access-text="Document ready for review.">Document ready for review.</p>
           <div id="importReviewSections" hidden>
-            <details id="importIssues" class="sfi-import-section" hidden><summary data-access-text="Validation issues">Validation issues</summary><div id="importValidation" class="sfi-import-validation" aria-live="polite"></div></details>
-            <details id="importIdentity" class="sfi-import-section" name="import-record-section"><summary data-access-text="Manufacturer information">Manufacturer information</summary><div id="importIdentityFields"></div></details>
-            <details id="importSection-products" class="sfi-import-section" name="import-record-section"><summary data-access-text="Products">Products</summary><div id="importPanel-products" class="sfi-import-panel"></div></details>
-            <details id="importSection-tests" class="sfi-import-section" name="import-record-section"><summary data-access-text="Test reports">Test reports</summary><div id="importPanel-tests" class="sfi-import-panel"></div></details>
-            <details id="importSection-associations" class="sfi-import-section" name="import-record-section"><summary data-access-text="Report associations">Report associations</summary><div id="importPanel-associations" class="sfi-import-panel"></div></details>
+            <section id="importIssues" class="sfi-import-section" hidden aria-label="Validation issues"><h3 data-access-text="Validation issues">Validation issues</h3><div id="importValidation" class="sfi-import-validation" aria-live="polite"></div></section>
+            <div id="importRecordTabs" role="tablist" class="sfi-import-tabs" aria-label="Review records" data-access-aria="Review records">
+            <button type="button" id="importTab-identity" role="tab" data-review-group="identity" aria-controls="importIdentity" aria-selected="false" tabindex="-1" data-access-text="Manufacturer information">Manufacturer information</button>
+            <button type="button" id="importTab-products" role="tab" data-review-group="products" aria-controls="importSection-products" aria-selected="true" data-access-text="Products">Products</button>
+            <button type="button" id="importTab-tests" role="tab" data-review-group="tests" aria-controls="importSection-tests" aria-selected="false" tabindex="-1" data-access-text="Test reports">Test reports</button>
+            <button type="button" id="importTab-associations" role="tab" data-review-group="associations" aria-controls="importSection-associations" aria-selected="false" tabindex="-1" data-access-text="Report associations">Report associations</button></div>
+            <section id="importIdentity" class="sfi-import-section" role="tabpanel" aria-labelledby="importTab-identity" hidden><div id="importIdentityFields"></div></section>
+            <section id="importSection-products" class="sfi-import-section" role="tabpanel" aria-labelledby="importTab-products"><div id="importPanel-products" class="sfi-import-panel"></div></section>
+            <section id="importSection-tests" class="sfi-import-section" role="tabpanel" aria-labelledby="importTab-tests" hidden><div id="importPanel-tests" class="sfi-import-panel"></div></section>
+            <section id="importSection-associations" class="sfi-import-section" role="tabpanel" aria-labelledby="importTab-associations" hidden><div id="importPanel-associations" class="sfi-import-panel"></div></section>
             <button id="importInspectSource" type="button" class="sfi-btn sfi-btn-outline" data-view-source="all" data-access-text="View source document">View source document</button>
           </div>
           <div class="sfi-import-confirm-flags" id="importAcknowledgements" hidden></div>
@@ -46,7 +51,7 @@ sfi_document_imports: true
             <button id="importSave" type="button" class="sfi-btn sfi-btn-secondary" data-access-text="Save progress">Save progress</button>
             <button id="importCompare" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Refresh comparisons">Refresh comparisons</button>
             <button id="importConfirm" type="button" class="sfi-btn sfi-btn-primary" data-access-text="Confirm import">Confirm import</button>
-            <details id="importMoreActions"><summary data-access-text="Import options">Import options</summary><div class="sfi-import-context-actions"><button id="importDiscard" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Discard">Discard</button><button id="importCancel" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Cancel import">Cancel import</button></div></details>
+            <div id="importMoreActions"><div class="sfi-import-context-actions"><button id="importDiscard" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Discard">Discard</button><button id="importCancel" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Cancel import">Cancel import</button></div></div>
           </div>
           <footer class="sfi-import-actions"><button id="importBack" type="button" class="sfi-btn sfi-btn-outline" data-access-text="Back">Back</button><button id="importContinue" type="button" class="sfi-btn sfi-btn-primary" data-access-text="Review records">Review records</button></footer>
         </div>

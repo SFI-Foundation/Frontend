@@ -22,7 +22,7 @@ dialog.sfi-management::backdrop {background:rgb(0 0 0 / .55)}
 .sfi-management [role=alert] {padding:8px 0;color:var(--sfi-text);white-space:pre-wrap}
 .sfi-management :focus-visible {outline:3px solid var(--sfi-blue);outline-offset:3px}
 .sfi-management .sfi-management-impact {border-left:3px solid var(--sfi-blue);padding:10px 14px;margin:12px 0;background:var(--sfi-surface2)}
-.sfi-management details {border-bottom:1px solid var(--sfi-border);padding:10px 0}.sfi-management summary {cursor:pointer;min-height:44px}
+.sfi-management #auditResults > div {display:block;border-bottom:1px solid var(--sfi-border);padding:8px 0}
 .sfi-management pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8125rem;max-width:100%;margin:0}
 .sfi-management table {width:100%;border-collapse:collapse;font-size:.8125rem}.sfi-management th,.sfi-management td {text-align:left;vertical-align:top;border-bottom:1px solid var(--sfi-border);padding:8px;overflow-wrap:anywhere}
 .sfi-management .sfi-management-table {overflow-x:auto;max-width:100%}

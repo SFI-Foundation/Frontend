@@ -161,11 +161,11 @@ test('settings controls save, settings search filters categories, guest account 
     labels.forEach(control=>assert.ok(doc.querySelector(`label[for="${control.id}"]`)));
   } finally { h.dom.window.close(); }
 });
-test('Settings offers thirteen racing themes and independent appearance modes with global language',async()=>{
+test('Settings offers 41 compact team themes and independent appearance modes with global language',async()=>{
  const h=setup({page:true});try{h.engine();h.locale();h.load('assets/js/sfi/settings.js');await new Promise(r=>setImmediate(r));const d=h.w.document;
- assert.equal(d.querySelectorAll('[data-racing-theme]').length,13);assert.equal(d.querySelectorAll('[data-appearance]').length,3);assert.equal(d.querySelectorAll('[data-theme-name]').length,0);
- d.querySelector('[data-racing-theme="wec"]').click();d.querySelector('[data-appearance="dark"]').click();assert.equal(h.prefs.get().racingTheme,'wec');assert.equal(h.prefs.get().appearance,'dark');assert.equal(d.documentElement.dataset.sfiColorMode,'dark');
- const language=d.getElementById('pref-language');language.value='es';language.dispatchEvent(new h.w.Event('change'));assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es');assert.equal(d.querySelector('[data-i18n="Racing Themes"]').textContent,'Temas de automovilismo');
+ assert.equal(d.querySelectorAll('[data-racing-theme]').length,41);assert.equal(d.querySelectorAll('[data-appearance]').length,3);assert.equal(d.querySelectorAll('[data-theme-name]').length,0);
+ d.querySelector('[data-racing-theme="endurance-cadillac"]').click();d.querySelector('[data-appearance="dark"]').click();assert.equal(h.prefs.get().racingTheme,'endurance-cadillac');assert.equal(h.prefs.get().appearance,'dark');assert.equal(d.documentElement.dataset.sfiColorMode,'dark');
+ const language=d.getElementById('pref-language');language.value='es';language.dispatchEvent(new h.w.Event('change'));assert.equal(JSON.parse(h.w.localStorage.getItem('sitePreferences')).language,'es');assert.equal(d.querySelector('[data-i18n="Racing Team Themes"]').textContent,'Temas de equipos de competición');
  d.getElementById('resetAppearance').click();assert.equal(h.prefs.get().racingTheme,'sfi-classic');assert.equal(h.prefs.get().appearance,'system');assert.equal(h.prefs.get().language,undefined);
  }finally{h.dom.window.close();}
 });

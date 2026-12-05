@@ -1,0 +1,114 @@
+---
+layout: sfi
+title: Account interests
+permalink: /sfi-account-interests/
+---
+<div class="sfi-account-layout">
+{% include sfi/account-navigation.html %}
+<section class="sfi-profile"><div class="sfi-profile-card">
+<h1 data-i18n="Account interests">Account interests</h1>
+<p id="profileStatus" role="status" aria-live="polite" data-i18n="Loading your profile…">Loading your profile…</p>
+<p id="profileSignIn" hidden><a href="{{ '/login/' | relative_url }}" data-i18n="Sign in to view your profile">Sign in to view your profile</a></p>
+<button id="profileRetry" type="button" data-i18n="Try again" hidden>Try again</button>
+<div id="profileContent" hidden><div class="sfi-compact-tabs" role="tablist" aria-label="Account interests" data-i18n-label="Account interests"><button type="button" role="tab" id="interestTab-motorsport" data-interest-tab="motorsport" aria-controls="onboardingQuiz" aria-selected="true" data-i18n="Motorsport interests">Motorsport interests</button><button type="button" role="tab" id="interestTab-community" data-interest-tab="community" aria-controls="interestQuiz" aria-selected="false" tabindex="-1" data-i18n="Community interests">Community interests</button></div>
+<section id="onboardingQuiz" role="tabpanel" aria-labelledby="interestTab-motorsport">        <h2 id="preferencesHeading" tabindex="-1" data-i18n="Motorsport interests">Motorsport interests</h2>
+
+        <p class="sfi-pref-hint" data-i18n="Choose any questions below. You can save even if every answer is blank.">Choose any questions below. You can save even if every answer is blank.</p>
+        <form id="preferencesForm" novalidate>
+<fieldset id="pref-involvement" aria-describedby="hint-involvement error-involvement"><legend data-i18n="1. What best describes your involvement with motorsports?">1. What best describes your involvement with motorsports?</legend><p id="hint-involvement" class="sfi-pref-hint" data-i18n="Select all that apply. These are self-reported interests and do not grant account permissions.">Select all that apply. These are self-reported interests and do not grant account permissions.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="checkbox" name="involvement" value="manufacturer"><span data-i18n="Manufacturer / Equipment Supplier">Manufacturer / Equipment Supplier</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="driver"><span data-i18n="Driver / Racer">Driver / Racer</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="race_team"><span data-i18n="Race Team / Team Owner">Race Team / Team Owner</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="sanctioning_body"><span data-i18n="Sanctioning Body / Racing Organization">Sanctioning Body / Racing Organization</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="technical_inspector"><span data-i18n="Technical Inspector / Scrutineer">Technical Inspector / Scrutineer</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="distributor"><span data-i18n="Distributor / Retailer">Distributor / Retailer</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="event_organizer"><span data-i18n="Racing Event Organizer">Racing Event Organizer</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="engineer"><span data-i18n="Engineer / Safety Professional">Engineer / Safety Professional</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="sfi_staff"><span data-i18n="SFI Foundation Staff">SFI Foundation Staff</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="enthusiast"><span data-i18n="Motorsport Enthusiast / General Public">Motorsport Enthusiast / General Public</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="other"><span data-i18n="Other">Other</span></label>
+<label class="sfi-choice"><input type="checkbox" name="involvement" value="prefer_not_to_answer"><span data-i18n="Prefer not to answer">Prefer not to answer</span></label></div><p id="error-involvement" class="sfi-pref-error"></p></fieldset>
+<fieldset id="pref-visit_reasons" aria-describedby="hint-visit_reasons error-visit_reasons"><legend data-i18n="2. What brings you to SFI Foundation?">2. What brings you to SFI Foundation?</legend><p id="hint-visit_reasons" class="sfi-pref-hint" data-i18n="Select all that apply.">Select all that apply.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="find_specification"><span data-i18n="Find an SFI Specification">Find an SFI Specification</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="technical_specifications"><span data-i18n="View or Download Technical Specifications">View or Download Technical Specifications</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="safety_equipment"><span data-i18n="Research SFI-Certified Safety Equipment">Research SFI-Certified Safety Equipment</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="find_manufacturer"><span data-i18n="Find an SFI-Participating Manufacturer">Find an SFI-Participating Manufacturer</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="certification_requirements"><span data-i18n="Understand SFI Certification Requirements">Understand SFI Certification Requirements</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="safety_standards"><span data-i18n="Learn About Safety Standards">Learn About Safety Standards</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="manufacturer_participation"><span data-i18n="Explore Manufacturer Participation">Explore Manufacturer Participation</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="sanctioning_resources"><span data-i18n="Access Sanctioning Body Resources">Access Sanctioning Body Resources</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="product_compliance"><span data-i18n="Research Product Compliance">Research Product Compliance</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="safety_updates"><span data-i18n="Stay Updated on Motorsports Safety">Stay Updated on Motorsports Safety</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="education"><span data-i18n="General Research / Education">General Research / Education</span></label>
+<label class="sfi-choice"><input type="checkbox" name="visit_reasons" value="other"><span data-i18n="Other">Other</span></label></div><p id="error-visit_reasons" class="sfi-pref-error"></p></fieldset>
+<fieldset id="pref-disciplines" aria-describedby="hint-disciplines error-disciplines"><legend data-i18n="3. Which motorsport disciplines are you involved in?">3. Which motorsport disciplines are you involved in?</legend><p id="hint-disciplines" class="sfi-pref-hint" data-i18n="These describe your interests, not official SFI program categories.">These describe your interests, not official SFI program categories.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="checkbox" name="disciplines" value="drag_racing"><span data-i18n="Drag Racing">Drag Racing</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="oval_racing"><span data-i18n="Circle Track / Oval Racing">Circle Track / Oval Racing</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="road_racing"><span data-i18n="Road Racing">Road Racing</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="off_road"><span data-i18n="Off-Road Racing">Off-Road Racing</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="karting"><span data-i18n="Karting">Karting</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="motorcycle"><span data-i18n="Motorcycle Racing">Motorcycle Racing</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="other"><span data-i18n="Other Motorsports">Other Motorsports</span></label>
+<label class="sfi-choice"><input type="checkbox" name="disciplines" value="not_applicable"><span data-i18n="Not Applicable">Not Applicable</span></label></div><p id="error-disciplines" class="sfi-pref-error"></p></fieldset>
+<fieldset><legend data-i18n="4. Are you affiliated with an organization?">4. Are you affiliated with an organization?</legend><p class="sfi-pref-hint" data-i18n="Optional, self-reported details. This does not link your account to an official SFI record or grant organization access.">Optional, self-reported details. This does not link your account to an official SFI record or grant organization access.</p><label for="pref-organization_name" data-i18n="Organization / Company Name">Organization / Company Name</label><input id="pref-organization_name" data-no-translate name="organization_name" type="text" maxlength="200" autocomplete="organization" aria-describedby="error-organization_name"><p id="error-organization_name" class="sfi-pref-error"></p><label for="pref-organization_website" data-i18n="Organization Website">Organization Website</label><input id="pref-organization_website" data-no-translate name="organization_website" type="url" maxlength="500" autocomplete="url" aria-describedby="error-organization_website"><p id="error-organization_website" class="sfi-pref-error"></p><label for="pref-job_title" data-i18n="Job Title / Position">Job Title / Position</label><input id="pref-job_title" data-no-translate name="job_title" type="text" maxlength="120" autocomplete="organization-title" aria-describedby="error-job_title"><p id="error-job_title" class="sfi-pref-error"></p></fieldset>
+<fieldset id="pref-resources" aria-describedby="hint-resources error-resources"><legend data-i18n="5. Which SFI resources interest you?">5. Which SFI resources interest you?</legend><p id="hint-resources" class="sfi-pref-hint" data-i18n="Tell us what interests you. Some resources may not be available online.">Tell us what interests you. Some resources may not be available online.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="checkbox" name="resources" value="specification_search"><span data-i18n="Specification Search">Specification Search</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="specification_documents"><span data-i18n="Specification PDF Documents">Specification PDF Documents</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="manufacturer_directory"><span data-i18n="Manufacturer Directory">Manufacturer Directory</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="safety_equipment"><span data-i18n="Safety Equipment Information">Safety Equipment Information</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="technical_updates"><span data-i18n="Technical Bulletins / Updates">Technical Bulletins / Updates</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="certification_compliance"><span data-i18n="Certification and Compliance Information">Certification and Compliance Information</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="education"><span data-i18n="Educational Resources">Educational Resources</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="safety_news"><span data-i18n="Motorsport Safety News">Motorsport Safety News</span></label>
+<label class="sfi-choice"><input type="checkbox" name="resources" value="events"><span data-i18n="Events and Industry Information">Events and Industry Information</span></label></div><p id="error-resources" class="sfi-pref-error"></p></fieldset>
+<fieldset id="pref-primary_goal" aria-describedby="hint-primary_goal error-primary_goal"><legend data-i18n="6. What is your primary goal?">6. What is your primary goal?</legend><p id="hint-primary_goal" class="sfi-pref-hint" data-i18n="Choose one, or leave this unanswered.">Choose one, or leave this unanswered.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="radio" name="primary_goal" value="find_specification"><span data-i18n="Find a Specific SFI Specification">Find a Specific SFI Specification</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="research_equipment"><span data-i18n="Research Safety Equipment">Research Safety Equipment</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="certification_requirements"><span data-i18n="Understand Certification Requirements">Understand Certification Requirements</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="manufacturer_information"><span data-i18n="Find Manufacturer Information">Find Manufacturer Information</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="technical_resources"><span data-i18n="Access Technical Resources">Access Technical Resources</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="about_sfi"><span data-i18n="Learn More About SFI Foundation">Learn More About SFI Foundation</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value="exploring"><span data-i18n="Just Exploring">Just Exploring</span></label>
+<label class="sfi-choice"><input type="radio" name="primary_goal" value=""><span data-i18n="Prefer not to answer">Prefer not to answer</span></label></div><p id="error-primary_goal" class="sfi-pref-error"></p></fieldset>
+<fieldset id="pref-update_interests" aria-describedby="hint-update_interests error-update_interests"><legend data-i18n="7. Would you like to receive updates?">7. Would you like to receive updates?</legend><p id="hint-update_interests" class="sfi-pref-hint" data-i18n="Interest preferences only. These answers do not subscribe you to email or give marketing consent.">Interest preferences only. These answers do not subscribe you to email or give marketing consent.</p><div class="sfi-choice-grid"><label class="sfi-choice"><input type="checkbox" name="update_interests" value="specification_updates"><span data-i18n="New or Updated SFI Specifications">New or Updated SFI Specifications</span></label>
+<label class="sfi-choice"><input type="checkbox" name="update_interests" value="technical_announcements"><span data-i18n="Technical and Safety Announcements">Technical and Safety Announcements</span></label>
+<label class="sfi-choice"><input type="checkbox" name="update_interests" value="manufacturer_program"><span data-i18n="Manufacturer Program Information">Manufacturer Program Information</span></label>
+<label class="sfi-choice"><input type="checkbox" name="update_interests" value="safety_education"><span data-i18n="Motorsport Safety Education">Motorsport Safety Education</span></label>
+<label class="sfi-choice"><input type="checkbox" name="update_interests" value="foundation_news"><span data-i18n="SFI Foundation News">SFI Foundation News</span></label>
+<label class="sfi-choice"><input type="checkbox" name="update_interests" value="volunteering_events"><span data-i18n="Volunteering and Event Opportunities">Volunteering and Event Opportunities</span></label></div><p id="error-update_interests" class="sfi-pref-error"></p></fieldset><fieldset><legend data-i18n="8. Is there anything else you&#x27;d like SFI to know?">8. Is there anything else you'd like SFI to know?</legend>
+<label for="pref-additional_notes" data-i18n="Additional information (optional)">Additional information (optional)</label><p id="notesHint" class="sfi-pref-hint" data-i18n="Up to 500 characters. Please do not include sensitive personal information.">Up to 500 characters. Please do not include sensitive personal information.</p>
+<textarea id="pref-additional_notes" data-no-translate name="additional_notes" rows="4" maxlength="500" aria-describedby="notesHint error-additional_notes"></textarea><p id="error-additional_notes" class="sfi-pref-error"></p></fieldset>
+<p id="preferencesStatus" role="status" aria-live="polite" tabindex="-1"></p>
+<div class="sfi-pref-actions"><button id="preferencesSave" type="submit" data-i18n="Save Preferences">Save Preferences</button><button id="preferencesSkip" type="button" class="sfi-pref-secondary" data-i18n="Skip for Now">Skip for Now</button></div>
+</form></section>
+<section id="interestQuiz" role="tabpanel" aria-labelledby="interestTab-community" hidden>        <h2 data-i18n="Community interests">Community interests</h2>
+        <p data-i18n="Every question is optional. You can return here to change or clear your answers. Please do not include private or sensitive information.">Every question is optional. You can return here to change or clear your answers. Please do not include private or sensitive information.</p>
+        <form id="interestForm">
+          <fieldset>
+            <legend data-i18n="1. What nonprofit causes interest you?">1. What nonprofit causes interest you?</legend>
+            <label><input type="checkbox" name="causes" value="Motorsports safety"> <span data-i18n="Motorsports safety">Motorsports safety</span></label>
+            <label><input type="checkbox" name="causes" value="Youth education"> <span data-i18n="Youth education">Youth education</span></label>
+            <label><input type="checkbox" name="causes" value="Community support"> <span data-i18n="Community support">Community support</span></label>
+            <label><input type="checkbox" name="causes" value="Accessibility"> <span data-i18n="Accessibility">Accessibility</span></label>
+            <label><input type="checkbox" name="causes" value="Environment"> <span data-i18n="Environment">Environment</span></label>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="2. How would you like to participate?">2. How would you like to participate?</legend>
+            <label><input type="checkbox" name="participation" value="Volunteer"> <span data-i18n="Volunteer">Volunteer</span></label>
+            <label><input type="checkbox" name="participation" value="Donate"> <span data-i18n="Donate">Donate</span></label>
+            <label><input type="checkbox" name="participation" value="Attend events"> <span data-i18n="Attend events">Attend events</span></label>
+            <label><input type="checkbox" name="participation" value="Share expertise"> <span data-i18n="Share expertise">Share expertise</span></label>
+            <label><input type="checkbox" name="participation" value="Stay informed"> <span data-i18n="Stay informed">Stay informed</span></label>
+          </fieldset>
+          <label for="interestSkills" data-i18n="3. What relevant skills or experience would you like to share?">3. What relevant skills or experience would you like to share?</label>
+          <textarea id="interestSkills" rows="3" maxlength="500" placeholder="Optional, up to 500 characters"></textarea>
+          <label for="interestVolunteering" data-i18n="4. Would you like volunteering opportunities?">4. Would you like volunteering opportunities?</label>
+          <select id="interestVolunteering">
+            <option value="" data-i18n="Prefer not to answer">Prefer not to answer</option><option value="yes" data-i18n="Yes">Yes</option><option value="no" data-i18n="No">No</option>
+          </select>
+          <label for="interestAvailability" data-i18n="How often might you be available? (optional)">How often might you be available? (optional)</label>
+          <select id="interestAvailability">
+            <option value="" data-i18n="Prefer not to answer">Prefer not to answer</option><option value="Occasionally" data-i18n="Occasionally">Occasionally</option><option value="Monthly" data-i18n="Monthly">Monthly</option><option value="Weekly" data-i18n="Weekly">Weekly</option>
+          </select>
+          <p id="interestStatus" role="status" aria-live="polite"></p>
+          <button id="interestSave" type="submit" data-i18n="Save answers">Save answers</button>
+          <button id="interestClear" type="button" data-i18n="Clear saved answers">Clear saved answers</button>
+        </form>
+</section></div>
+</div></section></div>
+<script type="module" src="{{ '/assets/js/sfi/profile.js' | relative_url }}"></script>

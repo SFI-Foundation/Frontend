@@ -65,12 +65,12 @@
       <p class="sfi__result-categories">${(item.categories || [item.category]).map((c) => `<span class="sfi__badge info">${iconHtml(c)}${escape(c)}</span>`).join(" ")}</p>
       <div class="sfi__document-action"><span class="sfi__document-status ${url ? "verified" : ""}"${preferences.pdfIndicators === false ? " hidden" : ""}>PDF status: <strong>${escape(status)}</strong></span>
       ${url ? `<button type="button" class="sfi__pdf-open" data-spec-pdf="${escape(item.id)}" data-spec-title="SFI ${escape(item.spec_number)} — ${escape(item.product_name)}" data-spec-url="${escape(url)}">View specification (PDF)</button>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
-      <details${preferences.showMetadata === false ? " hidden" : ""}><summary>Revision &amp; recertification details</summary>
+      <div${preferences.showMetadata === false ? " hidden" : ""}><button type="button" class="sfi-btn sfi-btn-outline" aria-haspopup="dialog" data-sfi-dialog-open>Revision &amp; recertification details</button><dialog class="sfi-context-dialog"><header><h2>Revision &amp; recertification details</h2><button type="button" class="sfi-btn sfi-btn-outline" data-sfi-dialog-close><span data-i18n="Close">Close</span></button></header><div class="sfi-context-body">
         <p><span data-i18n="Current revision">Current revision</span>: ${escape(item.revision_date || "Not verified")}</p>
         ${item.description && item.description !== item.product_name ? `<p data-no-translate>${escape(item.description)}</p>` : ""}
         ${rules ? `<ul data-no-translate>${rules}</ul><p>Manufacturer retesting is a separate requirement. Confirm product-specific rules with the manufacturer.</p>` : "<p>Recertification information not provided.</p>"}
         ${(item.warnings || []).length ? "<p>Source review pending. Consult the official specification before use.</p>" : ""}
-      </details>
+      </div></dialog></div>
       </div></article>`;
   }
   function mount({
@@ -117,9 +117,9 @@
     });
     root.addEventListener?.('sfi-language', () => {
       if (el('sfiSelectedCategory')) el('sfiSelectedCategory').textContent = category === 'all' ? t('All categories') : category;
-      const all = el('sfiFilters').querySelector('[data-category="all"]');
+      const all = el('sfiFilters').querySelector('option[value="all"]');
       if (all) all.textContent = t('All');
-      el('catGrid').querySelectorAll('[data-count]').forEach(meta => { meta.textContent = t('{{count}} specifications', { count: number(Number(meta.dataset.count)) }); });
+
       if (hasResults && el('sfiResults').getAttribute('aria-busy') !== 'true') render();
     });
     function setCategory(next) {
@@ -130,11 +130,7 @@
         el("sfiSelectedCategory").textContent =
           next === "all" ? t("All categories") : next;
       page = 1;
-      for (const b of el("sfiFilters").querySelectorAll("button")) {
-        const active = b.dataset.category === category;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-pressed", String(active));
-      }
+      const selector=el('sfiCategorySelect');if(selector)selector.value=category;
       return load();
     }
     async function json(path) {
@@ -157,39 +153,9 @@
           load();
         }
         el("sfiFilters").replaceChildren();
-        for (const c of ["all", ...cats]) {
-          const button = doc.createElement("button");
-          button.type = "button";
-          button.className = "sfi__chip";
-          button.dataset.category = c;
-          button.textContent = c === "all" ? t("All") : c;
-          const chipIcon = c === "all" ? null : iconNode(c);
-          if (chipIcon) button.prepend(chipIcon);
-          button.setAttribute("aria-pressed", String(c === category));
-          button.classList.toggle("active", c === category);
-          el("sfiFilters").append(button);
-        }
-        el("catGrid").replaceChildren();
-        for (const [cat, count] of Object.entries(stats.by_category || {})) {
-          const b = doc.createElement("button");
-          b.type = "button";
-          b.className = "sfi__category";
-          const name = doc.createElement("span");
-          name.className = "sfi__category-name";
-          name.textContent = cat;
-          const meta = doc.createElement("span");
-          meta.className = "sfi__category-count";
-          meta.dataset.count = count;
-          meta.textContent = t("{{count}} specifications", { count: number(count) });
-          const icon = iconNode(cat);
-          if (icon) b.append(icon);
-          b.append(name, meta);
-          b.addEventListener("click", () => {
-            setCategory(cat);
-            el("sfiSearch").focus();
-          });
-          el("catGrid").append(b);
-        }
+        const selector=doc.createElement('select');selector.id='sfiCategorySelect';selector.className='sfi__field';
+        for(const categoryName of ['all',...cats]){const option=doc.createElement('option');option.value=categoryName;option.textContent=categoryName==='all'?t('All categories'):categoryName+' ('+number(stats.by_category?.[categoryName]||0)+')';selector.append(option);}
+        selector.value=category;el('sfiFilters').append(selector);
       } catch {
         /* Search request presents the actionable error. */
       }
@@ -277,10 +243,7 @@
       el("sfiSearch").focus();
       setCategory("all");
     });
-    el("sfiFilters").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-category]");
-      if (b) setCategory(b.dataset.category);
-    });
+    el("sfiFilters").addEventListener("change",event=>{if(event.target.id==='sfiCategorySelect')setCategory(event.target.value);});
     el("sfiRetry").addEventListener("click", () => {
       filters();
       load();
@@ -310,11 +273,6 @@
     // A GET form on the homepage delegates to this canonical search implementation.
     const query = new URLSearchParams(root.location?.search || "").get("q");
     if (query !== null) el("sfiSearch").value = query.slice(0, 200);
-    if (
-      el("sfiCategoryPanel") &&
-      root.matchMedia?.("(max-width: 600px)").matches
-    )
-      el("sfiCategoryPanel").open = false;
     if (el("sfiSelectedCategory"))
       el("sfiSelectedCategory").textContent =
         category === "all" ? t("All categories") : category;
