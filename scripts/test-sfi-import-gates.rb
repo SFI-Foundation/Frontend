@@ -71,3 +71,12 @@ ENV['JEKYLL_ENV'] = 'development'
 management = site.call(management_config); gate.generate(management)
 raise 'Record management assets missing' unless management.pages.length == 7 && management.static_files.length == 11
 puts 'PASS: record management requires private account/import flags and is never published in production'
+
+ENV['JEKYLL_ENV'] = 'development'
+[nil, 'true', 1].each { |value| reject.call(management_config.merge('sfi_expiration_reminders' => value)) }
+reject.call(config.merge('sfi_expiration_reminders' => true))
+ENV['JEKYLL_ENV'] = 'production'; reject.call(management_config.merge('sfi_expiration_reminders' => true))
+ENV['JEKYLL_ENV'] = 'development'
+reminders = site.call(management_config.merge('sfi_expiration_reminders' => true)); gate.generate(reminders)
+raise 'Expiration assets missing' unless reminders.pages.length == 8 && reminders.static_files.length == 14
+puts 'PASS: expiration planning is strictly private, dependent on record management and excluded from production'

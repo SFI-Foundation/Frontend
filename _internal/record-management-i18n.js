@@ -1,6 +1,6 @@
 /* Local UI labels only. Confidential values are never sent to a translation service. */
 (() => {
-  const es={
+  const es={'calendar months before':'meses naturales antes','days before':'días antes','Expiration date':'Fecha de vencimiento',
     'Manufacturer retesting reminder':'Recordatorio de repetición de pruebas del fabricante', 'staff confirmed':'confirmado por personal', 'as stated':'según la fuente',
     "Record details":"Detalles del registro",
     "Product information":"Información del producto",

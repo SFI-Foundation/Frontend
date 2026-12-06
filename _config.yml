@@ -38,6 +38,7 @@ sfi_private_manufacturers: false
 sfi_document_imports: false
 sfi_manufacturer_accounts: false
 sfi_record_management: false
+sfi_expiration_reminders: false
 
 
 # Exclude private sources, automated fixtures and development tools from publication.

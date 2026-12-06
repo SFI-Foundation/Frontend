@@ -28,6 +28,11 @@
     <script src="{{ '/assets/js/sfi/preference-sync.js' | relative_url }}" defer></script>
     <script src="{{ '/assets/js/sfi/shortcuts.js' | relative_url }}" defer></script>
     <link rel="stylesheet" href="{{ '/assets/css/sfi.css' | relative_url }}">
+    {% if jekyll.environment == 'development' and site.sfi_expiration_reminders == true and page.sfi_expiration == true %}
+    <link rel="stylesheet" href="{{ '/_internal/expiration-management.css' | relative_url }}">
+    <script src="{{ '/_internal/expiration-i18n.js' | relative_url }}" defer></script>
+    <script src="{{ '/_internal/expiration-management.js' | relative_url }}" defer></script>
+    {% endif %}
     {% if page.sfi_document_imports %}<link rel="stylesheet" href="{{ '/_internal/manufacturer-imports.css' | relative_url }}">{% endif %}
     {% if jekyll.environment == 'development' and site.sfi_manufacturer_accounts == true %}
     <link rel="stylesheet" href="{{ '/_internal/manufacturer-access.css' | relative_url }}">
