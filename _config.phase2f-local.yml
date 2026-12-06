@@ -1,0 +1,9 @@
+# Readiness review only. Private data and account configuration remain outside Git.
+sfi_private_manufacturers: true
+sfi_document_imports: true
+sfi_manufacturer_accounts: true
+sfi_record_management: true
+sfi_expiration_reminders: true
+sfi_api_base: "http://localhost:8605"
+# Avoid continuously rescanning this large checkout while retaining WSL polling.
+sfi_preview_polling_interval: 5
