@@ -80,8 +80,8 @@ try {
     await page.locator('#regUid').fill(`${fixture.uid}_new_${width}`);
     await page.locator('#regPass').fill(fixture.password);
     await page.locator('#regBtn').click();
-    await page.locator('#profileCard').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#profileUid').textContent(), `@${fixture.uid}_new_${width}`);
+    await page.waitForURL('**/sfi-account-interests/?onboarding=1');
+    assert.equal(await page.locator('#sfiProfileUid').textContent(), `${fixture.uid}_new_${width}`);
     await page.goto('http://localhost:4000/logout/');
     await page.waitForURL('http://localhost:4000/login/');
     await page.locator('#authForm').waitFor({ state: 'visible' });
@@ -90,7 +90,7 @@ try {
     await page.locator('#loginUid').fill(fixture.uid);
     await page.locator('#loginPass').fill(fixture.password);
     await page.locator('#loginBtn').click();
-    await page.locator('#profileCard').waitFor({ state: 'visible' });
+    await page.waitForURL('**/sfi-profile/');
     await capture('account');
     await page.goto('http://localhost:4000/sfi-profile/');
     await page.locator('#profileContent').waitFor({ state: 'visible' });
@@ -140,7 +140,7 @@ try {
     await page.locator('#loginUid').fill(fixture.admin_uid);
     await page.locator('#loginPass').fill(fixture.password);
     await page.locator('#loginBtn').click();
-    await page.locator('#profileCard').waitFor({ state: 'visible' });
+    await page.waitForURL('**/sfi-profile/');
     await page.goto('http://localhost:4000/sfi-profile/');
     await page.locator('#roleManagement').waitFor({ state: 'visible' });
     await page.locator('#roleManagement summary').click();

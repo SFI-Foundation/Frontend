@@ -167,7 +167,7 @@ try {
     await page.locator('.auth-msg.error').waitFor({state:'visible'});
     assert.deepEqual(await contrast(),[],'Dark-theme authentication error contrast');
     await page.locator('#loginUid').fill(fixture.uid); await page.locator('#loginPass').fill(fixture.password); await page.locator('#loginBtn').click();
-    await page.locator('#profileCard').waitFor({state:'visible'});
+    await page.waitForURL('**/sfi-profile/');
     await page.locator('#accountToggle').click();
     await page.locator('#accountMenu [href="/settings/"]').click();
     await page.locator('#settingsAccountDetails').waitFor({state:'visible'});
@@ -177,7 +177,7 @@ try {
     assert.equal((await api('/api/sfi/profile')).status,200,'Reset retains the authenticated session');
     await page.goto('http://localhost:4000/logout/'); await page.waitForURL('http://localhost:4000/login/');
     await page.locator('#loginUid').fill(fixture.admin_uid); await page.locator('#loginPass').fill(fixture.password); await page.locator('#loginBtn').click();
-    await page.locator('#profileCard').waitFor({state:'visible'});
+    await page.waitForURL('**/sfi-profile/');
     await page.locator('#accountToggle').click();
     await page.locator('#accountMenu [href="/settings/"]').click();
     await page.locator('#settingsAccountDetails').waitFor({state:'visible'});

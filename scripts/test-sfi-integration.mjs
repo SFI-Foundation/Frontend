@@ -105,15 +105,15 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         socketPath = fixture.socket;
         console.log(socketPath ? 'Integration transport: live HTTP over Unix socket' : 'Integration transport: actual Flask WSGI over pipes; socket binding prohibited');
         const loginHTML = readFileSync(`${site}/login/index.html`, 'utf8');
-        const loginDocument = documentFor(loginHTML);
+        let loginDocument = documentFor(loginHTML);
         const source = Array.from(loginHTML.matchAll(/<script type="module">([\s\S]*?)<\/script>/g), m => m[1]).find(text => text.includes('window.doLogin'));
         assert.ok(source, 'Rendered SFI login script must exist');
-        const login = execute(source, loginDocument, fetch);
+        let login = execute(source, loginDocument, fetch);
         await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Login screen not displayed');
         loginDocument.getElementById('loginUid').value = fixture.uid;
         loginDocument.getElementById('loginPass').value = fixture.password;
         login.window.doLogin();
-        await until(() => !loginDocument.getElementById('profileCard').classList.contains('sfi__hidden'), 'Real login failed');
+        await until(() => login.window.location.href.endsWith('/sfi-profile/'), 'Real login failed');
         let current = profile();
         await until(() => current.el('sfiProfileUid').textContent === fixture.uid, 'Profile did not retrieve authenticated identity');
         assert.equal(current.el('sfiProfileRole').textContent, 'Member');
@@ -142,10 +142,14 @@ test('rendered SFI login/profile/quiz/role UI → real Flask authentication → 
         login.window.doLogout();
         await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Logout failed');
         assert.equal((await fetch('http://localhost:8605/api/sfi/profile', { credentials: 'include' })).status, 401);
+        // The browser loads a fresh login document after leaving the profile.
+        loginDocument = documentFor(loginHTML);
+        login = execute(source, loginDocument, fetch);
+        await until(() => !loginDocument.getElementById('authForm').classList.contains('sfi__hidden'), 'Fresh login screen not displayed');
         loginDocument.getElementById('loginUid').value = fixture.admin_uid;
         loginDocument.getElementById('loginPass').value = fixture.password;
         login.window.doLogin();
-        await until(() => loginDocument.getElementById('profileUid').textContent === '@' + fixture.admin_uid, 'Admin login failed');
+        await until(() => login.window.location.href.endsWith('/sfi-profile/'), 'Admin login failed');
         current = profile();
         await until(() => current.el('sfiProfileUid').textContent === fixture.admin_uid, 'Admin profile failed');
         current=profile('sfi-account-roles');

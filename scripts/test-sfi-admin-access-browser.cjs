@@ -19,7 +19,7 @@ let stage = 'launch';
     await page.locator('#loginUid').fill(identity.uid);
     await page.locator('#loginPass').fill(identity.password);
     await page.locator('#loginBtn').click();
-    await page.locator('#profileCard:not(.sfi__hidden)').waitFor();
+    await page.waitForURL('**/sfi-profile/');
     stage = 'Admin Dashboard';
     await page.goto('http://localhost:4500/admin/');
     await page.locator('#admMain:not(.adm-hidden)').waitFor();

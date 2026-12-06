@@ -68,7 +68,7 @@
     try {
       await window.SFIAuth.signOut(); close();
       el('accountSignIn').focus();
-      if (document.querySelector('#profileContent, #settingsAccountDetails, #profileCard, #admMain')) {
+      if (document.querySelector('#profileContent, #settingsAccountDetails, #authForm, #admMain')) {
         window.location.assign(el('accountSignIn').href);
       }
     } catch {

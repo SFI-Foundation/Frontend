@@ -79,7 +79,7 @@ const QuizUI = (() => {
         ' Items stay on this device only and are not visible to administrators. '
       ));
       const a = document.createElement('a');
-      a.href = banner.dataset.loginUrl || '/login/';
+      a.href = window.SFIAuthNavigation?.loginURL() || banner.dataset.loginUrl || '/login/';
       a.textContent = 'Sign in';
       banner.appendChild(a);
       banner.appendChild(document.createTextNode(' to sync your gear.'));

@@ -45,7 +45,7 @@ function documentFor(html) {
         getElementById: id => nodes.get(id) || null,
         querySelectorAll: selector => {
             if (selector.startsWith('#interestForm ')) return [...inputs, nodes.get('interestSkills'), nodes.get('interestVolunteering'), nodes.get('interestAvailability')];
-            if(selector==='[data-interest-tab]')return [];
+            if(selector==='[data-interest-tab]' || selector.includes('data-sfi-return-to'))return [];
             const [, name] = selector.match(/name="([^"]+)"/);
             return inputs.filter(input => input.name === name && (!selector.endsWith(':checked') || input.checked));
         },
@@ -54,9 +54,9 @@ function documentFor(html) {
 
 function execute(source, document, fetch) {
     const events = [];
-    const window = { dispatchEvent: event => events.push(event), location: { assign() {} } };
-    vm.runInNewContext(source.replace(/^import .*;\s*$/gm, ''), {
-        document, fetch, window, pythonURI: 'http://localhost:8605', API_BASE: 'http://localhost:8605',
+    const window = { dispatchEvent: event => events.push(event), location: { href:'http://localhost:4000/login/', origin:'http://localhost:4000', pathname:'/login/', search:'', hash:'', replace(url) { this.href = url; }, assign(url) { this.href = url; } } };
+    vm.runInNewContext(read('assets/js/sfi/auth-navigation.js') + '\n' + source.replace(/^import .*;\s*$/gm, ''), {
+        document, fetch, window, URL, URLSearchParams, pythonURI: 'http://localhost:8605', API_BASE: 'http://localhost:8605',
         CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
         console,
         // This legacy harness covers the retained community quiz and account UI.
@@ -196,7 +196,8 @@ test('login requires a working authentication cookie and signup requires eight c
     h.document.getElementById('loginPass').value = 'test-only-password';
     h.window.doLogin();
     await settle();
-    assert.equal(h.document.getElementById('profileCard').classList.contains('sfi__hidden'), true);
+    assert.equal(h.document.getElementById('profileCard'), null);
+    assert.equal(h.window.location.href, 'http://localhost:4000/login/');
     assert.match(h.document.getElementById('msgBox').textContent, /allow cookies/);
     h.document.getElementById('regName').value = 'Member';
     h.document.getElementById('regUid').value = 'member';
@@ -205,7 +206,7 @@ test('login requires a working authentication cookie and signup requires eight c
     assert.match(h.document.getElementById('msgBox').textContent, /8 characters/);
 });
 
-test('signup reports failed automatic login; failed logout leaves profile visible', async () => {
+test('signup reports failed automatic login and failed sign-out preserves its error', async () => {
     const h = loginHarness((url, options) => {
         if (url.endsWith('/api/user')) return [200, user()];
         if (options.method === 'DELETE') return [500, {}];
@@ -215,8 +216,8 @@ test('signup reports failed automatic login; failed logout leaves profile visibl
     await settle();
     h.window.doLogout();
     await settle();
-    assert.equal(h.document.getElementById('profileCard').classList.contains('sfi__hidden'), false);
-    assert.match(h.document.getElementById('logoutMessage').textContent, /failed/);
+    assert.equal(h.window.location.href, '/sfi-profile/');
+    assert.match(h.document.getElementById('msgBox').textContent, /failed/);
     h.document.getElementById('regName').value = 'Member';
     h.document.getElementById('regUid').value = 'member';
     h.document.getElementById('regPass').value = 'test-only-password';

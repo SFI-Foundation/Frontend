@@ -19,7 +19,7 @@ const origin='http://localhost:4500';let stage='launch';
   assert.equal(await p.locator('.sfi-home-hero-actions').count(),0);assert.equal(await p.locator('.sfi-home-quick-links a').count(),0);
   assert.equal(await p.locator('.sfi-feature-card:visible').count(),5);assert.equal(await p.locator('#staffManufacturerCard').isVisible(),false);
   stage='guest importer denial';await p.goto(origin+'/sfi-import-records/');await p.locator('#importLogin:not([hidden])').waitFor();assert.equal(await p.locator('#importWorkspace').isVisible(),false);
-  stage='staff sign-in';await p.goto(origin+'/login/');await p.locator('#loginUid').fill(staff.uid);await p.locator('#loginPass').fill(staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
+  stage='staff sign-in';await p.goto(origin+'/login/');await p.locator('#loginUid').fill(staff.uid);await p.locator('#loginPass').fill(staff.password);await p.locator('#loginBtn').click();await p.waitForURL('**/sfi-profile/');
   stage='staff homepage card';await p.goto(origin+'/');await p.locator('#staffManufacturerCard:not([hidden])').waitFor();
   assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#staffManufacturerCard h3').textContent(),'Manufacturer Dashboard');
   const sizes=await p.locator('.sfi-feature-card:visible').evaluateAll(cards=>cards.map(card=>({width:card.getBoundingClientRect().width,height:card.getBoundingClientRect().height})));
