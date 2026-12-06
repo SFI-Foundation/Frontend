@@ -57,7 +57,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['start','restart','status','stop','refresh'])
     parser.add_argument('--workspace',type=Path,required=True)
-    parser.add_argument('--phase', choices=['phase2d','phase2e'], default='phase2d')
+    parser.add_argument('--phase', choices=['phase2d','phase2e','phase2f'], default='phase2d')
     args=parser.parse_args();root=args.workspace.resolve()
     frontend=root/('worktrees/'+args.phase+'/Frontend');backend=root/('worktrees/'+args.phase+'/Backend')
     private=root/('sfi-private-data/'+args.phase);private.mkdir(parents=True,exist_ok=True,mode=0o700);os.chmod(private,0o700)
@@ -73,12 +73,14 @@ def main():
             print('Selected source:',frontend,'and',backend,'\nConfig:',config,'\nPrivate database:',private/'manufacturer-preview.db')
             return
         if front:preview.owned_jekyll(front,frontend)
-        known_sources={root/('worktrees/'+phase+'/Backend'): root/('sfi-private-data/'+phase+'/backend-preview.json') for phase in ('phase2d','phase2e')}
+        known_sources={root/('worktrees/'+phase+'/Backend'): root/('sfi-private-data/'+phase+'/backend-preview.json') for phase in ('phase2d','phase2e','phase2f')}
         if back and not ((back['cwd'] in known_sources and any('manufacturer_local.py' in a for a in back['command'])) or (back['cwd']==root/'SFI-Backend' and 'main.py' in back['command'])):
             raise RuntimeError('Unrelated backend on 8605; nothing was stopped')
         front_command=[sys.executable,str(frontend/'scripts/sfi-local-preview.py'),'--source',str(frontend),'--host','127.0.0.1','--port','4500','--destination','/tmp/sfi-'+args.phase+'-site','--config',config,'--force-polling']
         if args.action=='stop':
-            subprocess.run([*front_command,'stop'],check=True);stop_backend(back,back['cwd'],root/'SFI-Backend',known_sources.get(back['cwd'],state));return
+            subprocess.run([*front_command,'stop'],check=True)
+            if back:stop_backend(back,back['cwd'],root/'SFI-Backend',known_sources.get(back['cwd'],state))
+            return
         if not (private/'manufacturer-preview.db').is_file() or not (private/'local-configuration.json').is_file():raise RuntimeError('Prepare private local database and configuration first')
         env=dict(os.environ,PYTHON_DOTENV_DISABLED='1',SFI_DATABASE_URI='sqlite://',JEKYLL_ENV='development',IS_PRODUCTION='false',PYTHONUNBUFFERED='1')
         back_command=[str(root/'SFI-Backend/venv/bin/python'),'scripts/manufacturer_local.py','--database',str(private/'manufacturer-preview.db'),'--configuration',str(private/'local-configuration.json'),'--port','8605','--reload']

@@ -4,6 +4,16 @@ module SFI
   # in the authenticated development server's normal source regeneration.
   module PrivateManufacturerWatch
     private
+    def build_listener(site, options)
+      interval = options['sfi_preview_polling_interval']
+      return super unless Jekyll.env == 'development' && options['sfi_private_manufacturers'] == true && options['force_polling'] && interval
+      unless interval.is_a?(Numeric) && interval.between?(1, 30)
+        raise ArgumentError, 'Private preview polling interval must be between 1 and 30 seconds'
+      end
+      Listen.to(options['source'], :ignore => listen_ignore_paths(options),
+                :force_polling => true, :latency => interval, &listen_handler(site))
+    end
+
     def listen_ignore_paths(options)
       paths = super
       return paths unless Jekyll.env == 'development' && options['sfi_private_manufacturers'] == true
