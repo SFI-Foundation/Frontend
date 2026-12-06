@@ -14,7 +14,7 @@ let stage='launch';
    if(trackHub&&(/\/api\/sfi\/private\/(manufacturers|records|manufacturer-accounts|imports)(\/|$)/.test(r.url())||/\/_internal\/(manufacturer-records|record-management|manufacturer-access|manufacturer-imports)\.js/.test(r.url())))hubRequests.push(r.method());
    if(r.url().includes('/api/sfi/private/')&&!['GET','HEAD','OPTIONS'].includes(r.method())&&!/\/(search|history)$/.test(r.url()))mutations.push(r.method());
   });
-  stage='staff sign-in';await page.goto(origin+'/login/');await page.locator('#loginUid').fill(staff.uid);await page.locator('#loginPass').fill(staff.password);await page.locator('#loginBtn').click();await page.locator('#profileCard:not(.sfi__hidden)').waitFor();
+  stage='staff sign-in';await page.goto(origin+'/login/');await page.locator('#loginUid').fill(staff.uid);await page.locator('#loginPass').fill(staff.password);await page.locator('#loginBtn').click();await page.waitForURL('**/sfi-profile/');
   stage='lazy hub';trackHub=true;await page.goto(hub);await page.locator('.sfi-manufacturer-hub').waitFor();await page.waitForTimeout(700);trackHub=false;
   assert.deepEqual(hubRequests,[]);assert.equal(await page.locator('#manufacturerRecords,#manufacturerAccess,#sfiImports,#recordEditor').count(),0);
   assert.equal(await page.locator('.sfi-hub-card .ocs__btn.accent.fill').count(),await page.locator('.sfi-hub-card[href="/sfi-expiration-management/"]').count()?5:4);

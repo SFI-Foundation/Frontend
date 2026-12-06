@@ -221,9 +221,9 @@ try {
     }
     // Switch identities using only the normal sign-in UI and actual browser cookies.
     await login(fixture.admin_uid, 'Admin');
-    await page.locator('#profileCard').waitFor();
-    assert.equal(await page.locator('#profileName').textContent(), 'Admin');
-    assert.equal(await page.locator('#profileUid').textContent(), '@admin');
+    await page.waitForURL('**/sfi-profile/');
+    assert.equal(await page.locator('#sfiProfileName').textContent(), 'Admin');
+    assert.equal(await page.locator('#sfiProfileUid').textContent(), 'admin');
     await capture('admin-account-collapsed');
     await nav(); await capture('admin-account');
     await page.goto('http://localhost:4000/sfi-profile/');

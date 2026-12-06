@@ -54,7 +54,7 @@ try {
  async function page(ctx){const p=await ctx.newPage();p.on('pageerror',e=>results.errors.push(e.message));return p;}
  async function goto(p,route){await p.goto('http://localhost:4000'+route);await p.waitForFunction(()=>window.SFIPreferenceSync && ['guest','ready','offlineGuest'].includes(SFIPreferenceSync.status().state));}
  async function api(p,route,method='GET',body){return p.evaluate(async({route,method,body})=>{const r=await fetch('http://localhost:8605'+route,{method,credentials:'include',headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,data:await r.json().catch(()=>null)};},{route,method,body});}
- async function login(p,uid){await goto(p,'/login/');await p.locator('#loginUid').fill(uid);await p.locator('#loginPass').fill(fixture.password);await p.locator('#loginBtn').click();await p.locator('#profileCard').waitFor({state:'visible'});await p.waitForFunction(()=>SFIPreferenceSync.status().state==='ready');}
+ async function login(p,uid){await goto(p,'/login/');await p.locator('#loginUid').fill(uid);await p.locator('#loginPass').fill(fixture.password);await p.locator('#loginBtn').click();await p.waitForURL('**/sfi-profile/');await p.waitForFunction(()=>SFIPreferenceSync.status().state==='ready');}
  async function settled(p){await p.waitForFunction(()=>SFIPreferenceSync.status().state==='ready');}
  async function overflow(p,label){const bad=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);if(bad){await p.screenshot({path:path.join(output,'overflow.png'),fullPage:true}); const nodes=await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.checkVisibility()&&el.getBoundingClientRect().right>innerWidth+1).slice(0,10).map(el=>({tag:el.tagName,id:el.id,cls:el.className,text:el.textContent.slice(0,55),right:el.getBoundingClientRect().right}))); throw new Error(label+' overflow '+JSON.stringify(nodes));}}
  const a=await context(),pa=await page(a);
@@ -64,7 +64,7 @@ try {
  await goto(pa,'/');assert.match(await pa.locator('h1').innerText(),/Normas de seguridad/);assert.equal(await pa.locator('html').getAttribute('lang'),'es');
  await goto(pa,'/login/');assert.equal(await pa.locator('label[for="loginUid"]').innerText(),'Nombre de usuario');
  await pa.locator('#loginBtn').click();assert.match(await pa.locator('#msgBox').innerText(),/Completa/);
- await pa.locator('#loginUid').fill(fixture.uid);await pa.locator('#loginPass').fill(fixture.password);await pa.locator('#loginBtn').click();await pa.locator('#profileCard').waitFor({state:'visible'});await settled(pa);
+ await pa.locator('#loginUid').fill(fixture.uid);await pa.locator('#loginPass').fill(fixture.password);await pa.locator('#loginBtn').click();await pa.waitForURL('**/sfi-profile/');await settled(pa);
  // New accounts intentionally use defaults, rather than silently adopting guest preferences.
  assert.equal(await pa.evaluate(()=>SFIPreferences.get().language),'en');
  await goto(pa,'/sfi-profile/');

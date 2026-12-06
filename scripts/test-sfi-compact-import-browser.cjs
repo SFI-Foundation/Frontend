@@ -16,7 +16,7 @@ let phase='launch';
   async function saved(){await p.waitForFunction(()=>/^(Saved|Guardado)$/.test(document.querySelector('#importSaveState')?.textContent),{},{timeout:20000});}
   async function step(name){await p.waitForFunction(name=>document.querySelector('#sfiImports')?.dataset.step===name,name);}
   async function section(name){await p.locator('#importTab-'+(name==='manufacturer'?'identity':name)).click();}
-  phase='isolated authentication';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
+  phase='isolated authentication';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.waitForURL('**/sfi-profile/');
   await p.goto('http://localhost:4500/sfi-import-records/');await p.locator('#importWorkspace:not([hidden])').waitFor();await step('upload');assert.equal(await p.locator('#importQueue [data-open]').count(),0);
   const baseline=await catalog();let afterFirst;
   for(let run=0;run<2;run++){

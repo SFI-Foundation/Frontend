@@ -29,7 +29,7 @@ let stage='launch';
   async function associations(id){
    await panel();const target=p.locator('#recordEditor [data-manage=associations][data-key="'+id+'"]').first();await target.evaluate(el=>{const panel=el.closest('[role=tabpanel]');if(panel?.hidden)document.querySelector('[aria-controls="'+panel.id+'"]').click();});await target.click();
   }
-  stage='normal staff sign-in';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.locator('#profileCard:not(.sfi__hidden)').waitFor();
+  stage='normal staff sign-in';await p.goto('http://localhost:4500/login/');await p.locator('#loginUid').fill(cfg.staff.uid);await p.locator('#loginPass').fill(cfg.staff.password);await p.locator('#loginBtn').click();await p.waitForURL('**/sfi-profile/');
   await p.goto('http://localhost:4500/sfi-manufacturer-accounts/');await ready();
   stage='create manufacturer and contacts';await p.locator('[data-manage=create][data-kind=manufacturers]').click();await p.locator('#recordEditForm [name=name]').fill('Synthetic Phase 2D QA '+Date.now());await p.locator('#recordEditForm [name=email]').fill('qa@manufacturer.example');const maker=await save('manufacturers');
   await p.locator('#managementManufacturer').selectOption(String(maker.id));

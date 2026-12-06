@@ -54,17 +54,6 @@ permalink: /login/
     </div>
   </div>
 
-  <!-- Profile Card (shown when logged in) -->
-  <div class="auth-card auth-profile sfi__hidden" id="profileCard">
-    <div class="auth-profile-avatar" id="profileAvatar"></div>
-    <h3 id="profileName"></h3>
-    <p class="auth-profile-uid" id="profileUid"></p>
-    <div class="auth-profile-role" id="profileRole"></div>
-    <p><a href="{{ '/sfi-profile/' | relative_url }}">Edit Preferences and Profile</a></p>
-    <p><a href="{{ "/sfi-account-interests/?onboarding=1" | relative_url }}">Tell Us About Yourself</a> — optional motorsports preferences. <a href="{{ "/" | relative_url }}">Skip for Now</a></p>
-    <p id="logoutMessage" role="status"></p>
-    <button class="auth-logout" onclick="doLogout()">Sign Out</button>
-  </div>
 </div>
 
 <script type="module">
@@ -87,27 +76,24 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
     document.getElementById('registerFields').classList.toggle('sfi__hidden', tab !== 'register');
   };
 
-  function showProfile(user) {
+  var redirecting = false;
+  var signingIn = false;
+  var registering = false;
+  function finishSignIn() {
+    if (redirecting) return;
+    redirecting = true;
     document.getElementById('authForm').classList.add('sfi__hidden');
-    document.getElementById('profileCard').classList.remove('sfi__hidden');
-    document.getElementById('profileAvatar').textContent = (user.name || user.uid || '?')[0].toUpperCase();
-    document.getElementById('profileName').textContent = user.name || user.uid;
-    document.getElementById('profileUid').textContent = '@' + user.uid;
-    document.getElementById('profileRole').textContent = user.role || 'User';
-    // Broadcast login state for nav
-    if (!window.SFIAuth) window.dispatchEvent(new CustomEvent('sfi-auth', { detail: user }));
+    window.location.replace(window.SFIAuthNavigation?.destination() || '{{ "/sfi-profile/" | relative_url }}');
   }
 
   function showForm() {
     document.getElementById('authForm').classList.remove('sfi__hidden');
-    document.getElementById('profileCard').classList.add('sfi__hidden');
     if (!window.SFIAuth) window.dispatchEvent(new CustomEvent('sfi-auth', { detail: null }));
   }
 
   window.addEventListener?.('sfi-session', function(event) {
-    if (event.detail.state === 'authenticated') showProfile(event.detail.user);
+    if (event.detail.state === 'authenticated' && !signingIn && !registering) finishSignIn();
     else if (event.detail.state === 'guest') showForm();
-    else if (!event.detail.user) document.getElementById('profileCard').classList.add('sfi__hidden');
   });
 
   function authenticatedProfile(force = false) {
@@ -133,7 +119,7 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
 
   // Check if already logged in
   authenticatedProfile()
-    .then(function(data) { if (!window.SFIAuth) showProfile(data); })
+    .then(function() { if (!signingIn && !registering) finishSignIn(); })
     .catch(function(error) {
       if (error.status === 401) {
         if (!window.SFIAuth || window.SFIAuth.snapshot().state === 'guest') showForm();
@@ -147,6 +133,7 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
     var pass = document.getElementById('loginPass').value;
     if (!uid || !pass) { showMsg('Please fill in all fields.', 'error'); return; }
 
+    signingIn = true;
     document.getElementById('loginBtn').disabled = true;
 
     fetch(API_BASE + '/api/authenticate', {
@@ -160,15 +147,15 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
       if (res.ok) {
         return authenticatedProfile(true).then(function(user) {
           document.getElementById('loginPass').value = '';
-          if (!window.SFIAuth) showProfile(user);
           window.SFIAuth?.notifyChange();
+          finishSignIn();
         });
       } else {
         showMsg(res.data.message || 'Invalid credentials.', 'error');
       }
     })
     .catch(function(error) { showMsg(error.message || 'Could not connect to server.', 'error'); })
-    .finally(function() { document.getElementById('loginBtn').disabled = false; });
+    .finally(function() { signingIn = false; document.getElementById('loginBtn').disabled = false; });
   };
 
   window.doRegister = function() {
@@ -180,6 +167,7 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
     if (pass.length < 8) { showMsg('Password must be at least 8 characters.', 'error'); return; }
     if (uid.length < 2) { showMsg('Username must be at least 2 characters.', 'error'); return; }
 
+    registering = true;
     document.getElementById('regBtn').disabled = true;
 
     fetch(API_BASE + '/api/user', {
@@ -207,16 +195,20 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
         })
         .then(function(user) {
           document.getElementById('regPass').value = '';
-          if (!window.SFIAuth) showProfile(user);
           window.SFIAuth?.notifyChange();
-          window.location.assign('{{ "/sfi-account-interests/?onboarding=1" | relative_url }}');
+          // Keep first-account onboarding optional; explicit protected-page
+          // destinations take priority and the profile sidebar retains Interests.
+          var target = window.SFIAuthNavigation?.requestedDestination() || '{{ "/sfi-account-interests/?onboarding=1" | relative_url }}';
+          redirecting = true;
+          document.getElementById('authForm').classList.add('sfi__hidden');
+          window.location.replace(target);
         });
       } else {
         showMsg(res.data.message || 'Registration failed.', 'error');
       }
     })
     .catch(function(error) { showMsg(error.message || 'Could not connect to server.', 'error'); })
-    .finally(function() { document.getElementById('regBtn').disabled = false; });
+    .finally(function() { registering = false; document.getElementById('regBtn').disabled = false; });
   };
 
   window.doLogout = function() {
@@ -228,7 +220,7 @@ import { pythonURI as API_BASE } from '{{ "/assets/js/api/config.js" | relative_
       if (response && !response.ok && response.status !== 401) throw new Error('Sign out failed. Please try again.');
       showForm();
     })
-    .catch(function(error) { document.getElementById('logoutMessage').textContent = error.message || 'Could not connect to server.'; });
+    .catch(function(error) { showMsg(error.message || 'Could not connect to server.', 'error'); });
   };
 
   // Enter key submits

@@ -193,7 +193,7 @@ try {
     await page.locator('#loginUid').fill(fixture.admin_uid);
     await page.locator('#loginPass').fill(fixture.password);
     await page.locator('#loginBtn').click();
-    await page.locator('#profileCard').waitFor({ state: 'visible' });
+    await page.waitForURL('**/sfi-profile/');
     await page.goto('http://localhost:4000/sfi-profile/?onboarding=1');
     await page.locator('#roleManagement').waitFor({ state: 'visible' });
     await page.locator('input[value="enthusiast"]').check();

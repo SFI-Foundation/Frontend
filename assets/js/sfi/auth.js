@@ -74,7 +74,7 @@
     root.SFIPreferenceSync?.logout(); signal();
     // Reload existing private page controllers so they cannot retain another
     // account's profile or unsaved form. Public pages only need a fresh lookup.
-    if (root.document.querySelector('#profileContent, #settingsAccountDetails, #profileCard, #admMain')) {
+    if (root.document.querySelector('#profileContent, #settingsAccountDetails, #authForm, #admMain')) {
       root.location.reload();
     } else recheck();
   };

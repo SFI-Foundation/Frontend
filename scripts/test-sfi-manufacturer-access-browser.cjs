@@ -19,7 +19,7 @@ let stage='launch';
   if(registration){await page.locator('#regName').fill(credentials.name);await page.locator('#regUid').fill(credentials.uid);await page.locator('#regPass').fill(credentials.password);await page.locator('#regBtn').click();}
   else{await page.locator('#loginUid').fill(credentials.uid);await page.locator('#loginPass').fill(credentials.password);await page.locator('#loginBtn').click();}
   if(registration){await page.waitForURL('**/sfi-account-interests/?onboarding=1',{timeout:45000});await page.locator('#profileContent:not([hidden])').waitFor();}
-  else await page.locator('#profileCard:not(.sfi__hidden)').waitFor({timeout:45000});
+  else await page.waitForURL('**/sfi-profile/',{timeout:45000});
   sessions[name]={page,context};return page;
  }
  async function rpc(page,path,method='GET',body){return page.evaluate(async({url,method,body,headers})=>{const r=await fetch(url,{method,credentials:'include',headers:method==='GET'?undefined:headers,body:body===undefined?undefined:JSON.stringify(body)});let data;try{data=await r.json();}catch{}return {status:r.status,body:data};},{url:api+path,method,body,headers});}
