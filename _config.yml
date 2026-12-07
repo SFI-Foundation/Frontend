@@ -45,6 +45,9 @@ sfi_expiration_reminders: false
 exclude:
   - .env
   - .env.*
+  - .venv
+  - instance
+  - sfi-private-data
   - _internal
   - qa-evidence
   - docs

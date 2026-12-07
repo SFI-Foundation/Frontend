@@ -1,3 +1,6 @@
+> Private runtime files now live under the backend instance directory. See
+> Backend/docs/sfi-instance-storage.md for migration and deployment instructions.
+
 # SFI manufacturer administration
 
 Both repositories use the existing `phase2/document-import-review` branch and
@@ -15,7 +18,7 @@ Phase 2B worktrees and the managed **4500/8605** pair. The primary frontend's ig
 GNUmakefile selects the same source. No branch is switched and unrelated previews
 are not stopped. Frontend uses JEKYLL_ENV=development, polling, empty baseurl and
 `_config.yml,_config.phase2b-local.yml`. Backend uses stat reload, debugger off,
-and the private database in `~/sfi-foundation/sfi-private-data/phase2b/`.
+and the private database in `Backend/instance/sfi/archives/phase2b/`.
 
 - Manufacturer Dashboard: <http://localhost:4500/sfi-manufacturer-records/>
 - Import Records: <http://localhost:4500/sfi-import-records/>

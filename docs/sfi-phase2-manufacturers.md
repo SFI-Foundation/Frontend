@@ -1,3 +1,6 @@
+> Private runtime files now live under the backend instance directory. See
+> Backend/docs/sfi-instance-storage.md for migration and deployment instructions.
+
 # Authenticated manufacturer records
 
 The manufacturer dashboard reads the existing private database through the
@@ -22,4 +25,4 @@ private views/controllers and reject private opt-in under production.
 
 Automated fixtures remain isolated under tests/scripts and outside public builds.
 Actual source documents, database backups, staged extraction and credentials stay
-under the restricted sfi-private-data directory, outside Git repositories.
+under the ignored Backend/instance/sfi directory, never tracked by Git.
