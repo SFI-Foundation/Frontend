@@ -1,3 +1,6 @@
+> Private runtime files now live under the backend instance directory. See
+> Backend/docs/sfi-instance-storage.md for migration and deployment instructions.
+
 # Phase 2D racing themes and approved-document reader
 
 ## Final adaptive header and additional PDF recovery
@@ -25,7 +28,7 @@ Assertions cover single-line desktop text, bounds, non-overlap, page overflow,
 contrast, actual layout switching, account dropdown, keyboard menu/Escape/focus
 return and zero preference writes. Platform font metrics produce different valid
 collapse widths. The header screenshots are outside Git under
-`sfi-private-data/phase2d/header-pdf-review/header-screenshots/`; account identity
+`Backend/instance/sfi/archives/phase2d/header-pdf-review/header-screenshots/`; account identity
 is masked. No private page body, trace or screenshot is committed.
 
 The paired catalog repair increased approved PDF actions **63 → 70**, unavailable
@@ -251,7 +254,7 @@ Final checks passed:
   No fictional records, new accounts or test approvals reached the real preview.
 
 Public-only Preferences screenshots (desktop light/dark, mobile and Spanish)
-are saved outside Git in `sfi-private-data/phase2d/motorsport-theme-review/screenshots/`.
+are saved outside Git in `Backend/instance/sfi/archives/phase2d/motorsport-theme-review/screenshots/`.
 Both verified worktrees remain running at `http://localhost:4500/settings/` and
 `http://localhost:8605/api/sfi/health`. No push, PR, merge, deployment or Phase 2E
 work occurred. Existing reader limits remain: external PDF.js CDN, no OCR, bounded
@@ -283,7 +286,7 @@ on frontend `http://localhost:4500` / backend `http://localhost:8605` using the
 existing private preview database. Browser mutation tests route only to an
 explicit disposable database on 8615. Public-only screenshots and private
 verification evidence stay outside Git in
-`sfi-private-data/phase2d/motorsport-theme-review/`.
+`Backend/instance/sfi/archives/phase2d/motorsport-theme-review/`.
 
 ### License notice for adapted OCS selector portions
 
@@ -452,7 +455,7 @@ The actual worktrees continue to serve localhost 4500/8605 using development
 mode and `_config.yml,_config.phase2d-local.yml`. Source checks include
 uncommitted edits; Linux Chromium and actual Windows Edge reached these services.
 The paired review services are left running. Public-only preference/header
-screenshots are outside Git under `sfi-private-data/phase2d/team-ui-review/screenshots/`.
+screenshots are outside Git under `Backend/instance/sfi/archives/phase2d/team-ui-review/screenshots/`.
 
 Review `/settings/`, `/sfi-profile/`, `/sfi-account-interests/`,
 `/sfi-account-roles/`, `/sfi-specs/`, and `/sfi-manufacturer-management/`.
@@ -696,7 +699,7 @@ Review:
 - `http://localhost:4500/` — approved photographic homepage.
 - `http://localhost:8605/api/sfi/specs` — current canonical availability.
 
-Public-only evidence: `sfi-private-data/phase2d/racing-review/screenshots/`
+Public-only evidence: `Backend/instance/sfi/archives/phase2d/racing-review/screenshots/`
 contains 26 guest-homepage PNGs, `index.html` and `theme-overview.png`.
 
 ## Limits
