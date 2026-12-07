@@ -17,9 +17,10 @@ const expectedCards = [
   ['News & Updates', '/news-events/', 'card-news', 'Read announcements and find upcoming review meetings.'],
   ['About SFI', '/about/', 'card-about', 'Discover the organization behind the standards.'],
   ['Contact SFI', '/contact/', 'card-contact', 'Connect with the team for questions and assistance.'],
+  ['Manufacturer Resources', '/about/#manufacturers-role', 'card-testing', 'Learn about manufacturer participation and certification.'],
 ];
 const cards = [...home.querySelectorAll('.sfi-feature-grid > a')];
-assert.equal(cards.length, 5, 'Five useful public destinations remain; verified staff receive a sixth card');
+assert.equal(cards.length, 6, 'Six useful destinations are present before authentication');
 for (const [index, card] of cards.entries()) {
   const [title, href, photo, description] = expectedCards[index];
   assert.equal(card.getAttribute('href'), href);
@@ -69,7 +70,7 @@ for (const route of ['', 'about', 'services', 'contact', 'history', 'news-events
     assert.ok(existsSync(path.join(site, img.getAttribute('src'))));
   }
 }
-assert.equal(photoIds.length, 12, 'Every public photographic placement is audited');
+assert.equal(photoIds.length, 13, 'Every public photographic placement is audited');
 assert.equal(new Set(photoIds).size, photoIds.length, 'No photograph repeats across the public site');
 const manifest = JSON.parse(readFileSync(new URL('../docs/site-photography/image-manifest.json', import.meta.url), 'utf8'));
 const originals = photoIds.map(id => manifest[id].source_sha256);
@@ -101,4 +102,4 @@ for (const partial of ['components/_image-banner.scss', 'components/_feature-gri
 const normalize = css => css.replace(/\/\*# sourceMappingURL=.*?\*\//gs, '')
   .replace(/(--sfi-font:\s*)["']Inter["'](, Arial, sans-serif;)/g, '$1Inter$2').trim();
 assert.equal(normalize(readFileSync(path.join(site, 'assets/css/sfi.css'), 'utf8')), normalize(compiled.css));
-console.log('PASS: 12 unique photographs across the public site, licensed asset hashes, five public labels, destinations, descriptions and photos restored in the main grid, destinations, contact actions, and actual compiled Sass');
+console.log('PASS: 13 unique photographs across the public site, licensed asset hashes, six public labels, destinations, descriptions and photos restored in the main grid, destinations, contact actions, and actual compiled Sass');

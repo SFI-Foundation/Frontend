@@ -17,15 +17,15 @@ const origin='http://localhost:4500';let stage='launch';
   });
   stage='guest homepage';await p.goto(origin+'/');await p.waitForFunction(()=>window.SFIAuth?.snapshot().state==='guest');
   assert.equal(await p.locator('.sfi-home-hero-actions').count(),0);assert.equal(await p.locator('.sfi-home-quick-links a').count(),0);
-  assert.equal(await p.locator('.sfi-feature-card:visible').count(),5);assert.equal(await p.locator('#staffManufacturerCard').isVisible(),false);
+  assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#manufacturerHomeCard h3').textContent(),'Manufacturer Resources');
   stage='guest importer denial';await p.goto(origin+'/sfi-import-records/');await p.locator('#importLogin:not([hidden])').waitFor();assert.equal(await p.locator('#importWorkspace').isVisible(),false);
   stage='staff sign-in';await p.goto(origin+'/login/');await p.locator('#loginUid').fill(staff.uid);await p.locator('#loginPass').fill(staff.password);await p.locator('#loginBtn').click();await p.waitForURL('**/sfi-profile/');
-  stage='staff homepage card';await p.goto(origin+'/');await p.locator('#staffManufacturerCard:not([hidden])').waitFor();
-  assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#staffManufacturerCard h3').textContent(),'Manufacturer Dashboard');
+  stage='staff homepage card';await p.goto(origin+'/');await p.locator('#manufacturerHomeCard[href="/sfi-manufacturer-management/"]').waitFor();
+  assert.equal(await p.locator('.sfi-feature-card:visible').count(),6);assert.equal(await p.locator('#manufacturerHomeCard h3').textContent(),'Manufacturer Dashboard');
   const sizes=await p.locator('.sfi-feature-card:visible').evaluateAll(cards=>cards.map(card=>({width:card.getBoundingClientRect().width,height:card.getBoundingClientRect().height})));
   if(process.env.SFI_LAYOUT_DEBUG)console.log(JSON.stringify({sizes}));
   assert(sizes.every(size=>Math.abs(size.width-sizes[0].width)<1));assert(sizes.every(size=>Math.abs(size.height-sizes[0].height)<1));
-  await p.locator('#staffManufacturerCard').click();await p.waitForURL('**/sfi-manufacturer-management/');await p.locator('.sfi-manufacturer-hub').waitFor();
+  await p.locator('#manufacturerHomeCard').click();await p.waitForURL('**/sfi-manufacturer-management/');await p.locator('.sfi-manufacturer-hub').waitFor();
   stage='staff header and clean account menu';await p.locator('#accountToggle').click();await p.locator('#accountMenu:not([hidden])').waitFor();
   for(const id of ['accountManufacturerDashboard','accountManufacturerAccounts','accountImports','accountImportHistory'])assert.equal(await p.locator('#'+id).count(),0);
   assert.equal(await p.locator('#navManufacturerRecords').textContent(),'Manufacturer Records');await p.locator('#accountToggle').click();await p.locator('#navManufacturerRecords').click();await p.waitForURL('**/sfi-manufacturer-management/');
@@ -35,10 +35,10 @@ const origin='http://localhost:4500';let stage='launch';
   await p.locator('#importSteps [aria-current=step]').focus();await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'importChoose');
   stage='clean import history';await p.goto(origin+'/sfi-import-history/');await p.locator('#importWorkspace:not([hidden])').waitFor();await p.locator('#importHistoryEmpty:not([hidden])').waitFor();assert.equal(await p.locator('#importHistoryRows tr').count(),0);assert(await p.locator('#importHistoryPrevious').isDisabled());assert(await p.locator('#importHistoryNext').isDisabled());
   stage='global language';await p.goto(origin+'/settings/');await p.locator('#pref-language').selectOption('es');
-  await p.goto(origin+'/');await p.locator('#staffManufacturerCard:not([hidden])').waitFor();assert.equal(await p.locator('#staffManufacturerCard h3').textContent(),'Panel de fabricantes');
+  await p.goto(origin+'/');await p.locator('#manufacturerHomeCard[href="/sfi-manufacturer-management/"]').waitFor();assert.equal(await p.locator('#manufacturerHomeCard h3').textContent(),'Panel de fabricantes');
   stage='responsive themes and Spanish workflow';
   for(const path of ['/','/sfi-import-records/','/sfi-import-history/']){
-   await p.goto(origin+path);if(path==='/')await p.locator('#staffManufacturerCard:not([hidden])').waitFor();else await p.locator('#importWorkspace:not([hidden])').waitFor();
+   await p.goto(origin+path);if(path==='/')await p.locator('#manufacturerHomeCard[href="/sfi-manufacturer-management/"]').waitFor();else await p.locator('#importWorkspace:not([hidden])').waitFor();
    for(const theme of ['Light','Midnight']){
     await p.evaluate(theme=>SitePreferences.applyPreferences({...SitePreferences.PRESETS[theme],language:'es'}),theme);
     for(const width of [1366,390]){await p.setViewportSize({width,height:900});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
@@ -48,7 +48,7 @@ const origin='http://localhost:4500';let stage='launch';
    }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(mutations,[]);
-  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',pageErrors:0,liveMutations:0,initialDetailFetches:details.length,checks:['guest denial','hero actions removed','quick links removed and six staff cards','staff-only matching homepage card','staff header to hub and clean account menu','compact initial upload','empty import history','global English/Spanish','desktop/mobile light/dark','keyboard focus']}));
+  console.log(JSON.stringify({pass:true,browser:process.platform==='win32'?'Windows Edge':'Linux Chromium',pageErrors:0,liveMutations:0,initialDetailFetches:details.length,checks:['guest denial','hero actions removed','quick links removed and six staff cards','matching role-aware homepage card','staff header to hub and clean account menu','compact initial upload','empty import history','global English/Spanish','desktop/mobile light/dark','keyboard focus']}));
  }catch(e){console.log(JSON.stringify({pass:false,stage,type:e.name}));process.exitCode=1;}
  finally{await browser.close();}
 })();

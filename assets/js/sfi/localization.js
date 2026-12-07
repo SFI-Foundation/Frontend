@@ -8,6 +8,12 @@
     'catalog.canonicalConfirmation': '{{action}} canonical {{label}}? This affects all {{count}} associated rows; history and related records are retained.'
   };
   const SPANISH = {
+  "Manufacturer Resources":"Recursos para fabricantes",
+  "My Manufacturer":"Mi fabricante",
+  "Manufacturer Dashboard":"Panel de fabricantes",
+  "Learn about manufacturer participation and certification.":"Conozca la participación y certificación de fabricantes.",
+  "View your organization's authorized records.":"Consulte los registros autorizados de su organización.",
+  "Manage manufacturer records and certification.":"Gestione los registros y la certificación de fabricantes.",
   "Home":"Inicio",
   "Specifications":"Especificaciones",
   "Programs":"Programas",
