@@ -8,7 +8,19 @@
     for(const id of slots){const el=document.getElementById(id);if(el)el.hidden=true;}
     const authenticated=window.SFIAuth?.snapshot().state==='authenticated';
     const p=authenticated?user?.manufacturer_access:null;
-    const card=document.getElementById('staffManufacturerCard');if(card)card.hidden=!p?.staff;
+    // Keep one public card in the grid throughout authentication. Only verified
+    // access changes its destination; no organization data is fetched or stored.
+    const card=document.getElementById('manufacturerHomeCard');
+    if(card){
+      const staff=p?.staff===true&&card.dataset.staffUrl;
+      const approved=p?.can_view===true&&card.dataset.portalUrl;
+      card.href=staff?card.dataset.staffUrl:approved?card.dataset.portalUrl:card.dataset.publicUrl;
+      const title=staff?'Manufacturer Dashboard':approved?'My Manufacturer':'Manufacturer Resources';
+      const description=staff?'Manage manufacturer records and certification.':approved?"View your organization's authorized records.":'Learn about manufacturer participation and certification.';
+      for(const [selector,key] of [['h3',title],['p',description]]){
+        const el=card.querySelector(selector);el.dataset.i18n=key;el.textContent=window.SFII18n?.t(key)||key;
+      }
+    }
     const show=(id,label)=>{const el=document.getElementById(id);if(el){el.hidden=false;el.textContent=UI.t(label);}};
     const header=document.getElementById('navManufacturerRecords');if(header)header.hidden=!p?.staff;
     if(p?.staff){}

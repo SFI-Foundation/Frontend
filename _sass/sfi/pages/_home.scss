@@ -102,9 +102,12 @@
     h3 {
       font-size: 1.5rem;
       line-height: 1.15;
+      // Reserve the longest role label before the account check completes.
+      min-height: 2.3em;
     }
     p {
       font-size: 1rem;
+      min-height: 4.5em;
     }
     &:hover,
     &:focus-visible {

@@ -12,14 +12,12 @@
     </div>
   </a>
   {% endfor %}
-  {% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_manufacturer_accounts == true and site.sfi_record_management == true %}
-  <a id="staffManufacturerCard" class="sfi-feature-card" href="{{ '/sfi-manufacturer-management/' | relative_url }}" aria-labelledby="sfi-feature-manufacturer" hidden>
-    {% include sfi/photograph.html key="services-banner" caption=false decorative=true sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 46vw, 368px" %}
+  <a id="manufacturerHomeCard" class="sfi-feature-card" href="{{ '/about/#manufacturers-role' | relative_url }}" data-public-url="{{ '/about/#manufacturers-role' | relative_url }}"{% if jekyll.environment == 'development' and site.sfi_private_manufacturers == true and site.sfi_manufacturer_accounts == true and site.sfi_record_management == true %} data-staff-url="{{ '/sfi-manufacturer-management/' | relative_url }}" data-portal-url="{{ '/sfi-my-manufacturer/' | relative_url }}"{% endif %} aria-labelledby="sfi-feature-manufacturer">
+    {% include sfi/photograph.html key="card-testing" caption=false decorative=true sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 46vw, 368px" %}
     <div class="sfi-feature-card-content">
-      <h3 id="sfi-feature-manufacturer" data-access-text="Manufacturer Dashboard">Manufacturer Dashboard</h3>
-      <p data-access-text="Manage manufacturer records, product testing, and certification information.">Manage manufacturer records, product testing, and certification information.</p>
-      <span class="sfi-feature-card-action" aria-hidden="true"><span data-access-text="Explore">Explore</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      <h3 id="sfi-feature-manufacturer" data-i18n="Manufacturer Resources">Manufacturer Resources</h3>
+      <p data-i18n="Learn about manufacturer participation and certification.">Learn about manufacturer participation and certification.</p>
+      <span class="sfi-feature-card-action" aria-hidden="true"><span data-i18n="Explore">Explore</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
   </a>
-  {% endif %}
 </div>

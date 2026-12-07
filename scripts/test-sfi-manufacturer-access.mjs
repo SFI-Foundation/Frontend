@@ -32,6 +32,7 @@ async function view(kind='request',{grant=permissions,own=applicant,late=false,l
   else {status=404;data={};}
   return {ok:status===200,status,json:async()=>data};
  };
+ w.eval(read('assets/js/sfi/localization.js'));
  for(const file of ['manufacturer-access-i18n.js','manufacturer-access-nav.js','manufacturer-access.js'])w.eval(read('_internal/'+file));
  await tick();return {w,d,calls,poll:()=>poll?.(),release:()=>release(),search:value=>{currentSearch=value;},grant:value=>{currentGrant=value;},session:value=>{state=value;w.dispatchEvent(new w.CustomEvent('sfi-session',{detail:{state:value,user:user()}}));},close:()=>w.close()};
 }
@@ -140,25 +141,35 @@ test('private account artifacts remain absent from supplied production output',(
  assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'sfi-profile/index.html'),'utf8'),/profileManufacturerAccess/);
 });
 
-test('homepage manufacturer card and main header entry require verified staff',async()=>{
- const staff=await view('staff',{grant:{...permissions,staff:true}});try{
-  assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,false);
-  assert.equal(staff.d.querySelectorAll('#navManufacturerRecords').length,1);
-  assert.equal(staff.d.querySelector('#navManufacturerRecords').textContent,'Manufacturer Records');
-  assert.match(staff.d.querySelector('#navManufacturerRecords').getAttribute('href'),/sfi-manufacturer-management/);
-  for(const id of ['accountImports','accountManufacturerDashboard','accountManufacturerAccounts','accountImportHistory'])assert.equal(staff.d.getElementById(id),null);
-  staff.session('guest');await tick();assert.equal(staff.d.querySelector('#staffManufacturerCard').hidden,true);
- }finally{staff.close();}
- for(const status of ['none','pending','approved','rejected','revoked']){
-  const h=await view('request',{grant:{staff:false,can_view:status==='approved',status}});try{
-   assert.equal(h.d.querySelector('#staffManufacturerCard').hidden,true,status);
-   assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,true,status);
+test('one visible manufacturer card follows verified permissions and clears on logout or loading',async()=>{
+ for(const [grant,title,url] of [
+  [{...permissions,staff:true,can_view:true},'Manufacturer Dashboard','sfi-manufacturer-management'],
+  ...['none','pending','approved','rejected','revoked'].map(status=>[
+   {staff:false,can_view:status==='approved',status},status==='approved'?'My Manufacturer':'Manufacturer Resources',status==='approved'?'sfi-my-manufacturer':'about/#manufacturers-role'])
+ ]){
+  const h=await view('request',{grant});try{
+   const card=h.d.querySelector('#manufacturerHomeCard');
+   const check=(label,destination)=>{assert.equal(card.hidden,false);assert.equal(card.querySelector('h3').textContent,label);assert.ok(card.getAttribute('href').includes(destination));};
+   check(title,url);
+   assert.equal(h.d.querySelector('#navManufacturerRecords').hidden,!grant.staff);
+   assert.equal(h.d.querySelectorAll('#navManufacturerRecords').length,1);
+   if(grant.staff){
+    assert.equal(h.d.querySelector('#navManufacturerRecords').textContent,'Manufacturer Records');
+    assert.match(h.d.querySelector('#navManufacturerRecords').getAttribute('href'),/sfi-manufacturer-management/);
+    for(const id of ['accountImports','accountManufacturerDashboard','accountManufacturerAccounts','accountImportHistory'])assert.equal(h.d.getElementById(id),null);
+   }
+   for(const state of ['loading','unavailable','guest']){h.session(state);check('Manufacturer Resources','about/#manufacturers-role');}
+   h.session('authenticated');check(title,url);
+   h.w.SFIManufacturerUI.setLanguage('es');
+   h.w.dispatchEvent(new h.w.CustomEvent('sfi-language-preference',{detail:{language:'es'}}));
+   check({'Manufacturer Dashboard':'Panel de fabricantes','My Manufacturer':'Mi fabricante','Manufacturer Resources':'Recursos para fabricantes'}[title],url);
+   h.session('guest');check('Recursos para fabricantes','about/#manufacturers-role');await tick();
   }finally{h.close();}
  }
 });
-test('homepage hero removes duplicate quick links and the staff card is absent from production',()=>{
+test('homepage keeps six cards while private destinations remain absent from production',()=>{
  assert.doesNotMatch(read('index.md'),/sfi-home-hero-actions/);
  assert.doesNotMatch(read('index.md'),/sfi-home-quick-links/);
  assert.match(read('_includes/sfi/feature-grid.html'),/sfi_record_management == true/);
- if(process.env.SFI_BUILT_SITE)assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'index.html'),'utf8'),/staffManufacturerCard|sfi-manufacturer-management/);
+ if(process.env.SFI_BUILT_SITE)assert.doesNotMatch(readFileSync(path.join(process.env.SFI_BUILT_SITE,'index.html'),'utf8'),/data-staff-url|data-portal-url|sfi-manufacturer-management/);
 });

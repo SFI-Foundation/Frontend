@@ -55,7 +55,7 @@ let stage='launch';
   for(const name of ['bob','carol','dave']){await pageFor(name,true);await requestFor(name);}
   stage='staff accounts and administration';await staff.goto(frontend+'/admin/');await staff.locator('#adminManufacturerAccounts:not([hidden])').waitFor();assert.equal(await staff.locator('#admMain').evaluate(e=>e.classList.contains('adm-hidden')),false);
   for(const name of ['alice','bob'])await decision(name,'Approve',configuration.manufacturers[0]);await decision('carol','Approve',configuration.manufacturers[1]);
-  stage='approved manufacturer homepage access';await alice.goto(frontend+'/');await alice.waitForFunction(()=>window.SFIAuth?.snapshot().user?.manufacturer_access?.can_view===true);assert.equal(await alice.locator('#staffManufacturerCard').isVisible(),false);assert.equal(await alice.locator('#navManufacturerRecords').isVisible(),false);
+  stage='approved manufacturer homepage access';await alice.goto(frontend+'/');await alice.waitForFunction(()=>window.SFIAuth?.snapshot().user?.manufacturer_access?.can_view===true);assert.equal(await alice.locator('#manufacturerHomeCard h3').textContent(),'My Manufacturer');assert.equal(await alice.locator('#navManufacturerRecords').isVisible(),false);
   stage='account search and filtering';await checkFilters(3);
   stage='manufacturer portal and isolation';const payloads={};
   for(const name of ['alice','bob','carol']){
