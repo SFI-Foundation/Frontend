@@ -8,6 +8,9 @@
     'catalog.canonicalConfirmation': '{{action}} canonical {{label}}? This affects all {{count}} associated rows; history and related records are retained.'
   };
   const SPANISH = {
+  "Preparing your experience":"Preparando tu experiencia",
+  "Ready":"Listo",
+  "Motorsports safety since 1978":"Seguridad en el automovilismo desde 1978",
   "Manufacturer Resources":"Recursos para fabricantes",
   "My Manufacturer":"Mi fabricante",
   "Manufacturer Dashboard":"Panel de fabricantes",
