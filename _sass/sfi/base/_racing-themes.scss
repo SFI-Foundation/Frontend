@@ -24,7 +24,7 @@ html[data-sfi-racing-theme] & {
   input:not([type=checkbox]):not([type=radio]), select, textarea { background-color: var(--sfi-surface); color: var(--sfi-text); border-color: var(--sfi-border); }
   input::placeholder, textarea::placeholder { color: var(--sfi-muted); opacity:1; }
   input[type=checkbox], input[type=radio] { accent-color: var(--racing-primary); }
-  .opencs-bar { background: var(--sfi-surface); border-top:3px solid var(--racing-primary); box-shadow:3px 3px 0 var(--racing-selected); }
+  .opencs-bar { background: var(--sfi-surface); border-top:3px solid var(--racing-primary); box-shadow:var(--sfi-shadow-md); }
   .opencs-nav__link[aria-current=page], [role=tab][aria-selected=true] { background: var(--racing-selected); color: var(--sfi-link); }
   .sfi-feature-card, .sfi-hub-card { background:var(--sfi-surface); }
   .sfi-feature-card:hover, .sfi-hub-card:hover { border-color:var(--racing-primary); }

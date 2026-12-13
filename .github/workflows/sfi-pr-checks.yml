@@ -1,0 +1,33 @@
+name: Validate SFI frontend
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: npm ci --no-audit --no-fund
+      - name: Build production site
+        run: bundle exec jekyll build --destination _site
+        env:
+          JEKYLL_ENV: production
+      - name: Test source and production output
+        run: npm test
+        env:
+          SFI_BUILT_SITE: _site
+      - run: npm run test:styles -- _site
+      - run: npm run test:redesign -- _site

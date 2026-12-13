@@ -3,11 +3,11 @@
 .opencs-bar {
   background: var(--sfi-surface);
   border: 1px solid var(--sfi-border-bright);
-  border-radius: calc(var(--sfi-radius) + 14px);
+  border-radius: calc(var(--sfi-radius) + 6px);
   margin: 1rem auto;
   width: calc(100% - 2rem);
   max-width: 1460px;
-  box-shadow: 3px 3px 0 var(--sfi-border);
+  box-shadow: var(--sfi-shadow-md);
   color: var(--sfi-text);
   font-family: var(--sfi-font);
 }
@@ -75,6 +75,11 @@
     background: var(--sfi-surface2);
   }
 
+  &:focus-visible {
+    outline: 3px solid var(--sfi-link);
+    outline-offset: 3px;
+  }
+
   &[aria-current="page"] {
     color: var(--sfi-link-strong);
     border-color: var(--sfi-blue);
@@ -101,6 +106,14 @@
 
 .opencs-toggle {
   display: none;
+  .sfi-nav-close-icon { display: none; }
+  &[aria-expanded="true"] {
+    background: var(--sfi-surface2);
+    border-color: var(--sfi-link);
+    .sfi-nav-menu-icon { display: none; }
+    .sfi-nav-close-icon { display: block; }
+  }
+  &:focus-visible { outline: 3px solid var(--sfi-link); outline-offset: 3px; }
 }
 
 .sfi-account {
@@ -118,13 +131,12 @@
   width: 100%;
   gap: .6rem;
   justify-content: start;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--sfi-border);
+  border-radius: calc(var(--sfi-radius-sm) + 4px);
+  background: var(--sfi-surface);
   #accountName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   svg { width: 22px; height: 22px; flex: 0 0 22px; }
-  &[aria-expanded="true"] { border-bottom-color: var(--sfi-link); }
+  &[aria-expanded="true"] { border-color: var(--sfi-link); background: var(--sfi-surface2); }
 }
 .sfi-account__pending, .sfi-account__retry {
   display: flex; align-items: center; justify-content: center;
@@ -171,6 +183,7 @@
     background: var(--sfi-surface2);
     border-color: var(--sfi-link);
   }
+  &:focus-visible { outline: 3px solid var(--sfi-link); outline-offset: 3px; }
 }
 
 // One responsive treatment for the existing menu. JavaScript measures the actual
@@ -184,10 +197,11 @@
   .opencs-primary { order:4; flex:1 1 100%; flex-direction:column; align-items:stretch; width:100%; padding-top:.75rem; }
   .opencs-nav { order:0; width:100%; flex-direction:column; align-items:stretch; gap:4px; border-top:1px solid var(--sfi-border); padding-top:.75rem; }
   .opencs-nav__link { flex:none; justify-content:start; min-height:48px; white-space:normal; overflow-wrap:anywhere; }
-  .sfi-account { width:100%; flex:1 1 auto; }
+  .sfi-account { width:100%; flex:1 1 auto; padding-top:.75rem; margin-top:.25rem; border-top:1px solid var(--sfi-border); }
   .sfi-account__menu { position:static; width:100%; max-width:100%; margin-top:.5rem; box-shadow:none; }
   &.opencs-bar--enhanced {
     .opencs-toggle { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; width:44px; min-height:44px; padding:.5rem; background:var(--sfi-surface); color:var(--sfi-text); border:1px solid var(--sfi-border); border-radius:var(--sfi-radius-sm); cursor:pointer; svg { width:22px; height:22px; } }
+    .opencs-toggle[aria-expanded=true] { background:var(--sfi-surface2); border-color:var(--sfi-link); }
     .opencs-primary { display:none; }
     .opencs-toggle[aria-expanded=true] + .opencs-primary { display:flex; }
   }

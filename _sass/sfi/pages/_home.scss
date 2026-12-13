@@ -3,8 +3,7 @@
   position: relative;
   top: auto;
   z-index: 50;
-  border-width: 2px;
-  box-shadow: 4px 4px 0 var(--sfi-border-bright);
+  box-shadow: var(--sfi-shadow-md);
 }
 .sfi-home-hero {
   border-block: 2px solid var(--sfi-border-bright);
@@ -96,9 +95,9 @@
   }
   .sfi-feature-card {
     padding: 0;
-    border: 2px solid var(--sfi-border-bright);
-    border-radius: calc(var(--sfi-radius) + 10px);
-    box-shadow: 6px 6px 0 var(--sfi-border-bright);
+    border: 1px solid var(--sfi-border-bright);
+    border-radius: calc(var(--sfi-radius) + 6px);
+    box-shadow: var(--sfi-shadow);
     h3 {
       font-size: 1.5rem;
       line-height: 1.15;
@@ -111,15 +110,15 @@
     }
     &:hover,
     &:focus-visible {
-      transform: translateY(-5px);
+      transform: translateY(-3px);
       border-color: var(--sfi-link);
-      box-shadow: 6px 11px 0 var(--sfi-border-bright);
+      box-shadow: var(--sfi-shadow-md);
       .sfi-photograph img {
         transform: scale(1.035);
       }
       .sfi-feature-card-action {
-        color: var(--sfi-bg);
-        background: var(--sfi-blue);
+        color: var(--sfi-link-strong);
+        background: var(--sfi-surface2);
       }
     }
     &:focus-visible {
@@ -127,8 +126,8 @@
       outline-offset: 6px;
     }
     &:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--sfi-border-bright);
+      transform: translateY(0);
+      box-shadow: var(--sfi-shadow);
     }
     &[href$="/sfi-specs/"] img {
       object-position: 50% 35%;
@@ -158,7 +157,7 @@
     min-height: 220px;
     padding: 1.5rem;
     background: var(--sfi-surface);
-    border-top: 2px solid var(--sfi-border-bright);
+    border-top: 1px solid var(--sfi-border);
     h3 {
       margin: 0;
     }
@@ -177,10 +176,10 @@
     min-height: 44px;
     margin-top: auto;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--sfi-blue);
+    border: 1px solid var(--sfi-border-bright);
     border-radius: calc(var(--sfi-radius-sm) + 4px);
     background: transparent;
-    color: var(--sfi-blue);
+    color: var(--sfi-link-strong);
     font-size: 0.875rem;
     font-weight: 700;
     transition:
@@ -219,7 +218,9 @@
     padding-block: 3rem;
   }
   &.sfi-home .sfi-feature-card-content {
-    padding: 1.5rem;
+    padding: 1.25rem;
+    min-height: 0;
+    h3, p { min-height: 0; }
   }
 }
 html[data-sfi-content-width="reading"] & {
