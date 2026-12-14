@@ -13,6 +13,7 @@ One path is imported, 297 already match the endpoint, 66 have no net change,
 and 1,293 retain the SFI version or absence. File decisions are based on the
 path inventory, endpoint blobs and compatibility with the retained SFI app;
 this is not a claim that every classroom feature was functionally tested.
+An absent blob in the inventory is shown as `-`.
 
 ## Resulting UI
 
