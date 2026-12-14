@@ -21,7 +21,8 @@ for (const line of result.css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
   if (selector.startsWith('@') || /^(?:from|to|[\d.]+%)(?:,\s*(?:from|to|[\d.]+%))*$/.test(selector)) continue;
   const rootTextSize = /^html\[data-sfi-text-size=(?:small|default|large|extra-large)\]$/.test(selector);
   const themeBridge = /^html\.user-theme-active:not\(\[data-sfi-site-default\]\):not\(\[data-sfi-racing-theme\]\)(?:\[data-sfi-high-contrast=true\])? \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
-  assert.ok(rootTextSize || themeBridge || selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
+  const rootPreferences = /^:root:is\((?:\[data-sfi-[^\]]+\](?:,\s*)?)+\) \.sfi-site(?:$|[ ,.:#>\[])/.test(selector);
+  assert.ok(rootTextSize || themeBridge || rootPreferences || selector.startsWith('.sfi-site') || /^html(?:\[data-sfi-[^\]]+\])+ \.sfi-site(?:$|[ ,.:#>\[])/.test(selector), `Unscoped selector: ${selector}`);
 }
 for (const route of ['quiz', 'admin']) {
   const html = readFileSync(path.join(process.argv[2], route, 'index.html'), 'utf8');
