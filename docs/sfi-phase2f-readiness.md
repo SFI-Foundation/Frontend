@@ -39,6 +39,37 @@ seed accounts or rewrite business data. Stop is safe when neither service is run
 Inspect status and the actual command, working directory, configuration, API target
 and database after selecting a worktree.
 
+From the Frontend checkout, with its Backend sibling and dependencies installed:
+
+```sh
+make manufacturer-preview-status
+make manufacturer-preview
+# After a launcher/configuration change:
+make manufacturer-preview-restart
+# Stop only the managed pair:
+make manufacturer-preview-stop
+```
+
+Provision `Backend/instance/sfi/databases/manufacturer-preview.db` and
+`Backend/instance/sfi/config/local-preview.json` through the existing private
+setup first. For an existing storage root elsewhere, export
+`SFI_PRIVATE_DATA_DIR=/absolute/private/storage` for every command. Override
+`MANUFACTURER_PREVIEW_BACKEND=/absolute/path/to/Backend` and
+`MANUFACTURER_PREVIEW_WORKSPACE=/absolute/path/to/workspace` when needed.
+These commands delegate to the existing phase2f paired launcher; ordinary
+`make jekyll-serve` continues to serve the public configuration.
+
+Open <http://localhost:4500/sfi-manufacturer-management/> for the five workspace
+cards. `/sfi-manufacturer-records/` is the dashboard reached from the first card.
+A 404 at either address usually means the frontend started without
+`_config.yml,_config.phase2f-local.yml` in development mode. A missing menu link
+after the page loads can mean the public backend (`main.py`) is running instead
+of `scripts/manufacturer_local.py`, or the signed-in account is not configured
+staff. Confirm the selected private database and API, sign in again, and check
+the profile's server-verified `manufacturer_access.staff` flag. An Admin label
+alone does not establish this allowlist. Keep the private opt-in disabled in
+production and keep database/account configuration outside Git.
+
 The Phase 2F development configuration uses bounded forced polling to reduce CPU
 consumption in large WSL checkouts. Native/default watchers and production builds
 retain their existing behavior. Verify watching by changing and restoring a private

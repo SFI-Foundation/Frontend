@@ -105,6 +105,14 @@ registered-project builds and notebook/document conversions first, requiring
 `python3 -m venv venv` and `venv/bin/pip install -r requirements.txt`.
 `make stop` stops that Makefile-managed preview.
 
+For the private Manufacturer Records workspace, use `make manufacturer-preview`
+after provisioning the existing private database and configuration. This selects
+the development flags and paired manufacturer API required by the staff menu.
+Open <http://localhost:4500/sfi-manufacturer-management/> for the five-card hub;
+`/sfi-manufacturer-records/` is its dashboard. See
+[Paired private preview](docs/sfi-phase2f-readiness.md#paired-private-preview)
+for storage overrides, status, restart and access troubleshooting.
+
 The preview uses full regeneration because Jekyll incremental builds do not track
 changes to `_data/` photography and navigation records. After changing those
 records on an older preview, restart it with `make stop` and `make jekyll-serve`.

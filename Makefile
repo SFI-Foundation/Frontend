@@ -496,3 +496,17 @@ public-review-serve:
 	JEKYLL_ENV=production bundle exec jekyll serve --host 127.0.0.1 --port 4000 --baseurl "" --destination "$(PUBLIC_REVIEW_DESTINATION)" --disable-disk-cache
 public-review-test: public-review-build
 	SFI_BUILT_SITE="$(PUBLIC_REVIEW_DESTINATION)" npm run test:public-build
+
+# Explicit opt-in: private pages and staff navigation need the paired local API.
+MANUFACTURER_PREVIEW_WORKSPACE ?= $(abspath ..)
+MANUFACTURER_PREVIEW_BACKEND ?= $(abspath ../Backend)
+MANUFACTURER_PREVIEW = python3 "$(CURDIR)/scripts/sfi-phase2-preview.py" --workspace "$(MANUFACTURER_PREVIEW_WORKSPACE)" --frontend "$(CURDIR)" --backend "$(MANUFACTURER_PREVIEW_BACKEND)" --phase phase2f
+.PHONY: manufacturer-preview manufacturer-preview-status manufacturer-preview-restart manufacturer-preview-stop
+manufacturer-preview:
+	@$(MANUFACTURER_PREVIEW) start
+manufacturer-preview-status:
+	@$(MANUFACTURER_PREVIEW) status
+manufacturer-preview-restart:
+	@$(MANUFACTURER_PREVIEW) restart
+manufacturer-preview-stop:
+	@$(MANUFACTURER_PREVIEW) stop

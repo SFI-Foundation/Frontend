@@ -1,8 +1,10 @@
-"""Managed preview lifecycle tests; no listeners, subprocesses or real DBs touched."""
+"""Managed preview lifecycle and make dry runs; no servers or real DBs touched."""
 import contextlib
 import importlib.util
 import io
 from pathlib import Path
+import shlex
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +16,34 @@ spec.loader.exec_module(preview)
 
 
 class PairedPreviewTests(unittest.TestCase):
+    def test_make_manufacturer_commands_select_the_pair_from_this_checkout(self):
+        source = Path(__file__).resolve().parents[1]
+        for target, action in [('manufacturer-preview', 'start'),
+                               ('manufacturer-preview-status', 'status'),
+                               ('manufacturer-preview-restart', 'restart'),
+                               ('manufacturer-preview-stop', 'stop')]:
+            with self.subTest(target=target):
+                output = subprocess.check_output(
+                    ['make', '--no-print-directory', '-f', 'Makefile', '-n', target],
+                    cwd=source, text=True)
+                command = shlex.split(output)
+                self.assertEqual(command[:2], ['python3', str(source/'scripts/sfi-phase2-preview.py')])
+                self.assertEqual(command[-3:], ['--phase', 'phase2f', action])
+                self.assertEqual(command[command.index('--frontend')+1], str(source))
+                self.assertEqual(command[command.index('--backend')+1], str(source.parent/'Backend'))
+
+    def test_make_manufacturer_paths_preserve_spaces_and_explicit_selection(self):
+        source = Path(__file__).resolve().parents[1]
+        output = subprocess.check_output(
+            ['make', '--no-print-directory', '-f', 'Makefile', '-n',
+             'manufacturer-preview-status',
+             'MANUFACTURER_PREVIEW_BACKEND=/tmp/selected backend',
+             'MANUFACTURER_PREVIEW_WORKSPACE=/tmp/selected workspace'],
+            cwd=source, text=True)
+        command = shlex.split(output)
+        self.assertEqual(command[command.index('--backend')+1], '/tmp/selected backend')
+        self.assertEqual(command[command.index('--workspace')+1], '/tmp/selected workspace')
+
     def storage(self, backend):
         root = backend / 'instance/sfi'
         run = root / 'run'
