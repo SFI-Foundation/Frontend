@@ -557,6 +557,38 @@ th[aria-sort="descending"] .sfi__sort::after {
       font-size: 0.9375rem;
       margin-bottom: 1rem;
     }
+    #sfiResults[aria-busy="true"] {
+      min-height: 10rem;
+      padding: 1.5rem;
+      border: 1px solid var(--sfi-border);
+      border-radius: calc(var(--sfi-radius) + 6px);
+      background: var(--sfi-surface);
+
+      &::before {
+        content: "";
+        display: block;
+        width: min(100%, 32rem);
+        height: 6rem;
+        background: linear-gradient(var(--sfi-surface2), var(--sfi-surface2)) 0 0 / 70% 1.25rem no-repeat,
+          linear-gradient(var(--sfi-surface2), var(--sfi-surface2)) 0 2.5rem / 100% .75rem no-repeat,
+          linear-gradient(var(--sfi-surface2), var(--sfi-surface2)) 0 4rem / 85% .75rem no-repeat;
+      }
+    }
+    #sfiNoResults {
+      padding: 1.5rem;
+      border: 1px dashed var(--sfi-border-bright);
+      border-radius: calc(var(--sfi-radius) + 6px);
+      background: var(--sfi-surface);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .sfi-search-pagination {
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--sfi-border);
+    }
     .sfi__spec-card {
       padding: 1.5rem;
       margin-bottom: 1rem;

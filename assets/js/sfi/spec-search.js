@@ -152,10 +152,12 @@
           if (el('sfiSelectedCategory')) el('sfiSelectedCategory').textContent = t('All categories');
           load();
         }
-        el("sfiFilters").replaceChildren();
-        const selector=doc.createElement('select');selector.id='sfiCategorySelect';selector.className='sfi__field';
+        // Keep the native control mounted so an arriving response cannot drop
+        // keyboard focus while the visitor is choosing a category.
+        const selector=el('sfiCategorySelect');
+        selector.replaceChildren();
         for(const categoryName of ['all',...cats]){const option=doc.createElement('option');option.value=categoryName;option.textContent=categoryName==='all'?t('All categories'):categoryName+' ('+number(stats.by_category?.[categoryName]||0)+')';selector.append(option);}
-        selector.value=category;el('sfiFilters').append(selector);
+        selector.value=category;
       } catch {
         /* Search request presents the actionable error. */
       }
@@ -212,8 +214,8 @@
       } finally {
         if (id === requestId) {
           el("sfiResults").setAttribute("aria-busy", "false");
-          el("sfiPrevious").disabled = page <= 1;
-          el("sfiNext").disabled = page * limit >= total;
+          el("sfiPrevious").disabled = !hasResults || page <= 1;
+          el("sfiNext").disabled = !hasResults || page * limit >= total;
         }
       }
     }

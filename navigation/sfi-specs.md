@@ -44,7 +44,7 @@ body_class: sfi-spec-search
     <div id="sfiResults" aria-busy="false"></div>
     <p class="sfi__empty" id="sfiNoResults" hidden></p>
     <button type="button" class="sfi__btn" id="sfiRetry" hidden data-i18n="Retry loading specifications">Retry loading specifications</button>
-    <nav class="sfi__row" aria-label="Specification result pages" data-i18n-label="Specification result pages">
+    <nav class="sfi__row sfi-search-pagination" aria-label="Specification result pages" aria-describedby="sfiCount" data-i18n-label="Specification result pages">
       <button type="button" class="sfi__btn" id="sfiPrevious" disabled data-i18n="Previous page">Previous page</button>
       <button type="button" class="sfi__btn" id="sfiNext" disabled data-i18n="Next page">Next page</button>
     </nav>
