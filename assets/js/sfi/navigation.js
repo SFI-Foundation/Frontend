@@ -29,6 +29,9 @@
   document.addEventListener("click", (event) => {
     if (!header.contains(event.target)) setOpen(false);
   });
+  header.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
+  });
   nav.addEventListener("click", (event) => {
     if (event.target.closest("a")) setOpen(false);
   });

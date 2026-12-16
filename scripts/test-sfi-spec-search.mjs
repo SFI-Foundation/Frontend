@@ -80,6 +80,38 @@ test('pagination waits for a response and does not steal focus from a newer sear
   dom.window.close();
 });
 
+test('refreshing categories keeps the existing dropdown and keyboard focus', async () => {
+  const { dom, app, doc } = setup(() => result());
+  await app.load(); await settle();
+  const selector = doc.getElementById('sfiCategorySelect');
+  selector.focus();
+  doc.getElementById('sfiRetry').click();
+  await settle();
+  assert.equal(doc.getElementById('sfiCategorySelect'), selector);
+  assert.equal(doc.activeElement, selector);
+  assert.equal(selector.options.length, 3);
+  dom.window.close();
+});
+
+test('failed later pages disable pagination until a successful retry', async () => {
+  let failed = false;
+  const { dom, app, doc } = setup(() => failed
+    ? { ok: false, status: 503 }
+    : result([item], 60));
+  await app.load();
+  failed = true;
+  doc.getElementById('sfiNext').click(); await settle();
+  assert.equal(doc.getElementById('sfiRetry').hidden, false);
+  assert.equal(doc.getElementById('sfiPrevious').disabled, true);
+  assert.equal(doc.getElementById('sfiNext').disabled, true);
+  failed = false;
+  doc.getElementById('sfiRetry').click(); await settle();
+  assert.equal(doc.getElementById('sfiPrevious').disabled, false);
+  assert.equal(doc.getElementById('sfiNext').disabled, false);
+  assert.equal(doc.getElementById('sfiRetry').hidden, true);
+  dom.window.close();
+});
+
 test('loading, empty and error states have actionable retry', async () => {
   let resolve;
   const { dom, app, doc } = setup(() => new Promise(r => { resolve = r; }));
