@@ -45,6 +45,7 @@
     return icon;
   }
   function card(item, preferences = {}) {
+    const t = key => root.SFII18n?.t(key) || key;
     const url = verifiedUrl(item);
     const status =
       {
@@ -65,6 +66,7 @@
       <p class="sfi__result-categories">${(item.categories || [item.category]).map((c) => `<span class="sfi__badge info">${iconHtml(c)}${escape(c)}</span>`).join(" ")}</p>
       <div class="sfi__document-action"><span class="sfi__document-status ${url ? "verified" : ""}"${preferences.pdfIndicators === false ? " hidden" : ""}>PDF status: <strong>${escape(status)}</strong></span>
       ${url ? `<button type="button" class="sfi__pdf-open" data-spec-pdf="${escape(item.id)}" data-spec-title="SFI ${escape(item.spec_number)} — ${escape(item.product_name)}" data-spec-url="${escape(url)}">View specification (PDF)</button>` : '<span class="sfi__muted">Current PDF unavailable for review.</span>'}</div>
+      ${Number.isInteger(item.id) && item.id > 0 && item.id <= 2147483647 ? `<div class="sfi-manufacturer-association"><button type="button" class="sfi-btn sfi-btn-outline" aria-haspopup="dialog" aria-label="${escape(t('View manufacturers'))} — SFI ${escape(item.spec_number)}" data-manufacturers-for="${item.id}" data-manufacturer-spec="SFI ${escape(item.spec_number)}">${escape(t('View manufacturers'))}</button><p data-manufacturer-summary data-no-translate translate="no" class="notranslate"></p></div>` : ''}
       <div${preferences.showMetadata === false ? " hidden" : ""}><button type="button" class="sfi-btn sfi-btn-outline" aria-haspopup="dialog" data-sfi-dialog-open>Revision &amp; recertification details</button><dialog class="sfi-context-dialog"><header><h2>Revision &amp; recertification details</h2><button type="button" class="sfi-btn sfi-btn-outline" data-sfi-dialog-close><span data-i18n="Close">Close</span></button></header><div class="sfi-context-body">
         <p><span data-i18n="Current revision">Current revision</span>: ${escape(item.revision_date || "Not verified")}</p>
         ${item.description && item.description !== item.product_name ? `<p data-no-translate>${escape(item.description)}</p>` : ""}
@@ -89,7 +91,11 @@
     const t = (key, values) => root.SFII18n?.t(key, values) || key.replace(/{{(\w+)}}/g, (_, name) => values?.[name] ?? '');
     const number = value => root.SFII18n?.number(value) || String(value);
     let limit = prefs().resultsPerPage, lastItems = [], lastQuery = '', lastPage = 1, hasResults = false;
+    const directory = root.SFIManufacturerUI?.associations({ api, document: doc, fetch: get,
+      results: el('sfiResults'), detailsPath: el('sfiResults').dataset.manufacturerPath,
+      getContext: () => new URLSearchParams({ q: lastQuery, category, page: lastPage, limit }).toString() });
     function render() {
+      directory?.reset();
       el('sfiResults').innerHTML = lastItems.map(item => card(item, prefs())).join('');
       el('sfiCount').textContent = total ? t('Showing {{start}}–{{end}} of {{total}} specifications', {
         start: number((lastPage - 1) * limit + 1), end: number((lastPage - 1) * limit + lastItems.length), total: number(total)
@@ -164,6 +170,7 @@
     }
     async function load() {
       clearTimeout(timer);
+      directory?.reset();
       const id = ++requestId;
       const requestedPage = page;
       const query = el("sfiSearch").value.trim().replace(/\s+/g, " ");
@@ -227,6 +234,7 @@
     });
     el("sfiSearch").addEventListener("input", () => {
       clearTimeout(timer);
+      directory?.reset();
       ++requestId;
       page = 1;
       total = 0;
@@ -273,8 +281,12 @@
     if (saved) category = saved;
     else category = root.SFIPreferences?.readCategory() || 'all';
     // A GET form on the homepage delegates to this canonical search implementation.
-    const query = new URLSearchParams(root.location?.search || "").get("q");
+    const initial = new URLSearchParams(root.location?.search || "");
+    const query = initial.get("q");
     if (query !== null) el("sfiSearch").value = query.slice(0, 200);
+    if (initial.has('category')) category = initial.get('category').slice(0, 200);
+    if (/^[1-9]\d{0,5}$/.test(initial.get('page') || '') && Number(initial.get('page')) <= 100000) page = Number(initial.get('page'));
+    if ([10, 20, 50].includes(Number(initial.get('limit')))) limit = Number(initial.get('limit'));
     if (el("sfiSelectedCategory"))
       el("sfiSelectedCategory").textContent =
         category === "all" ? t("All categories") : category;
