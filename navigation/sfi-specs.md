@@ -41,7 +41,7 @@ body_class: sfi-spec-search
     </div>
     </section>
     <p class="sfi__count" id="sfiCount" role="status" aria-live="polite" tabindex="-1"></p>
-    <div id="sfiResults" aria-busy="false"></div>
+    <div id="sfiResults" aria-busy="false" data-manufacturer-path="{{ '/sfi-manufacturer/' | relative_url }}"></div>
     <p class="sfi__empty" id="sfiNoResults" hidden></p>
     <button type="button" class="sfi__btn" id="sfiRetry" hidden data-i18n="Retry loading specifications">Retry loading specifications</button>
     <nav class="sfi__row sfi-search-pagination" aria-label="Specification result pages" aria-describedby="sfiCount" data-i18n-label="Specification result pages">
@@ -125,6 +125,8 @@ body_class: sfi-spec-search
 
 
 
+<script src="{{ '/assets/js/sfi/manufacturer-directory.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/sfi/manufacturer-ui.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/sfi/spec-search.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/sfi/ocs-viewer-toolbar.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/sfi/pdf-viewer.js' | relative_url }}"></script>
