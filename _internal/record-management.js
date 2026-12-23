@@ -1,8 +1,8 @@
 /* Staff-only contextual editing. No confidential values, drafts or history in storage. */
 (() => {
   'use strict';
-  const root=document.getElementById('manufacturerRecords')||document.getElementById('manufacturerManagement');if(!root)return;
-  const accounts=root.id==='manufacturerManagement',content=document.getElementById(accounts?'manufacturerManagementContent':'recordsContent');
+  const root=document.getElementById('manufacturerRecords')||document.getElementById('manufacturerManagement')||document.getElementById('expirationWorkspace');if(!root)return;
+  const accounts=root.id==='manufacturerManagement',content=document.getElementById(accounts?'manufacturerManagementContent':root.id==='expirationWorkspace'?'expirationContent':'recordsContent');
   const $=id=>document.getElementById(id),t=key=>window.SFIRecordText?.t(key)||key;
   const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const kinds={manufacturers:'Manufacturers',enrollments:'Programs',products:'Products',reports:'Test reports',tests:'Tests',associations:'Associations'};
@@ -50,10 +50,10 @@
     const seen=new Set();
     for(const row of detail.querySelectorAll('[data-report-id]')){
       const id=Number(row.dataset.reportId);if(!id||seen.has(id))continue;seen.add(id);
-      row.lastElementChild.insertAdjacentHTML('beforeend',`<div class="sfi-management-actions record-context">${button('Edit','reports',id)}</div>`);
+      row.lastElementChild.insertAdjacentHTML('beforeend',`<div class="sfi-management-actions record-context">${button('Edit','reports',id)}${button('Certification source','reports',id,'certification')}</div>`);
     }
   }
-  window.SFIRecordManagement={decorate,includeArchived:()=>false,t};
+  window.SFIRecordManagement={decorate,includeArchived:()=>false,t,openCertification:async id=>{if(!window.SFIAuth?.snapshot().user?.manufacturer_access?.staff)return;if(!catalog)await refreshCatalog();await open('reports',String(id),'certification');}};
   function showDialog(title){
     setHistoryActive(false);window.SFIRecordDetails?.close();
     $('editorHeading').textContent=t(title);$('editorStatus').textContent='';$('editorReload').hidden=true;
@@ -98,9 +98,14 @@
     else element=`<input ${base} type="${field.endsWith('_date')?'date':field==='email'?'email':field==='website'?'url':'text'}" maxlength="${field==='name'||field==='number'?200:500}" value="${E(value)}">`;
     return `<label class="${['description','materials','variations','classifications','basis','outcome_basis'].includes(field)?'is-wide':''}">${E(t(label))}${element}${['materials','variations','classifications'].includes(field)?`<small>${E(t('One value per line'))}</small>`:''}</label>`;
   }
+  function certificationFields(row){
+    const c=row?.details?.certification||{},select=(name,label,choices,value)=>`<label>${h(label)}<select name="${name}">${choices.map(([key,label])=>`<option value="${key}" ${key===value?'selected':''}>${E(t(label))}</option>`).join('')}</select></label>`;
+    return `<p class="is-wide">${h('Source verification and certification status are independent. An overdue date does not establish failure or noncompliance.')}</p>${select('certification_status','Certification status',[['unverified','Unverified'],['pending','Pending'],['approved','Approved'],['expired','Expired'],['renewed','Renewed']],c.status||'unverified')}${select('certification_lifecycle','Record lifecycle',[['active','Active'],['held','Held'],['removed','Removed']],c.lifecycle||'active')}<label class="is-wide">${h('Verification basis')}<textarea name="certification_basis" maxlength="2000" data-no-translate>${E(c.basis||'')}</textarea></label>${[['testing','Testing due date'],['retesting','Retesting due date'],['certification_expiration','Certification expiration']].map(([kind,label])=>{const d=c.deadlines?.find(v=>v.kind===kind)||{};return `<fieldset class="is-wide" data-deadline-kind="${kind}"><legend>${h(label)}</legend><div class="sfi-management-grid"><label>${h('Source date')}<input type="date" name="${kind}_date" value="${E(d.date||'')}"></label>${select(kind+'_verification','Source verification',[['missing','Missing'],['unverified','Unverified'],['confirmed','Confirmed']],d.verification||'missing')}<label class="is-wide">${h('Source reference')}<textarea name="${kind}_source" maxlength="2000" data-no-translate>${E(d.source||'')}</textarea></label></div></fieldset>`;}).join('')}`;
+  }
+  function certificationValues(form){return {status:form.elements.certification_status.value,lifecycle:form.elements.certification_lifecycle.value,basis:form.elements.certification_basis.value,deadlines:['testing','retesting','certification_expiration'].map(kind=>({kind,date:form.elements[kind+'_date'].value||null,verification:form.elements[kind+'_verification'].value,source:form.elements[kind+'_source'].value}))};}
   async function open(kind,key='',action='edit',preset={}){
     if(!catalog)return;
-    showDialog(action==='archive'?'Archive':action==='restore'?'Restore':titles[kind][key?1:0]);$('editorBody').textContent=t('Loading…');
+    showDialog(action==='certification'?'Certification source':action==='archive'?'Archive':action==='restore'?'Restore':titles[kind][key?1:0]);$('editorBody').textContent=t('Loading…');
     const ticket=epoch,row=key?await request('/'+kind+'/'+key):null;if(ticket!==epoch)return;
     context={kind,key,action,row,manufacturer_id:row?.manufacturer_id||context?.manufacturer_id||selectedManufacturer(),preset};
     const extra=row?.details||{},values={...extra,...row,...preset};
@@ -114,12 +119,12 @@
     if(kind==='associations')values.state=row?.state||'needs_review';
     values.manufacturer_id=values.manufacturer_id||context.manufacturer_id;
     const archiving=['archive','restore'].includes(action),affected=row?.affected_products||[];
-    $('editorBody').innerHTML=`<form id="recordEditForm"><div class="sfi-management-grid">${archiving?'':fields[kind].map(field=>input(kind,field,values[field]??'')).join('')}</div>${archiving?`<p>${E(t('Archive preserves records, source references and history. It does not mean a test or certification expired.'))}</p>`:''}
+    $('editorBody').innerHTML=`<form id="recordEditForm"><div class="sfi-management-grid">${action==='certification'?certificationFields(row):archiving?'':fields[kind].map(field=>input(kind,field,values[field]??'')).join('')}</div>${archiving?`<p>${E(t('Archive preserves records, source references and history. It does not mean a test or certification expired.'))}</p>`:''}
       ${kind==='tests'?`<p class="sfi-management-status">${E(t('Unknown dates must stay blank. Only record outcomes explicitly confirmed by a source or staff verification.'))}</p>`:''}
       ${affected.length?`<section class="sfi-management-impact"><h3>${h('Affected products')}</h3><p>${h('This change applies to every product listed below.')}</p><ul>${affected.map(p=>`<li data-no-translate>${E(p.name)}</li>`).join('')}</ul><label class="sfi-management-check"><input id="recordAffected" type="checkbox" required>${h('I reviewed the affected products.')}</label></section>`:''}
       <label>${h('Change reason')}<textarea name="reason" required maxlength="2000" rows="3" data-no-translate></textarea></label><div class="sfi-management-actions"><button id="recordSave" type="submit">${h(archiving?action==='archive'?'Archive':'Restore':'Save changes')}</button><button type="button" data-manage="close">${h('Cancel')}</button></div></form>
       ${row?`<p class="sfi-management-status">${h(row.effectively_archived?'Archived':'Active')}</p><p>${h('Original source values and interpretation flags remain unchanged. Corrections and resolutions are recorded separately in history.')}</p><div><button type="button" class="sfi-btn sfi-btn-outline" aria-haspopup="dialog" data-sfi-dialog-open>${h('Source references')}</button><dialog class="sfi-context-dialog"><header><h2>${h('Source references')}</h2><button type="button" class="sfi-btn sfi-btn-outline" data-sfi-dialog-close><span data-i18n="Close" data-access-text="Close" data-record-text="Close">Close</span></button></header><div class="sfi-context-body"><pre data-no-translate>${E((row.source_refs||[]).map(r=>`#${r.source_id} · ${r.table}:${r.row}${r.original_flags?.length?' · '+r.original_flags.join('; '):''}`).join('\n')||t('None'))}</pre><h3>${h('Original extracted values')}</h3><pre data-no-translate>${E((row.original_source_rows||[]).map(r=>r.table+':'+r.row+' · '+r.cells.map(c=>typeof c==='string'?c:(c.text??JSON.stringify(c))).join(' | ')).join('\n')||t('None'))}</pre></div></dialog></div><div class="sfi-management-actions">${button('View Change History',kind,key,'history')}${button(row.archived?'Restore':kind==='associations'?'Remove Association':'Archive',kind,key,row.archived?'restore':'archive')}</div>`:''}
-      ${kind==='reports'&&row&&!archiving?`<h3>${h('Tests')}</h3>${button('Add Test Entry','tests','','create')} ${catalog.tests.filter(test=>test.report_id===row.id).map(test=>`<p><span data-no-translate>${E(test.test_type||t('Unconfirmed'))}</span> ${button('Edit Test Entry','tests',test.id)}${button('View Change History','tests',test.id,'history')}</p>`).join('')}`:''}`;
+      ${kind==='reports'&&row&&!archiving&&action!=='certification'?`${button('Certification source','reports',row.id,'certification')}`:''}${kind==='reports'&&row&&!archiving&&action!=='certification'?`<h3>${h('Tests')}</h3>${button('Add Test Entry','tests','','create')} ${catalog.tests.filter(test=>test.report_id===row.id).map(test=>`<p><span data-no-translate>${E(test.test_type||t('Unconfirmed'))}</span> ${button('Edit Test Entry','tests',test.id)}${button('View Change History','tests',test.id,'history')}</p>`).join('')}`:''}`;
     if(row?.effectively_archived&&!archiving)$('recordSave').disabled=true;
     $('recordEditForm').addEventListener('submit',save);$('recordEditForm').querySelector('input,select,textarea')?.focus();
   }
@@ -127,17 +132,17 @@
     e.preventDefault();if(busy||!context)return;busy=true;const snapshot=context,form=e.currentTarget,button=$('recordSave');button.disabled=true;$('editorStatus').textContent=t('Loading…');
     try{
       const body={reason:form.elements.reason.value,values:{}};
-      if(!['archive','restore'].includes(snapshot.action))for(const field of fields[snapshot.kind]){
+      if(snapshot.action==='certification')body.values=certificationValues(form);else if(!['archive','restore'].includes(snapshot.action))for(const field of fields[snapshot.kind]){
         let value=form.elements[field].value;
         if(['materials','variations','classifications'].includes(field))value=value.split('\n').map(s=>s.trim()).filter(Boolean);
         else if(field.endsWith('_id'))value=value?Number(value):null;
         body.values[field]=value;
       }
       if(snapshot.row){body.revision=snapshot.row.revision;body.impact=snapshot.row.impact;body.affected_products=snapshot.row.affected_products.map(p=>p.id);}
-      const path='/'+snapshot.kind+(snapshot.key?'/'+snapshot.key:'')+(['archive','restore'].includes(snapshot.action)?'/'+snapshot.action:'');
-      await request(path,snapshot.key&&snapshot.action==='edit'?'PATCH':'POST',body);
-      if(context!==snapshot)return;await refreshCatalog();if(context!==snapshot)return;close();$('managementStatus').textContent=t('Saved.');$('recordsRefresh')?.click();
-    }catch(error){fail(error);}finally{busy=false;if(button.isConnected)button.disabled=!!context?.row?.effectively_archived&&context.action==='edit';}
+      const path='/'+snapshot.kind+(snapshot.key?'/'+snapshot.key:'')+(snapshot.action==='certification'?'/certification':['archive','restore'].includes(snapshot.action)?'/'+snapshot.action:'');
+      await request(path,snapshot.key&&['edit','certification'].includes(snapshot.action)?'PATCH':'POST',body);
+      if(context!==snapshot)return;await refreshCatalog();if(context!==snapshot)return;close();window.dispatchEvent(new Event('sfi-records-changed'));$('managementStatus').textContent=t('Saved.');$('recordsRefresh')?.click();
+    }catch(error){if(error.status===409&&snapshot.action==='certification'){const latest=await request('/reports/'+snapshot.key).catch(()=>null);if(latest&&context===snapshot){await open('reports',snapshot.key,'certification');$('editorStatus').textContent=t('This record changed. Review the latest source values before saving.');}else if(context===snapshot){context=null;$('editorBody').replaceChildren();fail(error);}}else fail(error);}finally{busy=false;if(button.isConnected)button.disabled=!!context?.row?.effectively_archived&&['edit','certification'].includes(context.action);}
   }
   function readable(value){if(value==null)return '—';if(Array.isArray(value))return value.map(v=>typeof v==='object'?JSON.stringify(v):v).join('\n');if(typeof value==='object')return Object.entries(value).filter(([k])=>k!=='aliases').map(([k,v])=>(labels[k]||k)+': '+readable(v)).join('\n');return String(value);}
   function comparison(before,after){
@@ -153,7 +158,7 @@
     const product=catalog.products.find(p=>String(p.id)===key);if(!product)return;
     showDialog('Test reports');context={kind:'report-list',manufacturer_id:product.manufacturer_id};
     const ids=new Set(catalog.associations.filter(a=>a.product_id===product.id&&!a.effectively_archived).map(a=>catalog.tests.find(t=>t.id===a.test_id&&!t.effectively_archived)?.report_id));
-    $('editorBody').innerHTML=`<h3 data-no-translate>${E(product.name)}</h3>${button('Add Test Report','reports','','create')}<ul class="sfi-management-list">${catalog.reports.filter(r=>ids.has(r.id)&&!r.effectively_archived).map(r=>`<li><strong data-no-translate>${E(r.number||t('Unconfirmed'))}</strong><div class="sfi-management-actions">${button('Edit Test Report','reports',r.id)}${button('View Change History','reports',r.id,'history')}</div></li>`).join('')||`<li>${E(t('No records available.'))}</li>`}</ul>`;
+    $('editorBody').innerHTML=`<h3 data-no-translate>${E(product.name)}</h3>${button('Add Test Report','reports','','create')}<ul class="sfi-management-list">${catalog.reports.filter(r=>ids.has(r.id)&&!r.effectively_archived).map(r=>`<li><strong data-no-translate>${E(r.number||t('Unconfirmed'))}</strong><div class="sfi-management-actions">${button('Edit Test Report','reports',r.id)}${button('Certification source','reports',r.id,'certification')}${button('View Change History','reports',r.id,'history')}</div></li>`).join('')||`<li>${E(t('No records available.'))}</li>`}</ul>`;
   }
   async function history(kind='',key=''){
     close();window.SFIRecordDetails?.close();setHistoryActive(true);window.history.replaceState(null,'',location.pathname+location.search+'#history');historyKind=kind;historyKey=key;historyOffset=0;$('auditFilters').reset();fillOptions();$('auditType').value=kind;
@@ -202,5 +207,5 @@
   window.addEventListener('sfi-records-loaded',e=>{if(e.detail.capabilities?.record_management)refreshCatalog().catch(error=>{if(!error.stale)$('managementStatus').textContent=t('Records unavailable. Refresh to retry.');});else clear();});
   window.addEventListener('sfi-records-cleared',e=>{if(!e.detail?.loading)clear();});
   window.addEventListener('sfi-session',e=>{if(e.detail.state!=='authenticated'||e.detail.user?.manufacturer_access?.staff===false||lastUid&&lastUid!==e.detail.user?.uid)clear();lastUid=e.detail.state==='authenticated'?e.detail.user?.uid:null;});
-  window.addEventListener('pagehide',clear);localize();
+  window.addEventListener('sfi-expirations-cleared',clear);window.addEventListener('pagehide',clear);localize();
 })();

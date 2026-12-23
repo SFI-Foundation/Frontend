@@ -61,10 +61,6 @@ module SFI
       unless Jekyll.env == 'development' && site.config['sfi_api_base'] == 'http://localhost:8605'
         raise Jekyll::Errors::FatalException, 'Private manufacturer view requires explicit localhost development configuration'
       end
-      require 'jekyll-watch'
-      unless Jekyll::Watcher.singleton_class.ancestors.include?(SFI::PrivateManufacturerWatch)
-        Jekyll::Watcher.singleton_class.prepend(SFI::PrivateManufacturerWatch)
-      end
       page = Jekyll::Page.new(site, site.source, '_internal', 'manufacturer-records.md')
       page.data['sitemap'] = false
       site.pages << page
@@ -103,4 +99,12 @@ module SFI
       end
     end
   end
+end
+
+# Prepared previews use --skip-initial-build. Install the guarded watcher adapter
+# when plugins load, before Listen captures its ignore paths, rather than waiting
+# for the first generator run. The adapter preserves production/native defaults.
+require 'jekyll-watch'
+unless Jekyll::Watcher.singleton_class.ancestors.include?(SFI::PrivateManufacturerWatch)
+  Jekyll::Watcher.singleton_class.prepend(SFI::PrivateManufacturerWatch)
 end

@@ -4,7 +4,7 @@ require 'tmpdir'
 require 'fileutils'
 require_relative '../_plugins/private_manufacturers'
 
-Jekyll::Watcher.singleton_class.prepend(SFI::PrivateManufacturerWatch)
+raise 'Prepared startup must install private watching before any generator runs' unless Jekyll::Watcher.singleton_class.ancestors.include?(SFI::PrivateManufacturerWatch)
 original = Listen.method(:to)
 previous = ENV['JEKYLL_ENV']
 calls = []
