@@ -5,6 +5,30 @@ import {JSDOM} from 'jsdom';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const original=JSON.parse(read('scripts/fixtures/fictional-import-review.json'));
 const tick=ms=>new Promise(r=>setTimeout(r,ms));
+test('staff access revocation removes import controls and private review immediately',async()=>{
+ const h=await view();try{
+  const before=h.requests.length;
+  h.w.dispatchEvent(new h.w.CustomEvent('sfi-session',{detail:{state:'authenticated',user:{id:99,manufacturer_access:{staff:false,can_view:true}}}}));
+  await tick(20);assert(h.d.querySelector('#importWorkspace').hidden);assert.equal(h.d.querySelector('#importIdentityFields').textContent,'');
+  assert.equal(h.requests.length,before);assert.doesNotMatch(h.d.querySelector('#importQueue').textContent,/Fictional/);
+ }finally{h.close();}
+});
+test('document processing errors suppress Windows storage paths and internal exceptions',async()=>{
+ const payload=JSON.parse(JSON.stringify(original));payload.plan=null;payload.error='C:\\private\\customer.docx: SQLAlchemy exception';
+ const h=await view({payload});try{
+  assert.doesNotMatch(h.d.querySelector('#importMessage').textContent,/customer|SQLAlchemy|C:/);
+  assert.match(h.d.querySelector('#importMessage').textContent,/could not be read/);
+ }finally{h.close();}
+});
+test('an unchanged verified staff session does not restart an active import review',async()=>{
+ const h=await view();try{
+  const detail={state:'authenticated',user:{id:9,manufacturer_access:{staff:true,revision:2}}};
+  h.w.dispatchEvent(new h.w.CustomEvent('sfi-session',{detail}));await tick(40);
+  const before=h.requests.length;
+  h.w.dispatchEvent(new h.w.CustomEvent('sfi-session',{detail}));await tick(20);
+  assert.equal(h.requests.length,before);assert.equal(h.d.querySelector('#importWorkspace').hidden,false);
+ }finally{h.close();}
+});
 async function view({guest=false,history=false,ready=false,pending=false,open=true,payload=original}={}){
  const dom=new JSDOM(read('_internal/'+(history?'manufacturer-import-history.md':'manufacturer-imports.md')),{url:'http://localhost:4500/'+(history?'sfi-import-history/':'sfi-import-records/'),runScripts:'outside-only'}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};

@@ -4,6 +4,33 @@ import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const tick=()=>new Promise(r=>setTimeout(r,20));
+test('certification source editor submits only explicit facts with the existing impact and revision envelope',async()=>{
+ const h=await setup();try{
+  h.d.querySelector('#recordsDetail').innerHTML='<button data-manage="certification" data-kind="reports" data-key="1">Source</button>';
+  h.d.querySelector('#recordsDetail button').click();await tick();
+  const form=h.d.querySelector('#recordEditForm');
+  assert.equal(form.elements.testing_date.value,'');assert.equal(form.elements.testing_verification.value,'missing');
+  form.elements.certification_status.value='approved';form.elements.certification_basis.value='Fictional source review';
+  form.elements.retesting_date.value='2028-08-31';form.elements.retesting_verification.value='confirmed';form.elements.retesting_source.value='Fictional QA document';
+  form.elements.reason.value='Fictional staff verification';h.d.querySelector('#recordAffected').checked=true;
+  form.dispatchEvent(new h.w.Event('submit',{cancelable:true}));await tick();
+  const save=h.calls.find(c=>c.url.endsWith('/reports/1/certification'));
+  assert.equal(save.options.method,'PATCH');assert.equal(save.body.revision,0);assert.equal(save.body.impact,'qa-impact');assert.deepEqual(save.body.affected_products,[2,3]);
+  assert.equal(save.body.values.status,'approved');assert.deepEqual(save.body.values.deadlines[0],{kind:'testing',date:null,verification:'missing',source:''});
+  assert.deepEqual(save.body.values.deadlines[1],{kind:'retesting',date:'2028-08-31',verification:'confirmed',source:'Fictional QA document'});
+  assert.equal('expiration_date' in save.body.values,false);
+ }finally{h.close();}
+});
+test('certification source conflicts discard the stale form and show fresh source values for review',async()=>{
+ const h=await setup();try{
+  h.d.querySelector('#recordsDetail').innerHTML='<button data-manage="certification" data-kind="reports" data-key="1">Source</button>';
+  h.d.querySelector('#recordsDetail button').click();await tick();h.fail();
+  h.d.querySelector('[name=certification_basis]').value='Discard stale fictional basis';h.d.querySelector('[name=reason]').value='Fictional source correction';
+  h.d.querySelector('#recordEditForm').dispatchEvent(new h.w.Event('submit',{cancelable:true}));await tick();await tick();
+  assert.equal(h.d.querySelector('[name=certification_basis]').value,'');assert.equal(h.d.querySelector('[name=reason]').value,'');
+  assert.match(h.d.querySelector('#editorStatus').textContent,/Review the latest source/);
+ }finally{h.close();}
+});
 async function setup({dashboard=false,ready=true}={}){
  const dom=new JSDOM(read('_internal/'+(dashboard?'manufacturer-records':'manufacturer-accounts')+'.md'),{url:'http://localhost:4500/sfi-manufacturer-records/',runScripts:'outside-only'}),w=dom.window,d=w.document;
  if(!dashboard)d.querySelector('#manufacturerManagement').insertAdjacentHTML('beforeend','<div id=recordsDetail></div>');

@@ -143,3 +143,18 @@
   [aria-selected=true] { border-color:var(--sfi-blue); font-weight:700; }
 }
 .sfi-records-inspector :focus-visible { outline:3px solid var(--sfi-blue); outline-offset:3px; }
+.sfi-expiration .sfi-exp-policy fieldset { min-width: 0; }
+
+// Keep private-preview interval labels readable in the existing compact form.
+@media (max-width: 600px) {
+  .sfi-expiration .sfi-exp-policy .sfi-exp-interval {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-end: 1rem;
+    > label:first-child {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    > button { grid-column: 1 / -1; }
+  }
+}

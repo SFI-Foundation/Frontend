@@ -8,12 +8,12 @@
   const h=key=>`<span data-access-text="${E(key)}">${E(t(key))}</span>`;
   const headers={'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'};
   const labels={uploaded:'Uploaded',processing:'Processing',review:'Needs review',committed:'Imported',failed:'Unable to read document',cancelled:'Cancelled',discarded:'Discarded'};
-  let viewTicket=0,epoch=0,stage=null,queue=[],workflowStep='upload',workflowBusy=false,editVersion=0,savedVersion=0,saving=null,saveTimer=null,pollTimer=null,historyOffset=0,uploading=false,authorized=false,authorization=null;
+  let sessionIdentity='',viewTicket=0,epoch=0,stage=null,queue=[],workflowStep='upload',workflowBusy=false,editVersion=0,savedVersion=0,saving=null,saveTimer=null,pollTimer=null,historyOffset=0,uploading=false,authorized=false,authorization=null;
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('sfi-manufacturer-imports'):null;
-  const safeMessage=text=>/parser|traceback|libreoffice|pandoc|antiword|conversion command|worker_|extraction|\/tmp\/|\/home\//i.test(text)?'The document could not be read. Check the file and try again.':text;
+  const safeMessage=text=>/parser|traceback|libreoffice|pandoc|antiword|conversion command|worker_|extraction|\/tmp\/|\/home\/|[a-z]:[\\/]|sqlite|sqlalchemy|exception|stack trace|errno|instance[\\/]/i.test(text)?'The document could not be read. Check the file and try again.':text;
   function message(text){$('importMessage').textContent=t(safeMessage(text));}
   function clearPrivate(text){if($('importSourceReview')?.open)$('importSourceReview').close();epoch++;viewTicket++;for(const item of queue)item.xhr?.abort();authorized=false;stage=null;queue=[];editVersion=0;savedVersion=0;clearTimeout(saveTimer);clearTimeout(pollTimer);$('importWorkspace').hidden=true;$('importLogin').hidden=false;
-    for(const id of ['importQueue','importIdentityFields','importSummary','importValidation','importPanel-products','importPanel-tests','importPanel-associations','importPanel-source','importHistoryRows','importFilename','importResult'])$(id)?.replaceChildren();
+    for(const id of ['importQueue','importIdentityFields','importSummary','importValidation','importPanel-products','importPanel-tests','importPanel-associations','importPanel-source','importHistoryRows','importFilename','importResult','importConfirmSummary','importAcknowledgements','importHistoryCount','importStageStatus','importSaveState'])$(id)?.replaceChildren();
     if($('importReview'))$('importReview').hidden=true;setWorkflowStep('upload');message(text);
   }
   async function request(path='',method='GET',data){
@@ -293,7 +293,7 @@
     $('importHistorySearch').addEventListener('submit',e=>{e.preventDefault();historyOffset=0;history().catch(e=>message(e.message));});$('importHistoryStatus').addEventListener('change',()=>{historyOffset=0;history().catch(e=>message(e.message));});
     $('importHistoryPrevious').addEventListener('click',()=>{historyOffset=Math.max(0,historyOffset-50);history().catch(e=>message(e.message));});$('importHistoryNext').addEventListener('click',()=>{historyOffset+=50;history().catch(e=>message(e.message));});
   }
-  window.addEventListener('sfi-session',e=>{if(e.detail.state==='authenticated')authorize();else if(e.detail.state==='guest'||e.detail.state==='unknown')clearPrivate('Authorized staff sign-in is required.');});
+  window.addEventListener('sfi-session',e=>{const detail=e.detail||{},user=detail.user,access=user?.manufacturer_access,next=user?JSON.stringify([user.id||user.uid,access?.staff,access?.revision]):'';if(detail.state!=='authenticated'||access?.staff===false){sessionIdentity=next;clearPrivate('Authorized staff sign-in is required.');return;}if(next&&next===sessionIdentity&&authorized)return;if(next&&next!==sessionIdentity){clearPrivate('Checking staff access…');sessionIdentity=next;}authorize();});
   window.addEventListener('pagehide',()=>clearPrivate('Checking staff access…'));
   window.addEventListener('pageshow',e=>{if(e.persisted)authorize();});
   window.addEventListener('sfi-manufacturer-language',()=>{if(stage)renderReview();else setWorkflowStep('upload');if(historyMode)history().catch(e=>message(e.message));});
